@@ -87,3 +87,24 @@ posts.delete('/:id', async (req, res) => {
   await q('DELETE FROM posts WHERE id = $1', [post.id]);
   res.json({ ok: true });
 });
+
+// ---------- likes ----------
+
+// one button for both: liked -> unliked, not liked -> liked.
+// The like and its notification change together in one transaction.
+posts.post('/:id/like', async (req, res) => {
+  const post = await findPost(req.params.id);
+  const liked = await transaction(async (db) => {
+    // try to remove my like first; if there was none, this is a new like
+    const removed = await q('DELETE FROM post_likes WHERE post_id = $1 AND user_id = $2 RETURNING post_id', [post.id, req.userId], db);
+    if (removed.length) {
+      await q("DELETE FROM notifications WHERE type = 'like' AND post_id = $1 AND from_user_id = $2", [post.id, req.userId], db);
+      return false;
+    }
+    await q('INSERT INTO post_likes (post_id, user_id) VALUES ($1, $2)', [post.id, req.userId], db);
+    await createNotification({ userId: post.author_id, type: 'like', fromUserId: req.userId, postId: post.id }, db);
+    return true;
+  });
+  const count = await one('SELECT count(*)::int AS n FROM post_likes WHERE post_id = $1', [post.id]);
+  res.json({ liked, likesCount: count.n });
+});
