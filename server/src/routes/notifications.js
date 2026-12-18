@@ -33,3 +33,9 @@ notifications.get('/', async (req, res) => {
 notifications.get('/unread', async (req, res) => {
   res.json({ unread: await unreadCount(req.userId) });
 });
+
+// the "Mark all as read" button: the only way notifications become read (docs/tz.md §3.10)
+notifications.put('/read-all', async (req, res) => {
+  await q('UPDATE notifications SET read = true WHERE user_id = $1 AND read = false', [req.userId]);
+  res.json({ unread: 0 });
+});
