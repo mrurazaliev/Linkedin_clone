@@ -2,19 +2,15 @@
 
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { api, ApiError, TOKEN_COOKIE } from "@/shared/api/server";
+import { api, ApiError } from "@/shared/api/server";
+import { tokenCookies } from "@/shared/api/tokens";
 import type { AuthResponse, FormState } from "@/shared/api/types";
+import { endSession } from "./session";
 
-// keep the JWT in an httpOnly cookie (page scripts can't read it), for as long as the token lives
-async function saveToken(token: string) {
-  const { exp } = JSON.parse(Buffer.from(token.split(".")[1], "base64url").toString());
-  (await cookies()).set(TOKEN_COOKIE, token, {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-    path: "/",
-    maxAge: exp - Math.floor(Date.now() / 1000),
-  });
+// keep both tokens in httpOnly cookies (page scripts can't read them)
+async function saveTokens(data: AuthResponse) {
+  const store = await cookies();
+  for (const cookie of tokenCookies(data)) store.set(cookie);
 }
 
 // API errors become form errors, with what was typed (never the password) so the form can show it again
@@ -31,7 +27,7 @@ export async function login(_: FormState, formData: FormData): Promise<FormState
       method: "POST",
       body: { email: formData.get("email"), password: formData.get("password") },
     });
-    await saveToken(data.token);
+    await saveTokens(data);
   } catch (error) {
     return formError(error, formData);
   }
@@ -50,7 +46,7 @@ export async function register(_: FormState, formData: FormData): Promise<FormSt
         headline: formData.get("headline"),
       },
     });
-    await saveToken(data.token);
+    await saveTokens(data);
   } catch (error) {
     return formError(error, formData);
   }
@@ -58,6 +54,6 @@ export async function register(_: FormState, formData: FormData): Promise<FormSt
 }
 
 export async function logout() {
-  (await cookies()).delete(TOKEN_COOKIE);
+  await endSession();
   redirect("/login");
 }
