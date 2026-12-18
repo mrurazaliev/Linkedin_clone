@@ -55,3 +55,9 @@ export type Job = {
 // what a form's server action returns: a message on top, one per field,
 // and what was typed (React clears the form after an action, so it is filled back from here)
 export type FormState = { message?: string; errors?: Record<string, string>; values?: Record<string, string> } | null;
+
+// /api/conversations (task 11). mine = I sent it: right side, blue
+export type Conversation = { user: UserCard; lastMessage: { text: string; createdAt: string; mine: boolean }; unread: number };
+export type Message = { id: number; text: string; createdAt: string; mine: boolean; read: boolean };
+// one chat: canSend is false when we are not (or no longer) connected
+export type Chat = { messages: Message[]; canSend: boolean };
