@@ -1,0 +1,165 @@
+# API
+
+Base URL `http://localhost:4000/api`. JSON in, JSON out.
+Every endpoint except `POST /auth/register` and `POST /auth/login` needs `Authorization: Bearer <token>`.
+Errors: `{ "message": "..." }` with `400` bad input, `401` no or bad token, `403` not yours, `404` not found. `500` only for real bugs.
+
+Change this file in the same PR as the endpoint.
+
+## Shared contracts
+
+Agreed at the start (ТЗ §5). Changing one needs both developers.
+
+### Public user
+
+What every endpoint returns for a person. Never `passwordHash`, never `email` of someone else.
+
+```ts
+type UserCard = { id: number; firstName: string; lastName: string; headline: string; avatarUrl: string };
+type Profile = UserCard & {
+  location: string; about: string; coverUrl: string;
+  experience: Experience[]; education: Education[]; skills: string[];
+  connectionsCount: number;
+  connection: { id: number; status: "pending" | "accepted"; incoming: boolean } | null; // between me and this user
+  createdAt: string;
+};
+type Experience = { id: number; title: string; company: string; from: string; to: string | null; description: string }; // "2024-09", null = now
+type Education = { id: number; school: string; field: string; from: number; to: number };
+```
+
+`auth.js` exports `publicUser(user)` → `UserCard` (+ `email` only for `/auth/me`).
+
+### connections.json
+
+```json
+{ "id": 1, "senderId": 1, "receiverId": 2, "status": "pending", "createdAt": "2026-12-18T09:00:00.000Z" }
+```
+
+- One row per pair, whoever sent it. Status `pending` → `accepted` or `declined`. Delete = remove the row.
+- "Connected" = a row with `status: "accepted"` and the two ids in either order.
+- D2 reads it through one helper so the rule lives in one place: `areConnected(a, b)` in `server/src/db.js` (written in 00-setup).
+
+### createNotification()
+
+`server/src/notify.js`:
+
+```js
+createNotification({ userId, type, fromUserId, postId })
+// userId     who gets it
+// type       'like' | 'comment' | 'request' | 'accepted'
+// fromUserId who did it
+// postId     only for like and comment
+```
+
+- Does nothing when `userId === fromUserId` (liking your own post).
+- `like`: one per (post, user): liking again after unlike doesn't add a second one.
+- Callers: D2 in `posts.js` (like, comment), D1 in `connections.js` (request, accepted).
+
+### notifications.json
+
+```json
+{ "id": 1, "userId": 2, "type": "like", "fromUserId": 1, "postId": 3, "read": false, "createdAt": "..." }
+```
+
+## Endpoints
+
+### Auth (both, 01-auth)
+
+| Method | Path | Body | Answer |
+|---|---|---|---|
+| POST | /auth/register | `{ firstName, lastName, email, password, headline }` | `201 { token, user }`; 400 "Email is already taken", 400 per bad field |
+| POST | /auth/login | `{ email, password }` | `{ token, user }`; 401 "Wrong email or password" |
+| GET | /auth/me | | `user` (UserCard + email) |
+
+Field errors: `400 { message, errors: { email: "..." } }` so the form can show each one under its field.
+
+### Users and profile (D1, 20-profile, 22-search)
+
+| Method | Path | Body | Answer |
+|---|---|---|---|
+| GET | /users/:id | | `Profile`; 404 |
+| PUT | /users/me | `{ firstName, lastName, headline, location, about, avatarUrl, coverUrl }` | `Profile` |
+| GET | /users/search?q= | | `UserCard[]`, match in first + last name or headline, case-insensitive, without me; empty `q` → `[]` |
+| GET | /users/suggestions | | up to 5 `UserCard`, not me, no connection row with me |
+| POST | /users/me/experience | `Experience` without id | `Profile` |
+| PUT | /users/me/experience/:expId | `Experience` without id | `Profile`; 404 |
+| DELETE | /users/me/experience/:expId | | `Profile` |
+| POST | /users/me/education | `Education` without id | `Profile` |
+| DELETE | /users/me/education/:eduId | | `Profile` |
+| POST | /users/me/skills | `{ skill }` | `Profile`; 400 if already there |
+| DELETE | /users/me/skills | `{ skill }` | `Profile` |
+
+`/users/search` and `/users/suggestions` are mounted before `/users/:id`.
+
+### Posts (D2, 10-feed)
+
+```ts
+type Post = {
+  id: number; text: string; imageUrl: string; createdAt: string; updatedAt: string;
+  author: UserCard; likesCount: number; likedByMe: boolean; commentsCount: number; mine: boolean;
+};
+type Comment = { id: number; postId: number; text: string; createdAt: string; author: UserCard };
+```
+
+| Method | Path | Body | Answer |
+|---|---|---|---|
+| GET | /posts | | `Post[]` newest first |
+| POST | /posts | `{ text, imageUrl? }` | `201 Post`; 400 "Text is required" |
+| PUT | /posts/:id | `{ text, imageUrl? }` | `Post`; 403 "Not your post"; 404 |
+| DELETE | /posts/:id | | `{ ok: true }`, also deletes its comments; 403; 404 |
+| POST | /posts/:id/like | | `{ liked, likesCount }`; notifies the author on like |
+| GET | /posts/:id/comments | | `Comment[]` oldest first |
+| POST | /posts/:id/comments | `{ text }` | `201 Comment`; notifies the author |
+
+### Connections (D1, 21-network)
+
+```ts
+type Connection = { id: number; status: "pending" | "accepted"; createdAt: string; user: UserCard }; // user = the other person
+```
+
+| Method | Path | Answer |
+|---|---|---|
+| GET | /connections | `Connection[]` accepted |
+| GET | /connections/requests | `Connection[]` pending where I'm the receiver |
+| POST | /connections/:userId | `201 Connection`; 400 to yourself or if a row exists; 404 user; notifies `request` |
+| PUT | /connections/:id/accept | `Connection`; 403 if I'm not the receiver; notifies the sender `accepted` |
+| PUT | /connections/:id/decline | `Connection` with status declined; 403 |
+| DELETE | /connections/:id | `{ ok: true }`; 403 if I'm not in it |
+
+### Jobs (D1, 23-jobs)
+
+```ts
+type Job = { id: number; title: string; company: string; location: string; type: "remote" | "office" | "hybrid";
+  description: string; requirements: string[]; createdAt: string; applied: boolean };
+```
+
+| Method | Path | Body | Answer |
+|---|---|---|---|
+| GET | /jobs | | `Job[]` newest first (without `description` is fine) |
+| GET | /jobs/:id | | `Job`; 404 |
+| POST | /jobs/:id/apply | `{ coverLetter, cvUrl }` | `201 { ok: true }`; 400 "You already applied" |
+
+### Messages (D2, 11-messaging)
+
+```ts
+type Conversation = { user: UserCard; lastMessage: { text: string; createdAt: string; mine: boolean }; unread: number };
+type Message = { id: number; text: string; createdAt: string; mine: boolean; read: boolean };
+```
+
+| Method | Path | Body | Answer |
+|---|---|---|---|
+| GET | /conversations | | `Conversation[]` newest last message first |
+| GET | /conversations/:userId/messages | | `Message[]` oldest first; marks theirs as read; 403 if not connected |
+| POST | /conversations/:userId/messages | `{ text }` | `201 Message`; 403 "You can only message your connections" |
+
+### Notifications (D2, 12-notifications)
+
+```ts
+type Notification = { id: number; type: "like" | "comment" | "request" | "accepted"; read: boolean; createdAt: string;
+  from: UserCard; postId?: number };
+```
+
+| Method | Path | Answer |
+|---|---|---|
+| GET | /notifications | `{ items: Notification[], unread: number }` newest first |
+| PUT | /notifications/read-all | `{ unread: 0 }` |
