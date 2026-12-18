@@ -57,7 +57,7 @@ posts.get('/', async (req, res) => {
 - Forms: `<form action={serverAction}>` + `useActionState`. The action returns `{ errors: { field: "message" } } | null`, and the form shows each error under its field (ТЗ 3.1). HTML checks (`required`, `type="email"`, `minLength={6}`) come first, server checks always.
 - Each `(main)` page has a `loading.tsx` (skeleton) and an `error.tsx` (message + "Try again").
 - Tailwind classes in the JSX, no CSS files except `app/globals.css`. Mobile first: base classes for 375 px, `md:` / `lg:` for wider.
-- Look: LinkedIn-like. Light grey page (`#f4f2ee`), white cards with a thin border and `rounded-lg`, blue accent (`#0a66c2`), header 52 px with icons over labels.
+- Look: a close copy of the real LinkedIn, see [design.md](design.md). Only the logo is our own.
 
 ## Git
 

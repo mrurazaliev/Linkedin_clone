@@ -62,6 +62,8 @@ The client form uses `useActionState(createPost, null)` and shows `state.errors.
 
 ## Rules
 
+- Look like the real LinkedIn page: sizes, colours and layout from `docs/design.md`. Our own logo, own SVG icons.
+
 - `"use client"` only on the component that needs state, events or polling.
 - Polling: `setInterval` calling a server action (the browser can't read the httpOnly token). Clear it on unmount.
 - Every `(main)` page: `loading.tsx` (skeleton) and errors handled by `error.tsx`.

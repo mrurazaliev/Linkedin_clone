@@ -9,10 +9,11 @@ Read this file first. It is short on purpose: everything else is one link away.
 2. **Your task:** [docs/tasks/](docs/tasks/README.md). One file per module: owner, branch, model, files, endpoints, steps, done-when.
 3. **Where files go:** [docs/structure.md](docs/structure.md). The tree with an owner on every file.
 4. **How code looks:** [docs/conventions.md](docs/conventions.md). Copied from our earlier project, cinema-tickets.
-5. **API and JSON shapes:** [docs/api.md](docs/api.md). Endpoints, response bodies, and the contracts both developers share.
-6. **How to do one task, step by step:** [SKILL.md](SKILL.md).
-7. **Project skills** (Claude Code loads them by itself): [.claude/skills/](.claude/skills/): `module-task`, `express-route`, `web-feature`, `commit-and-pr`.
-8. **Starter prompts** for each developer's agent: [docs/prompts/](docs/prompts/) (Dev 1 Fotima, Dev 2 Ibrohim).
+5. **How it looks:** [docs/design.md](docs/design.md). We copy the real LinkedIn's look; only the logo is ours.
+6. **API and JSON shapes:** [docs/api.md](docs/api.md). Endpoints, response bodies, and the contracts both developers share.
+7. **How to do one task, step by step:** [SKILL.md](SKILL.md).
+8. **Project skills** (Claude Code loads them by itself): [.claude/skills/](.claude/skills/): `module-task`, `express-route`, `web-feature`, `commit-and-pr`.
+9. **Starter prompts** for each developer's agent: [docs/prompts/](docs/prompts/) (Dev 1 Fotima, Dev 2 Ibrohim).
 
 ## Who is who
 
