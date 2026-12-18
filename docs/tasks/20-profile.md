@@ -2,6 +2,8 @@
 
 Owner: **D1 Fotima** · Branch: `feature/profile` · Model: **Sonnet 5.5** (profile header markup and skills tags: Haiku 5.5) · Depends on: 01, 02 · Points: 12
 
+> **Server part is already done** (`server/src/routes/users.js`, checked with curl). Start from the web steps; read the route file once so you can explain it at the demo.
+
 ## Goal
 
 `/profile/[id]` shows a person's card, about, experience, education and skills. On your own profile you edit all of it; on someone else's you see Connect or Message.

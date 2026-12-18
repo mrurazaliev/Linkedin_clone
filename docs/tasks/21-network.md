@@ -2,6 +2,8 @@
 
 Owner: **D1 Fotima** · Branch: `feature/network` · Model: **Sonnet 5.5** (suggestions endpoint and card markup: Haiku 5.5) · Depends on: 01, 02 · Points: 10
 
+> **Server part is already done** (`server/src/routes/connections.js` and `users.js`, checked with curl). Start from the web steps; read the route file once so you can explain it at the demo.
+
 ## Goal
 
 On `/network` you see incoming requests, people you may know and your connections; you can send, accept, decline and remove.
