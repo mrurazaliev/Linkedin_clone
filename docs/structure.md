@@ -56,7 +56,7 @@ linkedin_clone/
    │     ├─ profile/[id]/page.tsx   [D1] (20-profile) + loading.tsx (profile skeleton)
    │     ├─ network/page.tsx        [D1] (21-network) + loading.tsx
    │     ├─ search/page.tsx         [D1] (22-search)
-   │     └─ jobs/page.tsx  jobs/[id]/page.tsx              [D1] (23-jobs)
+   │     └─ jobs/page.tsx  jobs/[id]/page.tsx  loading.tsx  [D1] (23-jobs)
    ├─ features/
    │  ├─ auth/           [both] components/auth-form · actions.ts (login, register, logout) · session.ts (getUser, requireUser) · index.ts
    │  ├─ posts/          [D2]   components/post-card, create-post, edit-post-modal, like-button, comment-list, comment-form, profile-mini, people-aside · actions.ts · index.ts
@@ -65,7 +65,7 @@ linkedin_clone/
    │  ├─ profile/        [D1]   components/profile-header, edit-profile-modal, experience-section, education-section, skills-section, delete-button · actions.ts · index.ts
    │  ├─ network/        [D1]   components/request-card, connection-card, people-you-may-know, connect-button · actions.ts · index.ts
    │  ├─ search/         [D1]   components/search-box, user-card · index.ts
-   │  └─ jobs/           [D1]   components/job-card, apply-modal · actions.ts · index.ts
+   │  └─ jobs/           [D1]   components/job-card, job-details, job-board (list + open job), apply-modal · actions.ts · index.ts
    └─ shared/
       ├─ api/            [both] server.ts (fetch with the token cookie, ApiError, apiOrNull), types.ts
       ├─ layout/         [both] header.tsx (search slot for D1, badge slot for D2), nav-links.tsx (top on desktop, bottom bar on phones), me-menu.tsx
