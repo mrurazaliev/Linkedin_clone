@@ -15,23 +15,31 @@ const EDUCATION = `id, school, field, from_year AS "from", to_year AS "to"`;
 // and the connection between me and this user (for the Connect / Pending / Message button)
 async function profileView(userId, meId) {
   const user = await one(
-    `SELECT ${USER_CARD}, location, about, cover_url AS "coverUrl", skills, created_at AS "createdAt",
-       (SELECT count(*)::int FROM connections c WHERE c.status = 'accepted' AND users.id IN (c.sender_id, c.receiver_id)) AS "connectionsCount"
-     FROM users WHERE id = $1`,
+    `SELECT ${USER_CARD}, location, about, cover_url AS "coverUrl", skills, created_at AS "createdAt" FROM users WHERE id = $1`,
     [userId],
   );
   if (!user) throw new HttpError(404, 'User not found');
 
   const experience = await q(`SELECT ${EXPERIENCE} FROM experience WHERE user_id = $1 ORDER BY from_month DESC, id`, [userId]);
   const education = await q(`SELECT ${EDUCATION} FROM education WHERE user_id = $1 ORDER BY from_year DESC, id`, [userId]);
-  // declined rows don't count: the button shows "Connect" again
-  const row = userId === meId ? null : await one(
-    `SELECT id, status, receiver_id = $2 AS incoming FROM connections
-     WHERE status <> 'declined' AND ((sender_id = $1 AND receiver_id = $2) OR (sender_id = $2 AND receiver_id = $1))`,
-    [userId, meId],
+  const count = await one(
+    "SELECT count(*)::int AS n FROM connections WHERE status = 'accepted' AND (sender_id = $1 OR receiver_id = $1)",
+    [userId],
   );
 
-  return { ...user, experience, education, connection: row };
+  // the row between me and this user; declined rows don't count, so the button shows "Connect" again
+  let connection = null;
+  if (userId !== meId) {
+    const row = await one(
+      `SELECT * FROM connections
+       WHERE status <> 'declined' AND ((sender_id = $1 AND receiver_id = $2) OR (sender_id = $2 AND receiver_id = $1))`,
+      [userId, meId],
+    );
+    // incoming: they sent it to me, so I see "Accept" instead of "Pending"
+    if (row) connection = { id: row.id, status: row.status, incoming: row.receiver_id === meId };
+  }
+
+  return { ...user, experience, education, connectionsCount: count.n, connection };
 }
 
 // experience: "2024-09" months, to = null means "Present"
@@ -160,13 +168,15 @@ users.post('/me/skills', async (req, res) => {
   if (!skill) throw new HttpError(400, 'Skill is required');
   const { skills } = await one('SELECT skills FROM users WHERE id = $1', [req.userId]);
   if (skills.some((s) => s.toLowerCase() === skill.toLowerCase())) throw new HttpError(400, 'You already have this skill');
-  await q('UPDATE users SET skills = array_append(skills, $2) WHERE id = $1', [req.userId, skill]);
+  await q('UPDATE users SET skills = $2 WHERE id = $1', [req.userId, [...skills, skill]]);
   res.json(await profileView(req.userId, req.userId));
 });
 
 users.delete('/me/skills', async (req, res) => {
   const skill = text(req.body.skill).toLowerCase();
-  await q('UPDATE users SET skills = ARRAY(SELECT s FROM unnest(skills) AS s WHERE lower(s) <> $2) WHERE id = $1', [req.userId, skill]);
+  const { skills } = await one('SELECT skills FROM users WHERE id = $1', [req.userId]);
+  const left = skills.filter((s) => s.toLowerCase() !== skill);
+  await q('UPDATE users SET skills = $2 WHERE id = $1', [req.userId, left]);
   res.json(await profileView(req.userId, req.userId));
 });
 

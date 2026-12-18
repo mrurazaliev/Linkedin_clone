@@ -74,7 +74,7 @@ CREATE TABLE IF NOT EXISTS connections (
   created_at  timestamptz NOT NULL DEFAULT now(),
   CHECK (sender_id <> receiver_id)
 );
--- the same pair can't have two rows, in either direction
+-- one row per pair: least/greatest put the smaller id first, so (1,2) and (2,1) count as the same pair
 CREATE UNIQUE INDEX IF NOT EXISTS connections_pair ON connections (least(sender_id, receiver_id), greatest(sender_id, receiver_id));
 
 CREATE TABLE IF NOT EXISTS jobs (

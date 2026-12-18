@@ -6,7 +6,7 @@
 
 ## 1. О проекте
 
-Команда из 2 человек за 2 дня делает fullstack-клон LinkedIn: профессиональную соцсеть с профилями, лентой постов, контактами, вакансиями, сообщениями и уведомлениями. Полностью копировать LinkedIn не нужно. Задача — реализовать основную идею и ключевые сценарии, чтобы проект работал end-to-end: frontend ↔ backend ↔ хранилище данных.
+Команда из 2 человек за 2 дня делает fullstack-клон LinkedIn: профессиональную соцсеть с профилями, лентой постов, контактами, вакансиями, сообщениями и уведомлениями. Полностью копировать **все функции** LinkedIn не нужно (только 9 модулей ниже). Задача — реализовать основную идею и ключевые сценарии, чтобы проект работал end-to-end: frontend ↔ backend ↔ хранилище данных.
 
 | Параметр | Значение |
 |---|---|
@@ -16,6 +16,8 @@
 | Результат | Рабочее приложение + 2 GitHub-репозитория (или monorepo) + демо |
 
 Цель проекта: закрепить Next.js и Express на реальной задаче, научиться работать в команде через Git, делить задачи и соединять frontend с собственным API.
+
+> **Дизайн копируем максимально близко к LinkedIn** (решили 18 дек.): раскладка, цвета, шрифты, размеры, карточки, иконки на своих местах. Своё только лого. Все детали: [docs/design.md](design.md).
 
 **Главное правило:** сначала всё обязательное (раздел 3) работает end-to-end, потом бонусы. Красивый, но не работающий проект оценивается ниже простого и рабочего.
 
@@ -63,6 +65,7 @@
 - [x] Страница Register: имя, фамилия, email, password, headline
 - [x] Страница Login: email + password
 - [x] Validation: email в правильном формате, password от 6 символов, понятные ошибки под полями
+- [ ] Validation через **Zod**: одна схема на форму, проверка и на web (до отправки), и на server (до записи в базу) — см. «4.3 Validation»
 - [x] После login token сохраняется (localStorage или cookie), пользователь попадает на /feed (всегда на /feed, даже если до входа открывали другую страницу)
 - [x] Protected routes: без token перенаправление на /login
 - [x] Logout: удаление token, переход на /login
@@ -123,7 +126,7 @@
 - [ ] Отметить все как прочитанные
 
 ### 3.9 UI / Общее
-- [ ] Layout как у LinkedIn: header (лого, поиск, Home, My Network, Jobs, Messaging, Notifications, Me)
+- [ ] Layout как у LinkedIn: header (лого, поиск, Home, My Network, Jobs, Messaging, Notifications, Me); размеры, цвета и шрифты по [docs/design.md](design.md)
 - [ ] На /feed: left sidebar с мини-профилем, right sidebar (например, «People you may know»)
 - [ ] Loading и error состояния на каждой странице
 - [ ] Responsive: корректно на mobile (от 375px)
@@ -218,6 +221,19 @@
 `id` — номер строки в таблице `experience` / `education`, по нему работают `PUT` / `DELETE /api/users/me/experience/:expId` и `DELETE /api/users/me/education/:eduId`.
 
 Ответ API никогда не содержит passwordHash. Для ошибок — правильные статусы (400, 401, 403, 404) и тело `{ "message": "..." }`. На старте в базе должны быть seed-данные: от 5 пользователей, 10 постов и 8 вакансий.
+
+### 4.3 Validation (Zod)
+
+Каждый запрос, который что-то пишет в базу, проверяется **Zod**-схемой. Правила одни и те же на двух сторонах:
+
+| Где | Файл | Когда |
+|---|---|---|
+| server | `server/src/schemas.js` | первым делом в обработчике: `schema.safeParse(req.body)`; ошибка → `400 { "message": "Check the form", "errors": { "email": "Enter a valid email" } }` |
+| web | `web/shared/lib/schemas.ts` | в server action до вызова API: ошибки сразу под полями, без лишнего запроса |
+
+Схемы на старте: `registerSchema`, `loginSchema`, `profileSchema`, `experienceSchema`, `educationSchema`, `skillSchema`, `postSchema`, `commentSchema`, `applySchema`, `messageSchema`. Строки `.trim()`, тексты ошибок на английском и понятны пользователю. Server никогда не доверяет web: даже если форма уже проверила, server проверяет ещё раз.
+
+Перевод уже написанных проверок (auth, users, connections, jobs) на Zod — задача 03.
 
 ## 5. Распределение задач
 

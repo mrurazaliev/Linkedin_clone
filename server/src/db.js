@@ -97,10 +97,15 @@ async function seed() {
       await q('INSERT INTO notifications (id, user_id, type, from_user_id, post_id, read, created_at) VALUES ($1, $2, $3, $4, $5, $6, $7)',
         [n.id, n.userId, n.type, n.fromUserId, n.postId ?? null, n.read, n.createdAt], db);
     }
-    // the rows above came with their own ids: move each id counter past them, or the next INSERT would clash
-    for (const table of ['users', 'posts', 'comments', 'connections', 'jobs', 'messages', 'notifications']) {
-      await q(`SELECT setval(pg_get_serial_sequence('${table}', 'id'), (SELECT max(id) FROM ${table}))`, [], db);
-    }
+    // The rows above were inserted with their own ids (1, 2, 3...), so Postgres's id counters are still at 1.
+    // Move each counter to the biggest id, or the next INSERT would try id 1 again and fail.
+    await q("SELECT setval('users_id_seq', (SELECT max(id) FROM users))", [], db);
+    await q("SELECT setval('posts_id_seq', (SELECT max(id) FROM posts))", [], db);
+    await q("SELECT setval('comments_id_seq', (SELECT max(id) FROM comments))", [], db);
+    await q("SELECT setval('connections_id_seq', (SELECT max(id) FROM connections))", [], db);
+    await q("SELECT setval('jobs_id_seq', (SELECT max(id) FROM jobs))", [], db);
+    await q("SELECT setval('messages_id_seq', (SELECT max(id) FROM messages))", [], db);
+    await q("SELECT setval('notifications_id_seq', (SELECT max(id) FROM notifications))", [], db);
   });
   console.log('Filled the database with sample data');
 }

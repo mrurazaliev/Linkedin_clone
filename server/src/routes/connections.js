@@ -1,81 +1,108 @@
 import { Router } from 'express';
 import { one, q, transaction } from '../db.js';
-import { requireAuth } from '../auth.js';
+import { requireAuth, USER_CARD } from '../auth.js';
 import { HttpError } from '../http.js';
 import { createNotification } from '../notify.js';
 
 export const connections = Router();
 connections.use(requireAuth);
 
-// a row as the page needs it: the other person ($1 = me) instead of two ids
-const VIEW = `SELECT c.id, c.status, c.created_at AS "createdAt",
-    json_build_object('id', u.id, 'firstName', u.first_name, 'lastName', u.last_name, 'headline', u.headline, 'avatarUrl', u.avatar_url) AS "user"
-  FROM connections c
-  JOIN users u ON u.id = CASE WHEN c.sender_id = $1 THEN c.receiver_id ELSE c.sender_id END`;
+// ---------- helpers ----------
 
-const view = (id, meId, db) => one(`${VIEW} WHERE c.id = $2`, [meId, id], db);
+// A row has two ids (sender and receiver). The page needs the other person, so we load them.
+// { id, status, createdAt, user: { id, firstName, lastName, headline, avatarUrl } }
+async function toCard(row, meId, db) {
+  const otherId = row.sender_id === meId ? row.receiver_id : row.sender_id;
+  const user = await one(`SELECT ${USER_CARD} FROM users WHERE id = $1`, [otherId], db);
+  return { id: row.id, status: row.status, createdAt: row.created_at, user };
+}
 
-// find a row by :id, or 404
-async function findRow(id, db) {
-  const row = await one('SELECT id, sender_id AS "senderId", receiver_id AS "receiverId", status FROM connections WHERE id = $1', [Number(id)], db);
+async function findConnection(id, db) {
+  const row = await one('SELECT * FROM connections WHERE id = $1', [Number(id)], db);
   if (!row) throw new HttpError(404, 'Connection not found');
   return row;
 }
 
+// the row between two users, whoever sent it, or null
+function findPair(a, b, db) {
+  return one('SELECT * FROM connections WHERE (sender_id = $1 AND receiver_id = $2) OR (sender_id = $2 AND receiver_id = $1)', [a, b], db);
+}
+
+// only the receiver of a pending request may accept or decline it
+async function findRequestForMe(id, meId, db) {
+  const row = await findConnection(id, db);
+  if (row.receiver_id !== meId) throw new HttpError(403, 'This request is not for you');
+  if (row.status !== 'pending') throw new HttpError(400, 'This request is already answered');
+  return row;
+}
+
+// ---------- routes ----------
+
 // my connections: accepted rows where I'm on either side
 connections.get('/', async (req, res) => {
-  res.json(await q(`${VIEW} WHERE c.status = 'accepted' AND $1 IN (c.sender_id, c.receiver_id) ORDER BY u.first_name`, [req.userId]));
+  const rows = await q(
+    "SELECT * FROM connections WHERE status = 'accepted' AND (sender_id = $1 OR receiver_id = $1)",
+    [req.userId],
+  );
+  const cards = [];
+  for (const row of rows) cards.push(await toCard(row, req.userId));
+  cards.sort((a, b) => a.user.firstName.localeCompare(b.user.firstName));
+  res.json(cards);
 });
 
 // incoming requests: pending rows sent to me, newest first
 connections.get('/requests', async (req, res) => {
-  res.json(await q(`${VIEW} WHERE c.status = 'pending' AND c.receiver_id = $1 ORDER BY c.created_at DESC`, [req.userId]));
+  const rows = await q(
+    "SELECT * FROM connections WHERE status = 'pending' AND receiver_id = $1 ORDER BY created_at DESC",
+    [req.userId],
+  );
+  const cards = [];
+  for (const row of rows) cards.push(await toCard(row, req.userId));
+  res.json(cards);
 });
 
 // send a request to :userId
 connections.post('/:userId', async (req, res) => {
   const otherId = Number(req.params.userId);
   if (otherId === req.userId) throw new HttpError(400, 'You can’t connect with yourself');
-  if (!Number.isInteger(otherId) || !(await one('SELECT 1 FROM users WHERE id = $1', [otherId]))) throw new HttpError(404, 'User not found');
+  const other = Number.isInteger(otherId) ? await one('SELECT id FROM users WHERE id = $1', [otherId]) : null;
+  if (!other) throw new HttpError(404, 'User not found');
 
-  const row = await transaction(async (db) => {
-    const old = await one(
-      'SELECT id, status FROM connections WHERE (sender_id = $1 AND receiver_id = $2) OR (sender_id = $2 AND receiver_id = $1)',
-      [req.userId, otherId], db,
-    );
-    if (old && old.status !== 'declined') throw new HttpError(400, old.status === 'accepted' ? 'You are already connected' : 'Request already sent');
-    // a declined request can be sent again: drop the old row first
+  // transaction: the new row and the notification are saved together, or not at all
+  const card = await transaction(async (db) => {
+    const old = await findPair(req.userId, otherId, db);
+    if (old && old.status === 'accepted') throw new HttpError(400, 'You are already connected');
+    if (old && old.status === 'pending') throw new HttpError(400, 'Request already sent');
+    // a declined request can be sent again: delete the old row first
     if (old) await q('DELETE FROM connections WHERE id = $1', [old.id], db);
 
-    const created = await one('INSERT INTO connections (sender_id, receiver_id) VALUES ($1, $2) RETURNING id', [req.userId, otherId], db);
+    const row = await one('INSERT INTO connections (sender_id, receiver_id) VALUES ($1, $2) RETURNING *', [req.userId, otherId], db);
     await createNotification({ userId: otherId, type: 'request', fromUserId: req.userId }, db);
-    return view(created.id, req.userId, db);
+    return toCard(row, req.userId, db);
   });
-  res.status(201).json(row);
+  res.status(201).json(card);
 });
 
-// accept or decline: only the receiver of a pending request can answer it
-function answer(status) {
-  return async (req, res) => {
-    const row = await transaction(async (db) => {
-      const found = await findRow(req.params.id, db);
-      if (found.receiverId !== req.userId) throw new HttpError(403, 'This request is not for you');
-      if (found.status !== 'pending') throw new HttpError(400, 'This request is already answered');
-      await q('UPDATE connections SET status = $2 WHERE id = $1', [found.id, status], db);
-      if (status === 'accepted') await createNotification({ userId: found.senderId, type: 'accepted', fromUserId: req.userId }, db);
-      return view(found.id, req.userId, db);
-    });
-    res.json(row);
-  };
-}
+connections.put('/:id/accept', async (req, res) => {
+  const card = await transaction(async (db) => {
+    const request = await findRequestForMe(req.params.id, req.userId, db);
+    const row = await one("UPDATE connections SET status = 'accepted' WHERE id = $1 RETURNING *", [request.id], db);
+    await createNotification({ userId: request.sender_id, type: 'accepted', fromUserId: req.userId }, db);
+    return toCard(row, req.userId, db);
+  });
+  res.json(card);
+});
 
-connections.put('/:id/accept', answer('accepted'));
-connections.put('/:id/decline', answer('declined'));
+connections.put('/:id/decline', async (req, res) => {
+  const request = await findRequestForMe(req.params.id, req.userId);
+  const row = await one("UPDATE connections SET status = 'declined' WHERE id = $1 RETURNING *", [request.id]);
+  res.json(await toCard(row, req.userId));
+});
 
 // remove a connection (or take back my request): only the two people in it
 connections.delete('/:id', async (req, res) => {
-  const row = await findRow(req.params.id);
-  if (row.senderId !== req.userId && row.receiverId !== req.userId) throw new HttpError(403, 'Not your connection');
+  const row = await findConnection(req.params.id);
+  if (row.sender_id !== req.userId && row.receiver_id !== req.userId) throw new HttpError(403, 'Not your connection');
   await q('DELETE FROM connections WHERE id = $1', [row.id]);
   res.json({ ok: true });
 });
