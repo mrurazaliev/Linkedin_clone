@@ -100,18 +100,20 @@ type Post = {
   id: number; text: string; imageUrl: string; createdAt: string; updatedAt: string;
   author: UserCard; likesCount: number; likedByMe: boolean; commentsCount: number; mine: boolean;
 };
-type Comment = { id: number; postId: number; text: string; createdAt: string; author: UserCard };
+type Comment = { id: number; postId: number; text: string; createdAt: string; author: UserCard; mine: boolean };
+// imageUrl is "" when the post has no image. The feed shows only commentsCount; comments load when "N comments" is clicked.
 ```
 
 | Method | Path | Body | Answer |
 |---|---|---|---|
 | GET | /posts | | `Post[]` newest first |
-| POST | /posts | `{ text, imageUrl? }` | `201 Post`; 400 "Text is required" |
-| PUT | /posts/:id | `{ text, imageUrl? }` | `Post`; 403 "Not your post"; 404 |
-| DELETE | /posts/:id | | `{ ok: true }`, also deletes its comments; 403; 404 |
-| POST | /posts/:id/like | | `{ liked, likesCount }`; notifies the author on like |
+| POST | /posts | `{ text?, imageUrl? }` | `201 Post`; 400 "Write some text or add an image" (one of them is required; text up to 3000 characters) |
+| PUT | /posts/:id | `{ text?, imageUrl? }` | `Post` (same rules as POST; `updatedAt` changes, the web shows "• Edited"); 403 "Not your post"; 404 |
+| DELETE | /posts/:id | | `{ ok: true }`, also deletes its comments, likes and notifications (ON DELETE CASCADE); 403; 404 |
+| POST | /posts/:id/like | | `{ liked, likesCount }`; on like notifies the author (not if it's my own post, not twice for the same post); on unlike deletes that notification |
 | GET | /posts/:id/comments | | `Comment[]` oldest first |
-| POST | /posts/:id/comments | `{ text }` | `201 Comment`; notifies the author |
+| POST | /posts/:id/comments | `{ text }` | `201 Comment`; 400 if empty or over 1250 characters; notifies the author (not on my own post) |
+| DELETE | /posts/:id/comments/:commentId | | `{ ok: true }`; 403 "Not your comment" (only the comment's author); 404 |
 
 ### Connections (D1, 21-network)
 
@@ -151,7 +153,8 @@ type Message = { id: number; text: string; createdAt: string; mine: boolean; rea
 | Method | Path | Body | Answer |
 |---|---|---|---|
 | GET | /conversations | | `Conversation[]` newest last message first |
-| GET | /conversations/:userId/messages | | `Message[]` oldest first; marks theirs as read; 403 if not connected |
+| GET | /conversations/:userId/messages | | `{ messages: Message[], canSend: boolean }` oldest first; marks theirs as read. History stays readable after the connection is removed; `canSend` is false then |
+| GET | /conversations/unread | | `{ unread: number }` all unread messages to me, for the badge on the Messaging icon (bonus) |
 | POST | /conversations/:userId/messages | `{ text }` | `201 Message`; 403 "You can only message your connections" |
 
 ### Notifications (D2, 12-notifications)
