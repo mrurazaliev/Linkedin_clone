@@ -49,8 +49,7 @@ linkedin_clone/
    │  │  └─ register/page.tsx       [both] (01-auth)
    │  └─ (main)/                    header + requireUser()
    │     ├─ layout.tsx  loading.tsx  error.tsx             [both] (02-layout)
-   │     │                         feed/page.tsx is a placeholder until task 10
-   │     ├─ feed/page.tsx           [D2] (10-feed)
+   │     ├─ feed/page.tsx, loading.tsx  [D2] (10-feed)
    │     ├─ messages/page.tsx       [D2] (11-messaging)   ?with=<userId> opens that chat
    │     ├─ notifications/page.tsx  [D2] (12-notifications)
    │     ├─ profile/[id]/page.tsx   [D1] (20-profile) + loading.tsx (profile skeleton)
@@ -59,7 +58,7 @@ linkedin_clone/
    │     └─ jobs/page.tsx  jobs/[id]/page.tsx  loading.tsx  [D1] (23-jobs)
    ├─ features/
    │  ├─ auth/           [both] components/auth-form · actions.ts (login, register, logout) · session.ts (getUser, requireUser) · index.ts
-   │  ├─ posts/          [D2]   components/post-card, create-post, edit-post-modal, like-button, comment-list, comment-form, profile-mini, people-aside · actions.ts · index.ts
+   │  ├─ posts/          [D2]   components/post-card, post-image, post-footer, create-post, post-form, edit-post-modal (••• menu: edit, delete), like-button, comment-list, comment-form, profile-mini, people-aside · actions.ts · index.ts
    │  ├─ messages/       [D2]   components/conversation-list, chat-window, message-bubble · actions.ts (send, load for polling) · index.ts
    │  ├─ notifications/  [D2]   components/notification-item, unread-badge · actions.ts (readAll, unreadCount) · index.ts
    │  ├─ profile/        [D1]   components/profile-header, edit-profile-modal, experience-section, education-section, skills-section, delete-button · actions.ts · index.ts
