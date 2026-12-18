@@ -10,6 +10,8 @@ Every `(main)` page has the LinkedIn-like header and shared building blocks, so 
 
 Header: лого, поиск, Home, My Network, Jobs, Messaging, Notifications, Me · loading и error на каждой странице · responsive от 375px.
 
+Look: [docs/design.md](../design.md), a close copy of LinkedIn (own logo only).
+
 ## Files
 
 - `web/app/layout.tsx`, `globals.css` (colours from [conventions.md](../conventions.md#web-nextjs-typescript)), `not-found.tsx`.
