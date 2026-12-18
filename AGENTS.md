@@ -11,6 +11,7 @@ Read this file first. It is short on purpose: everything else is one link away.
 4. **How code looks:** [docs/conventions.md](docs/conventions.md). Copied from our earlier project, cinema-tickets.
 5. **API and JSON shapes:** [docs/api.md](docs/api.md). Endpoints, response bodies, and the contracts both developers share.
 6. **How to do one task, step by step:** [SKILL.md](SKILL.md).
+7. **Starter prompts** for each developer's agent: [docs/prompts/](docs/prompts/) (Dev 1 Fotima, Dev 2 Ibrohim).
 
 ## Who is who
 

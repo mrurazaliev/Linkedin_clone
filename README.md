@@ -7,6 +7,7 @@ LinkedIn clone for the course: Next.js (web) + Express API (server), data in JSO
 ## Start here
 
 - Agents (Claude, Cursor, Codex...): [AGENTS.md](AGENTS.md), then [SKILL.md](SKILL.md)
+- Starter prompt for your agent: [Dev 1 Fotima](docs/prompts/dev1-fotima.md) · [Dev 2 Ibrohim](docs/prompts/dev2-ibrohim.md)
 - Requirements (ТЗ): [docs/tz.md](docs/tz.md)
 - Tasks, owners and models: [docs/tasks/](docs/tasks/README.md)
 - Folders: [docs/structure.md](docs/structure.md) · Code style: [docs/conventions.md](docs/conventions.md) · API: [docs/api.md](docs/api.md)
