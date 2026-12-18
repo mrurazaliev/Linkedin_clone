@@ -51,7 +51,7 @@ linkedin_clone/
    │     ├─ layout.tsx  loading.tsx  error.tsx             [both] (02-layout)
    │     │                         feed/page.tsx is a placeholder until task 10
    │     ├─ feed/page.tsx           [D2] (10-feed)
-   │     ├─ messages/page.tsx       [D2] (11-messaging)   ?with=<userId> opens that chat
+   │     ├─ messages/page.tsx       [D2] (11-messaging) + loading.tsx   ?with=<userId> opens that chat
    │     ├─ notifications/page.tsx  [D2] (12-notifications)
    │     ├─ profile/[id]/page.tsx   [D1] (20-profile) + loading.tsx (profile skeleton)
    │     ├─ network/page.tsx        [D1] (21-network) + loading.tsx
