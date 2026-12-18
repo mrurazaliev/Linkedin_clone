@@ -34,7 +34,7 @@ Mount once in `server/src/index.js`: `app.use('/api/things', things);`
 
 - Never `fs` in a route: only `readData` / `writeData` / `nextId` / `areConnected` from `db.js`.
 - Read the file inside the handler every time (another request may have changed it).
-- Check input first, in the form's field order. Trim strings. Ids from the URL: `Number(req.params.id)`.
+- Check input first with a Zod schema from `server/src/schemas.js` (strings `.trim()`, user-friendly messages); a failed parse → `HttpError(400, 'Check the form', { field: message })`. Ids from the URL: `Number(req.params.id)`.
 - Errors: `throw new HttpError(status, 'Short English sentence')`. 400 bad input, 401 no token (done by `requireAuth`), 403 not yours, 404 missing. Field errors: `new HttpError(400, 'Check the form', { email: 'Email is taken' })`.
 - No `try/catch` in handlers: Express 5 sends thrown errors to `errorHandler`.
 - Any user in a response goes through `publicUser()`. Never `passwordHash`.

@@ -28,6 +28,7 @@ Rules that save the most:
 | 00 | [Setup](00-setup.md) | both | `feature/setup` | Sonnet | seed data: Haiku | — | — | — |
 | 01 | [Auth](01-auth.md) | both | `feature/auth` | Sonnet | auth pages markup: Haiku | review of the PR (security) | 00 | 12 |
 | 02 | [Layout and UI kit](02-layout.md) | both | `feature/layout` | Sonnet | button, card, input, badge, skeleton, icons, format.ts: Haiku | — | 01 | UI 8 |
+| 03 | Zod: `server/src/schemas.js` + `web/shared/lib/schemas.ts`, move auth / users / connections / jobs checks to it (task file comes when we start it) | both | `feature/zod` | Sonnet | — | — | 01 | code 7 |
 | 10 | [Feed / Posts](10-feed.md) | D2 Ibrohim | `feature/feed` | Sonnet | `GET /posts`, comments GET, post card markup, sidebars: Haiku | — | 01, 02 | 15 |
 | 11 | [Messaging](11-messaging.md) | D2 Ibrohim | `feature/messaging` | Sonnet | conversation list markup: Haiku | `chat-window` with polling | 01, 02, (21) | 8 |
 | 12 | [Notifications](12-notifications.md) | D2 Ibrohim | `feature/notifications` | Haiku | `unread-badge` polling: Sonnet | — | 01, 02 | 7 |

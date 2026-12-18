@@ -27,8 +27,9 @@ Ask who you are working for if it isn't clear. Then touch only that person's fil
 
 ## Stack (decided)
 
-- **server/**: Node 22+, Express 5, plain JavaScript (ES modules), `jsonwebtoken`, `bcryptjs`, `cors`. Data in `server/data/*.json` through `fs`. No database, no ORM, no TypeScript.
+- **server/**: Node 22+, Express 5, plain JavaScript (ES modules), `jsonwebtoken`, `bcryptjs`, `cors`, `zod`. Data in `server/data/*.json` through `fs`. No database, no ORM, no TypeScript.
 - **web/**: Next.js 16 (App Router), TypeScript, Tailwind CSS 4, shadcn/ui-style components in `shared/ui`. Pages are Server Components that fetch through `shared/api/server.ts`; forms post through server actions. Zustand only if a client store is really needed.
+- **Validation: Zod on both sides.** Server: schemas in `server/src/schemas.js`, `req.body` parsed with them, failures → 400 `{ message, errors: { field: text } }`. Web: the same rules in `web/shared/lib/schemas.ts`, checked in the server action before calling the API. Code written before 18 Dec (auth, users, connections, jobs) still validates by hand and moves to Zod in its own task.
 - **Auth:** one JWT (`JWT_SECRET`, `JWT_TTL`), kept by the web in an httpOnly cookie `token`. `web/proxy.ts` sends pages without it to `/login`. The browser never calls the API directly; polling (messages, badge) calls server actions.
 - **Dev tools:** `node --watch` instead of nodemon. Postman collection in `docs/postman.json` (made on the final day).
 

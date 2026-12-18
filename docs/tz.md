@@ -23,21 +23,26 @@
 
 Стек — то, что пройдено к этому моменту: Next.js на frontend и Node.js + Express на backend. Базы данных ещё не было, поэтому данные хранятся в JSON-файлах через модуль fs.
 
-| Часть | Технологии |
-|---|---|
-| Frontend | Next.js (App Router), TypeScript или JavaScript, Tailwind CSS (или CSS Modules) |
-| Запросы к API | fetch или axios; общий api-клиент с base URL и token |
-| Формы | react-hook-form (желательно), простая validation |
-| Состояние | React Context или Zustand для текущего user и token |
-| Backend | Node.js + Express, REST API |
-| Хранилище | JSON-файлы в папке `data/` (users.json, posts.json и т.д.), чтение и запись через fs |
-| Auth | JWT (jsonwebtoken) + хеширование пароля (bcrypt) |
-| Middleware | cors, express.json(), свой authMiddleware, обработчик ошибок |
-| Инструменты | Git + GitHub, Postman или Thunder Client, nodemon, .env |
+Слева — что просит курс, справа — что выбрали мы. Замены разрешены ТЗ («fetch или axios», «Context или Zustand» и т.д.) или делают то же самое проще.
+
+| Часть | ТЗ курса | У нас |
+|---|---|---|
+| Frontend | Next.js (App Router), TypeScript или JavaScript, Tailwind CSS (или CSS Modules) | Next.js 16 (App Router), TypeScript, Tailwind CSS 4 |
+| Запросы к API | fetch или axios; общий api-клиент с base URL и token | fetch; один api-клиент `web/shared/api/server.ts` (base URL из `API_URL`, token из cookie) |
+| Формы | react-hook-form (желательно), простая validation | server actions + `useActionState`; ошибки под каждым полем |
+| Validation | — | **Zod** на обеих сторонах: схемы в `server/src/schemas.js` проверяют `req.body` (400 + ошибка по каждому полю), те же правила в `web/shared/lib/schemas.ts` проверяют форму до отправки |
+| Состояние | React Context или Zustand для текущего user и token | token в httpOnly cookie, user берётся на сервере через `requireUser()`; Zustand только если понадобится на клиенте |
+| Backend | Node.js + Express, REST API | Node.js 22 + Express 5, REST API под `/api` |
+| Хранилище | JSON-файлы в папке `backend/data/`, чтение и запись через fs | JSON-файлы в `server/data/`, только через `server/src/db.js` (`readData` / `writeData`) |
+| Auth | JWT (jsonwebtoken) + хеширование пароля (bcrypt) | jsonwebtoken + **bcryptjs** (тот же bcrypt, но без сборки C++ на Windows) |
+| Middleware | cors, express.json(), свой authMiddleware, обработчик ошибок | cors, express.json(), `requireAuth`, `errorHandler` |
+| Инструменты | Git + GitHub, Postman или Thunder Client, nodemon, .env | Git + GitHub, Postman, `node --watch` (встроенная замена nodemon), .env |
 
 Пароли хранятся только в виде hash. JWT_SECRET лежит в .env, и .env не попадает в Git (есть .env.example).
 
-> У нас папки называются `server/` и `web/` (как в cinema-tickets), а не `backend/` и `frontend/`. Раскладка: [docs/structure.md](structure.md).
+> Папки называются `server/` и `web/`, а не `backend/` и `frontend/`, как в нашем прошлом проекте cinema-tickets. Данные всегда в `server/data/`. Раскладка: [docs/structure.md](structure.md).
+>
+> Zod добавлен 18 дек.: в уже готовом коде (auth, users, connections, jobs) проверки пока написаны вручную, их переводим на Zod отдельной задачей.
 
 ## 3. Функциональные требования
 
@@ -152,7 +157,7 @@
 
 | Файл | Поля |
 |---|---|
-| users.json | id, firstName, lastName, email, passwordHash, headline, location, about, avatarUrl, coverUrl, experience[], education[], skills[], createdAt |
+| users.json | id, firstName, lastName, email, passwordHash, headline, location, about, avatarUrl, coverUrl, experience[], education[], skills[] (строки), createdAt |
 | posts.json | id, authorId, text, imageUrl, likes[] (userId), createdAt, updatedAt |
 | comments.json | id, postId, authorId, text, createdAt |
 | connections.json | id, senderId, receiverId, status (pending / accepted / declined), createdAt |
@@ -160,6 +165,15 @@
 | applications.json | id, jobId, userId, coverLetter, cvUrl, createdAt |
 | messages.json | id, senderId, receiverId, text, read, createdAt |
 | notifications.json | id, userId, type (like / comment / request / accepted), fromUserId, postId?, read, createdAt |
+
+Элементы массивов внутри users.json:
+
+| Массив | Поля |
+|---|---|
+| experience[] | id, title (должность), company, from (`"2024-09"`), to (`"2025-06"` или `null` = «Present»), description |
+| education[] | id, school (учебное заведение), field (специальность), from (год, `2020`), to (год, `2024`) |
+
+`id` считается внутри одного пользователя (1, 2, 3…), по нему работают `PUT` / `DELETE /api/users/me/experience/:expId` и `DELETE /api/users/me/education/:eduId`.
 
 Ответ API никогда не содержит passwordHash. Для ошибок — правильные статусы (400, 401, 403, 404) и тело `{ "message": "..." }`. На старте в JSON-файлах должны быть seed-данные: от 5 пользователей, 10 постов и 8 вакансий.
 

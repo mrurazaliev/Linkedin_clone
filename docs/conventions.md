@@ -22,7 +22,7 @@ How code in this repo looks. Taken from our earlier project [cinema-tickets](htt
 - Handlers are `async (req, res) => { ... }` and answer with `res.json(...)`. Express 5 passes thrown errors to the error handler, so no `try/catch` in handlers.
 - Bad input or a missing row: `throw new HttpError(400, 'Text is required')`. Messages are short English sentences the page can show as they are.
 - Data access only through `db.js`: `readData('posts')`, `writeData('posts', rows)`, `nextId(rows)`. Never `fs` in a route.
-- Check input at the top of the handler, in the order the form shows the fields. Trim strings.
+- Check input at the top of the handler with a **Zod** schema from `schemas.js` (`.trim()` on strings, messages written for the user). A failed parse becomes `HttpError(400, 'Check the form', { field: message })`.
 - Every user that leaves the API goes through `publicUser(user)`.
 - Shared SQL-like column lists in cinema-tickets become small "shape" functions here, e.g. `postView(post, me)` that adds `author`, `likesCount`, `likedByMe`, `commentsCount`.
 
