@@ -119,3 +119,14 @@ CREATE TABLE IF NOT EXISTS notifications (
   created_at   timestamptz NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS notifications_user ON notifications (user_id, created_at DESC);
+
+-- one row per logged-in device (docs/tz.md → «Токены»). Only the sha256 of the refresh token is kept.
+-- revoked_at is set when the token is swapped for a new one on /auth/refresh; logout deletes the row.
+CREATE TABLE IF NOT EXISTS refresh_tokens (
+  id         serial PRIMARY KEY,
+  user_id    integer NOT NULL REFERENCES users ON DELETE CASCADE,
+  token_hash text NOT NULL UNIQUE,
+  expires_at timestamptz NOT NULL,
+  revoked_at timestamptz,
+  created_at timestamptz NOT NULL DEFAULT now()
+);

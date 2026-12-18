@@ -48,8 +48,8 @@ Mount once in `server/src/index.js`: `app.use('/api/things', things);`
 
 ```bash
 cd server && npm run dev
-# token for a seed user
-curl -s localhost:4000/api/auth/login -H 'Content-Type: application/json' -d '{"email":"ibrohim@test.com","password":"password123"}'
+# access token for a seed user (lives 15 min; log in again when you get 401)
+TOKEN=$(curl -s localhost:4000/api/auth/login -H 'Content-Type: application/json' -d '{"email":"ibrohim@test.com","password":"password123"}' | node -pe 'JSON.parse(require("fs").readFileSync(0)).accessToken')
 curl -s localhost:4000/api/things -H "Authorization: Bearer $TOKEN"
 ```
 

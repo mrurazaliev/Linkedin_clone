@@ -1,6 +1,9 @@
 import { Router } from 'express';
-import { one } from '../db.js';
-import { hashPassword, checkPassword, signToken, requireAuth, USER_CARD } from '../auth.js';
+import jwt from 'jsonwebtoken';
+import { one, transaction } from '../db.js';
+import {
+  hashPassword, checkPassword, signAccessToken, signRefreshToken, verifyRefreshToken, hashToken, requireAuth, USER_CARD,
+} from '../auth.js';
 import { HttpError } from '../http.js';
 
 export const auth = Router();
@@ -11,6 +14,19 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const ME = `${USER_CARD}, email`;
 
 const text = (value) => String(value ?? '').trim();
+
+// a new access + refresh pair for the user. The refresh token's hash goes into the database.
+// db: the transaction's client on /refresh, so the old token is revoked and the new one saved together
+async function newTokens(userId, db) {
+  const refreshToken = signRefreshToken(userId);
+  const { exp } = jwt.decode(refreshToken); // the same expiry time as inside the token
+  await one(
+    'INSERT INTO refresh_tokens (user_id, token_hash, expires_at) VALUES ($1, $2, to_timestamp($3))',
+    [userId, hashToken(refreshToken), exp],
+    db,
+  );
+  return { accessToken: signAccessToken(userId), refreshToken };
+}
 
 auth.post('/register', async (req, res) => {
   const form = {
@@ -35,7 +51,7 @@ auth.post('/register', async (req, res) => {
     `INSERT INTO users (first_name, last_name, email, password_hash, headline) VALUES ($1, $2, $3, $4, $5) RETURNING ${ME}`,
     [form.firstName, form.lastName, form.email, await hashPassword(form.password), form.headline],
   );
-  res.status(201).json({ token: signToken(user.id), user });
+  res.status(201).json({ ...(await newTokens(user.id)), user });
 });
 
 auth.post('/login', async (req, res) => {
@@ -48,7 +64,7 @@ auth.post('/login', async (req, res) => {
   if (!user || !(await checkPassword(password, user.passwordHash))) throw new HttpError(401, 'Wrong email or password');
 
   const { passwordHash, ...me } = user;
-  res.json({ token: signToken(me.id), user: me });
+  res.json({ ...(await newTokens(me.id)), user: me });
 });
 
 auth.get('/me', requireAuth, async (req, res) => {
@@ -56,4 +72,37 @@ auth.get('/me', requireAuth, async (req, res) => {
   // a valid token for a user that is gone (npm run seed) counts as logged out
   if (!user) throw new HttpError(401, 'Log in again');
   res.json(user);
+});
+
+// { refreshToken } -> a new pair. The old refresh token is revoked (rotation), so each one works once.
+// 10 seconds of grace: the browser can open two pages at the same moment with the same old token,
+// and the second one must not log the user out.
+auth.post('/refresh', async (req, res) => {
+  const token = String(req.body.refreshToken ?? '');
+  if (!verifyRefreshToken(token)) throw new HttpError(401, 'Session expired, log in again');
+
+  const tokens = await transaction(async (db) => {
+    const row = await one(
+      `UPDATE refresh_tokens SET revoked_at = coalesce(revoked_at, now())
+       WHERE token_hash = $1 AND expires_at > now()
+         AND (revoked_at IS NULL OR revoked_at > now() - interval '10 seconds')
+       RETURNING user_id AS "userId"`,
+      [hashToken(token)],
+      db,
+    );
+    // no row: logged out, already used, or the user is gone (npm run seed)
+    if (!row) throw new HttpError(401, 'Session expired, log in again');
+    // tidy up: rows that can't be used any more
+    await one(`DELETE FROM refresh_tokens WHERE expires_at < now() OR revoked_at < now() - interval '1 day'`, [], db);
+    return newTokens(row.userId, db);
+  });
+  res.json(tokens);
+});
+
+// { refreshToken } -> its row is deleted, so it can't make new tokens. The access token just runs out (15 min).
+// No requireAuth: logging out must work with an expired access token too.
+auth.post('/logout', async (req, res) => {
+  const token = String(req.body.refreshToken ?? '');
+  if (token) await one('DELETE FROM refresh_tokens WHERE token_hash = $1', [hashToken(token)]);
+  res.status(204).end();
 });
