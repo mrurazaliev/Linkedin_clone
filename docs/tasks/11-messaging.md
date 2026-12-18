@@ -25,18 +25,19 @@ Bonus later: unread counter.
 ## Steps
 
 1. `GET /conversations`: group my messages by the other user, last message, unread count. Commit.
-2. `GET /conversations/:userId/messages` (marks theirs read) and `POST` with the `areConnected` 403. Commit each.
+2. `GET /conversations/:userId/messages` (marks theirs read, returns `canSend`; history stays readable after a connection is removed) and `POST` with the `areConnected` 403. Commit each.
 3. Postman: message a non-connection → 403.
 4. **Haiku 5.5:** page layout + `conversation-list` markup: two columns on `md:`, on mobile the list OR the chat (back arrow). Commit.
-5. **Opus 5.5:** `chat-window` (client): first messages come from the page (server), then `setInterval` every **3 s** calls the `loadMessages` server action; stop it on unmount and while the tab is hidden (`document.visibilityState`). Commit.
+5. **Opus 5.5:** `chat-window` (client): first messages come from the page (server), then `setInterval` every **4 s** calls the `loadMessages` server action; stop it on unmount and while the tab is hidden (`document.visibilityState`). Commit.
 6. Send form: clear the field, add the message right away, scroll to bottom. Commit.
 7. Conversation list refreshes on the same tick (or every 5 s). Commit.
-8. Starting a new chat: `?with=<id>` for a connection with no messages yet shows an empty chat. Commit.
+8. `?with=<id>` (the profile's "Message" button) opens the existing chat with that person, or an empty one if there are no messages yet. Commit.
+9. Bonus: `GET /conversations/unread` and a red number on the Messaging icon, polled every 10 s with the notifications badge. Commit.
 
 ## Done when
 
 - Two browsers (normal + private) logged in as two connected seed users: a message from one shows in the other within 3–5 s, mine on the right in blue, theirs on the left in grey.
-- Trying to open a chat with a non-connection shows "You can only message your connections" and no form.
+- Trying to open a chat with a non-connection shows "You can only message your connections" and no form. After a connection is removed, the old messages stay and the input says «Вы больше не в контактах».
 - Leaving the page stops the requests (check the server log / Network tab).
 
 ## Watch out
