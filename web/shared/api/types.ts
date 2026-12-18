@@ -22,6 +22,9 @@ export type Education = { id: number; school: string; field: string; from: numbe
 // the row between me and the person on the page; incoming = they sent it to me
 export type ConnectionState = { id: number; status: "pending" | "accepted"; incoming: boolean };
 
+// a row of /api/connections and /api/connections/requests; user = the other person
+export type Connection = { id: number; status: "pending" | "accepted"; createdAt: string; user: UserCard };
+
 // the full profile page (/api/users/:id)
 export type Profile = UserCard & {
   location: string;
