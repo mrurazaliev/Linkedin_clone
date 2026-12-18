@@ -26,7 +26,7 @@
 | Search | `docs/tasks/22-search.md` | `feature/search` | Haiku 5.5 |
 | Jobs | `docs/tasks/23-jobs.md` | `feature/jobs` | Haiku 5.5 (Apply — Sonnet 5.5) |
 
-Порядок: 20 → 21 → 22 → 23. **Бэкенд всех четырёх уже готов** (`server/src/routes/users.js`, `connections.js`, `jobs.js`), начинай с web-шагов. Один раз прочитай route-файл модуля, чтобы объяснить его на демо. Задачи 00, 01, 02 (setup, auth, layout) и 99 (финал) мы делаем вместе с Ibrohim. Если 00–02 ещё не в `main`, скажи мне и не начинай мою задачу.
+Порядок: 20 → 21 → 22 → 23. **Бэкенд всех четырёх уже готов** (`server/src/routes/users.js`, `connections.js`, `jobs.js`), начинай с web-шагов. Один раз прочитай route-файл модуля, чтобы объяснить его на демо. Задачи 00, 01, 02 (setup, auth, layout) уже готовы и в `main`: Next.js, `api()` в `shared/api/server.ts`, cookie с токеном, `requireUser()`, `(main)/layout.tsx` с header и UI kit в `shared/ui`. Если их всё-таки нет в `main`, скажи мне и не начинай. Задачу 99 (финал) делаем вместе с Ibrohim.
 
 Если ты не та модель, что указана для шага, — скажи об этом, я переключу. Если одна и та же ошибка повторяется 2 раза — остановись и скажи, что пробовал; этот шаг отдадим модели уровнем выше.
 

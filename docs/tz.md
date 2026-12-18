@@ -44,12 +44,12 @@
 Обязательны все 9 модулей ниже. Пункты «Бонус» делаются только после того, как обязательная часть работает end-to-end.
 
 ### 3.1 Auth
-- [ ] Страница Register: имя, фамилия, email, password, headline
-- [ ] Страница Login: email + password
-- [ ] Validation: email в правильном формате, password от 6 символов, понятные ошибки под полями
-- [ ] После login token сохраняется (localStorage или cookie), пользователь попадает на /feed
-- [ ] Protected routes: без token перенаправление на /login
-- [ ] Logout: удаление token, переход на /login
+- [x] Страница Register: имя, фамилия, email, password, headline
+- [x] Страница Login: email + password
+- [x] Validation: email в правильном формате, password от 6 символов, понятные ошибки под полями
+- [x] После login token сохраняется (localStorage или cookie), пользователь попадает на /feed
+- [x] Protected routes: без token перенаправление на /login
+- [x] Logout: удаление token, переход на /login
 - [x] Backend: проверка, что email не занят; password хранится как hash
 
 ### 3.2 Profile

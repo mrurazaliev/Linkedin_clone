@@ -38,16 +38,18 @@ linkedin_clone/
 └─ web/                             Next.js (App Router) on :3000
    ├─ package.json  tsconfig.json  next.config.ts  postcss.config.mjs  components.json   [both] (00-setup)
    ├─ .env.example                  API_URL
-   ├─ proxy.ts                      [both] no token cookie → /login; token on /login → /feed       (01-auth)
+   ├─ proxy.ts                      [both] no token cookie → /login?next=…; token on /login → /feed (01-auth)
    ├─ app/
    │  ├─ layout.tsx  globals.css  not-found.tsx            [both] (02-layout)
+   │  ├─ page.tsx                   [both] redirect("/feed")
+   │  ├─ logout/route.ts            [both] GET /logout: drops the cookie, then /login (01-auth)
    │  ├─ (auth)/                    no header, centred card
    │  │  ├─ layout.tsx              [both] (01-auth)
    │  │  ├─ login/page.tsx          [both] (01-auth)
    │  │  └─ register/page.tsx       [both] (01-auth)
    │  └─ (main)/                    header + requireUser()
    │     ├─ layout.tsx  loading.tsx  error.tsx             [both] (02-layout)
-   │     ├─ page.tsx                [both] redirect("/feed")
+   │     │                         feed/page.tsx is a placeholder until task 10
    │     ├─ feed/page.tsx           [D2] (10-feed)
    │     ├─ messages/page.tsx       [D2] (11-messaging)   ?with=<userId> opens that chat
    │     ├─ notifications/page.tsx  [D2] (12-notifications)
@@ -66,9 +68,9 @@ linkedin_clone/
    │  └─ jobs/           [D1]   components/job-card, apply-modal · actions.ts · index.ts
    └─ shared/
       ├─ api/            [both] server.ts (fetch with the token cookie, ApiError, apiOrNull), types.ts
-      ├─ layout/         [both] header.tsx (search slot for D1, badge slot for D2), nav-links.tsx, mobile-menu.tsx
-      ├─ lib/            [both] utils.ts (cn), format.ts (timeAgo, fullName)
-      └─ ui/             [both] button, card, input, textarea, modal, avatar, badge, skeleton, icons
+      ├─ layout/         [both] header.tsx (search slot for D1, badge slot for D2), nav-links.tsx (top on desktop, bottom bar on phones), me-menu.tsx
+      ├─ lib/            [both] utils.ts (cn), format.ts (timeAgo, fullName, initials)
+      └─ ui/             [both] button, card (Card, CardTitle), input (Input, Textarea, Field), modal, avatar, badge (CountBadge, Tag), skeleton, icons, logo
 ```
 
 ## Where the two blocks meet

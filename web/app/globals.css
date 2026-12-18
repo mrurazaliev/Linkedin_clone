@@ -1,0 +1,52 @@
+@import "tailwindcss";
+
+/* LinkedIn look, see docs/design.md */
+:root {
+  --radius: 0.5rem;
+  --background: #f4f2ee;
+  --foreground: rgb(0 0 0 / 90%);
+  --card: #ffffff;
+  --muted: #f3f2ef;
+  --muted-foreground: rgb(0 0 0 / 60%);
+  --primary: #0a66c2;
+  --primary-hover: #004182;
+  --primary-soft: #e8f3ff;
+  --like: #378fe9;
+  --success: #057642;
+  --danger: #cc1016;
+  --badge: #cb112d;
+  --border: #e0dfdc;
+  --input: #edf3f8;
+  --ring: #0a66c2;
+}
+
+@theme inline {
+  --font-sans: -apple-system, system-ui, "Segoe UI", Roboto, "Helvetica Neue", "Fira Sans", Ubuntu, Oxygen, sans-serif;
+  --radius-sm: calc(var(--radius) - 2px);
+  --radius-md: var(--radius);
+  --radius-lg: var(--radius);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-soft: var(--primary-soft);
+  --color-like: var(--like);
+  --color-success: var(--success);
+  --color-danger: var(--danger);
+  --color-badge: var(--badge);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-sm text-foreground antialiased;
+  }
+}

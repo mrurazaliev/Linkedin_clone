@@ -2,6 +2,8 @@
 
 Owner: both · Branch: `feature/auth` · Model: **Sonnet 5.5** (pages markup: Haiku 5.5; **Opus 5.5 reviews the PR** before merge: security and cookies, a mistake here breaks every page) · Depends on: 00 · Points: 12
 
+> **Done** (server and web), merged through PRs #2–#4. Read it once to explain it at the demo.
+
 ## Goal
 
 Register, log in, stay logged in across pages, log out. Pages behind login send guests to `/login`.
