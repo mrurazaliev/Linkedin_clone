@@ -22,7 +22,7 @@ The loop every agent follows for a task in [docs/tasks/](docs/tasks/README.md). 
    | `web/features/<module>/actions.ts` | `web/features/auth/actions.ts`, `web/features/bookings/actions.ts` |
    | `web/features/<module>/index.ts` | `web/features/auth/index.ts` |
    | `web/app/(main)/<page>/page.tsx` | `web/app/(main)/halls/page.tsx` |
-   | `web/shared/api/server.ts` | same file, without the refresh-token parts |
+   | `web/shared/api/server.ts`, `tokens.ts`, `proxy.ts` | the same files (access + refresh tokens) |
 
 ## 1. Branch
 

@@ -1,7 +1,7 @@
 # API
 
 Base URL `http://localhost:4000/api`. JSON in, JSON out.
-Every endpoint except `POST /auth/register` and `POST /auth/login` needs `Authorization: Bearer <token>`.
+Every endpoint except register, login, refresh and logout needs `Authorization: Bearer <accessToken>`.
 Errors: `{ "message": "..." }` with `400` bad input, `401` no or bad token, `403` not yours, `404` not found. `500` only for real bugs.
 
 Change this file in the same PR as the endpoint.
@@ -69,9 +69,13 @@ await createNotification({ userId, type, fromUserId, postId }, db)
 
 | Method | Path | Body | Answer |
 |---|---|---|---|
-| POST | /auth/register | `{ firstName, lastName, email, password, headline }` | `201 { token, user }`; 400 "Email is already taken", 400 per bad field |
-| POST | /auth/login | `{ email, password }` | `{ token, user }`; 401 "Wrong email or password" |
+| POST | /auth/register | `{ firstName, lastName, email, password, headline }` | `201 { accessToken, refreshToken, user }`; 400 "Email is already taken", 400 per bad field |
+| POST | /auth/login | `{ email, password }` | `{ accessToken, refreshToken, user }`; 401 "Wrong email or password" |
+| POST | /auth/refresh | `{ refreshToken }` | `{ accessToken, refreshToken }`, a new pair; the old refresh token stops working (10 s of grace); 401 if expired, revoked or already used |
+| POST | /auth/logout | `{ refreshToken }` | `204`; the refresh token is deleted from the database |
 | GET | /auth/me | | `user` (UserCard + email) |
+
+Tokens (docs/tz.md → «Токены»): `accessToken` is a JWT for 15 min (`JWT_ACCESS_TTL`) that goes in `Authorization: Bearer`. `refreshToken` is a JWT for 7 days (`JWT_REFRESH_TTL`), only for `/auth/refresh` and `/auth/logout`; the table `refresh_tokens` keeps its sha256 hash. A refresh token in `Authorization` gives 401.
 
 Field errors: `400 { message, errors: { email: "..." } }` so the form can show each one under its field.
 

@@ -17,13 +17,13 @@ linkedin_clone/
 │  └─ tasks/                        one file per task, with owner, branch and model
 ├─ server/                          Express API on :4000
 │  ├─ package.json                  [both] dev: node --watch --env-file-if-exists=.env src/index.js · seed   (00-setup)
-│  ├─ .env.example                  PORT, WEB_ORIGIN, DATABASE_URL, JWT_SECRET, JWT_TTL
+│  ├─ .env.example                  PORT, WEB_ORIGIN, DATABASE_URL, JWT_SECRET, JWT_ACCESS_TTL, JWT_REFRESH_TTL
 │  └─ src/
 │     ├─ index.js                   [both] express app, cors, express.json, mounts /api/*, 404 + error handler (00-setup)
 │     ├─ db.js                      [both] pg pool, q(), one(), transaction(), areConnected(); creates tables + seed on start
 │     ├─ schema.sql                 [both] every table (CREATE TABLE IF NOT EXISTS)
 │     ├─ http.js                    [both] HttpError(status, message), errorHandler → { message }   (00-setup)
-│     ├─ auth.js                    [both] hash/check password, sign/verify JWT, requireAuth, publicUser (01-auth)
+│     ├─ auth.js                    [both] hash/check password, access + refresh JWT, hashToken, requireAuth, publicUser (01-auth, 04)
 │     ├─ notify.js                  [both] createNotification({ userId, type, fromUserId, postId })  (00-setup)
 │     ├─ seed-data.js               [both] 6 users, 12 posts, comments, connections, 8+ jobs, messages (00-setup)
 │     ├─ seed.js                    [both] npm run seed: drops the tables, creates and fills them again
@@ -38,7 +38,7 @@ linkedin_clone/
 └─ web/                             Next.js (App Router) on :3000
    ├─ package.json  tsconfig.json  next.config.ts  postcss.config.mjs  components.json   [both] (00-setup)
    ├─ .env.example                  API_URL
-   ├─ proxy.ts                      [both] no token cookie → /login; token on /login → /feed      (01-auth)
+   ├─ proxy.ts                      [both] access token gone → new pair from /api/auth/refresh; no session → /login; session on /login → /feed (01-auth, 04)
    ├─ app/
    │  ├─ layout.tsx  globals.css  not-found.tsx            [both] (02-layout)
    │  ├─ page.tsx                   [both] redirect("/feed")
@@ -67,7 +67,7 @@ linkedin_clone/
    │  ├─ search/         [D1]   components/search-box, user-card · index.ts
    │  └─ jobs/           [D1]   components/job-card, apply-modal · actions.ts · index.ts
    └─ shared/
-      ├─ api/            [both] server.ts (fetch with the token cookie, ApiError, apiOrNull), types.ts
+      ├─ api/            [both] server.ts (fetch with the access cookie, ApiError, apiOrNull), tokens.ts (cookie names, tokenCookies), types.ts
       ├─ layout/         [both] header.tsx (search slot for D1, badge slot for D2), nav-links.tsx (top on desktop, bottom bar on phones), me-menu.tsx
       ├─ lib/            [both] utils.ts (cn), format.ts (timeAgo, fullName, initials)
       └─ ui/             [both] button, card (Card, CardTitle), input (Input, Textarea, Field), modal, avatar, badge (CountBadge, Tag), skeleton, icons, logo

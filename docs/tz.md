@@ -34,7 +34,7 @@
 | Состояние | React Context или Zustand для текущего user и token | token в httpOnly cookie, user берётся на сервере через `requireUser()`; Zustand только если понадобится на клиенте |
 | Backend | Node.js + Express, REST API | Node.js 22 + Express 5, REST API под `/api` |
 | Хранилище | JSON-файлы в папке `backend/data/`, чтение и запись через fs | **PostgreSQL** (пакет `pg`, чистый SQL). Таблицы в `server/src/schema.sql`, запросы только через `server/src/db.js` (`q`, `one`, `transaction`). JSON-файлы были демо-версией: их данные теперь в `seed-data.js` и заливаются в базу (`npm run seed`) |
-| Auth | JWT (jsonwebtoken) + хеширование пароля (bcrypt) | jsonwebtoken + **bcryptjs** (тот же bcrypt, но без сборки C++ на Windows). Сейчас один JWT; переходим на **access + refresh** (см. «Токены» ниже, задача 04) |
+| Auth | JWT (jsonwebtoken) + хеширование пароля (bcrypt) | jsonwebtoken + **bcryptjs** (тот же bcrypt, но без сборки C++ на Windows). **access + refresh** (см. «Токены» ниже, задача 04) |
 | Middleware | cors, express.json(), свой authMiddleware, обработчик ошибок | cors, express.json(), `requireAuth`, `errorHandler` |
 | Инструменты | Git + GitHub, Postman или Thunder Client, nodemon, .env | Git + GitHub, Postman, `node --watch` (встроенная замена nodemon), .env |
 
@@ -51,7 +51,7 @@
 - **Где хранить:** оба в cookie `httpOnly` + `Secure` (в production) + `SameSite=Lax`, никогда не в localStorage (его читает любой внедрённый скрипт, XSS).
 - Cookie ставит сайт Next.js, браузер в API сам не ходит. Обновляет пару `web/proxy.ts` перед каждой страницей, поэтому refresh-cookie нужен ему на всех путях: `path=/`. Ограничить его путём `/api/auth/refresh` можно только если refresh перенести в отдельный route handler сайта; пока не делаем.
 - Logout: `POST /api/auth/logout` отзывает refresh token в базе, сайт удаляет оба cookie.
-- Реализация: задача 04 (сейчас в коде ещё один JWT на 7 дней в cookie `token`).
+- Реализация: задача 04 (сделано 18 дек.). Cookie: `access_token` и `refresh_token`. Hash — sha256 (токен и так длинный и случайный, а строку нужно найти по нему). 10 секунд после refresh старый токен ещё работает: две страницы, открытые одновременно, не должны выкинуть пользователя.
 >
 > Zod добавлен 18 дек.: в уже готовом коде (auth, users, connections, jobs) проверки пока написаны вручную, их переводим на Zod отдельной задачей.
 
