@@ -31,7 +31,7 @@ linkedin_clone/
 │        ├─ auth.js                 [both] /api/auth/register · login · me                          (01-auth)
 │        ├─ posts.js                [D2]   /api/posts · :id · :id/like · :id/comments               (10-feed)
 │        ├─ conversations.js        [D2]   /api/conversations · :userId/messages                    (11-messaging)
-│        ├─ notifications.js        [D2]   /api/notifications · read-all                            (12-notifications)
+│        ├─ notifications.js        [D2]   /api/notifications · unread · read-all                   (12-notifications)
 │        ├─ users.js                [D1]   /api/users/:id · me · search · suggestions · experience · education · skills (20-profile, 22-search)
 │        ├─ connections.js          [D1]   /api/connections · requests · :userId · :id/accept · :id/decline (21-network)
 │        └─ jobs.js                 [D1]   /api/jobs · :id · :id/apply                              (23-jobs)
@@ -52,7 +52,7 @@ linkedin_clone/
    │     │                         feed/page.tsx is a placeholder until task 10
    │     ├─ feed/page.tsx           [D2] (10-feed)
    │     ├─ messages/page.tsx       [D2] (11-messaging)   ?with=<userId> opens that chat
-   │     ├─ notifications/page.tsx  [D2] (12-notifications)
+   │     ├─ notifications/page.tsx  [D2] (12-notifications) + loading.tsx
    │     ├─ profile/[id]/page.tsx   [D1] (20-profile) + loading.tsx (profile skeleton)
    │     ├─ network/page.tsx        [D1] (21-network) + loading.tsx
    │     ├─ search/page.tsx         [D1] (22-search)
@@ -61,7 +61,7 @@ linkedin_clone/
    │  ├─ auth/           [both] components/auth-form · actions.ts (login, register, logout) · session.ts (getUser, requireUser) · index.ts
    │  ├─ posts/          [D2]   components/post-card, create-post, edit-post-modal, like-button, comment-list, comment-form, profile-mini, people-aside · actions.ts · index.ts
    │  ├─ messages/       [D2]   components/conversation-list, chat-window, message-bubble · actions.ts (send, load for polling) · index.ts
-   │  ├─ notifications/  [D2]   components/notification-item, unread-badge · actions.ts (readAll, unreadCount) · index.ts
+   │  ├─ notifications/  [D2]   components/notification-item, mark-all-read, unread-badge (in the header slot via (main)/layout.tsx) · actions.ts (readAll, unreadCount) · index.ts
    │  ├─ profile/        [D1]   components/profile-header, edit-profile-modal, experience-section, education-section, skills-section, delete-button · actions.ts · index.ts
    │  ├─ network/        [D1]   components/request-card, connection-card, people-you-may-know, connect-button · actions.ts · index.ts
    │  ├─ search/         [D1]   components/search-box, user-card · index.ts
