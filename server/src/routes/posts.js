@@ -108,3 +108,39 @@ posts.post('/:id/like', async (req, res) => {
   const count = await one('SELECT count(*)::int AS n FROM post_likes WHERE post_id = $1', [post.id]);
   res.json({ liked, likesCount: count.n });
 });
+
+// ---------- comments ----------
+
+// oldest first, like a conversation
+posts.get('/:id/comments', async (req, res) => {
+  const post = await findPost(req.params.id);
+  const rows = await q('SELECT * FROM comments WHERE post_id = $1 ORDER BY created_at, id', [post.id]);
+  const list = [];
+  for (const row of rows) list.push(await commentView(row, req.userId));
+  res.json(list);
+});
+
+posts.post('/:id/comments', async (req, res) => {
+  const post = await findPost(req.params.id);
+  const body = text(req.body.text);
+  if (!body) throw new HttpError(400, 'Write a comment first', { text: 'Write a comment first' });
+  if (body.length > 1250) throw new HttpError(400, 'Keep it under 1250 characters', { text: 'Keep it under 1250 characters' });
+
+  const row = await transaction(async (db) => {
+    const comment = await one('INSERT INTO comments (post_id, author_id, text) VALUES ($1, $2, $3) RETURNING *', [post.id, req.userId, body], db);
+    await createNotification({ userId: post.author_id, type: 'comment', fromUserId: req.userId, postId: post.id }, db);
+    return comment;
+  });
+  res.status(201).json(await commentView(row, req.userId));
+});
+
+// only the comment's author can delete it (there is no editing of comments)
+posts.delete('/:id/comments/:commentId', async (req, res) => {
+  const post = await findPost(req.params.id);
+  const id = Number(req.params.commentId);
+  const comment = Number.isInteger(id) ? await one('SELECT * FROM comments WHERE id = $1 AND post_id = $2', [id, post.id]) : null;
+  if (!comment) throw new HttpError(404, 'Comment not found');
+  if (comment.author_id !== req.userId) throw new HttpError(403, 'Not your comment');
+  await q('DELETE FROM comments WHERE id = $1', [comment.id]);
+  res.json({ ok: true });
+});
