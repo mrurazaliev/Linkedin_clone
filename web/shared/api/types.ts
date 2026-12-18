@@ -39,6 +39,19 @@ export type Profile = UserCard & {
   createdAt: string;
 };
 
+// /api/jobs and /api/jobs/:id; applied = I already sent an application
+export type Job = {
+  id: number;
+  title: string;
+  company: string;
+  location: string;
+  type: "remote" | "office" | "hybrid";
+  description: string;
+  requirements: string[];
+  createdAt: string;
+  applied: boolean;
+};
+
 // what a form's server action returns: a message on top, one per field,
 // and what was typed (React clears the form after an action, so it is filled back from here)
 export type FormState = { message?: string; errors?: Record<string, string>; values?: Record<string, string> } | null;
