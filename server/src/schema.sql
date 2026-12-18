@@ -1,0 +1,121 @@
+-- Tables for the LinkedIn clone in PostgreSQL. Safe to run again: it only creates what is missing.
+-- Same models as the JSON files (docs/tz.md §4.2), in snake_case; the API still answers in camelCase.
+
+CREATE TABLE IF NOT EXISTS users (
+  id            serial PRIMARY KEY,
+  first_name    text NOT NULL,
+  last_name     text NOT NULL,
+  email         text NOT NULL UNIQUE,
+  password_hash text NOT NULL,
+  headline      text NOT NULL DEFAULT '',
+  location      text NOT NULL DEFAULT '',
+  about         text NOT NULL DEFAULT '',
+  avatar_url    text NOT NULL DEFAULT '',
+  cover_url     text NOT NULL DEFAULT '',
+  skills        text[] NOT NULL DEFAULT '{}', -- plain tags, like the JSON array
+  created_at    timestamptz NOT NULL DEFAULT now()
+);
+
+-- experience[] of a user: "2024-09" months, to_month NULL = "Present"
+CREATE TABLE IF NOT EXISTS experience (
+  id          serial PRIMARY KEY,
+  user_id     integer NOT NULL REFERENCES users ON DELETE CASCADE,
+  title       text NOT NULL,
+  company     text NOT NULL,
+  from_month  text NOT NULL,
+  to_month    text,
+  description text NOT NULL DEFAULT ''
+);
+CREATE INDEX IF NOT EXISTS experience_user ON experience (user_id);
+
+-- education[] of a user: years
+CREATE TABLE IF NOT EXISTS education (
+  id        serial PRIMARY KEY,
+  user_id   integer NOT NULL REFERENCES users ON DELETE CASCADE,
+  school    text NOT NULL,
+  field     text NOT NULL,
+  from_year integer NOT NULL,
+  to_year   integer NOT NULL CHECK (to_year >= from_year)
+);
+CREATE INDEX IF NOT EXISTS education_user ON education (user_id);
+
+CREATE TABLE IF NOT EXISTS posts (
+  id         serial PRIMARY KEY,
+  author_id  integer NOT NULL REFERENCES users ON DELETE CASCADE,
+  text       text NOT NULL,
+  image_url  text NOT NULL DEFAULT '',
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS posts_newest ON posts (created_at DESC);
+
+-- likes[] of a post: one row per (post, user), so liking twice is impossible
+CREATE TABLE IF NOT EXISTS post_likes (
+  post_id integer NOT NULL REFERENCES posts ON DELETE CASCADE,
+  user_id integer NOT NULL REFERENCES users ON DELETE CASCADE,
+  PRIMARY KEY (post_id, user_id)
+);
+
+CREATE TABLE IF NOT EXISTS comments (
+  id         serial PRIMARY KEY,
+  post_id    integer NOT NULL REFERENCES posts ON DELETE CASCADE, -- deleting a post deletes its comments
+  author_id  integer NOT NULL REFERENCES users ON DELETE CASCADE,
+  text       text NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS comments_post ON comments (post_id, created_at);
+
+-- one row per pair of users, whoever sent it (docs/api.md → connections.json)
+CREATE TABLE IF NOT EXISTS connections (
+  id          serial PRIMARY KEY,
+  sender_id   integer NOT NULL REFERENCES users ON DELETE CASCADE,
+  receiver_id integer NOT NULL REFERENCES users ON DELETE CASCADE,
+  status      text NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'accepted', 'declined')),
+  created_at  timestamptz NOT NULL DEFAULT now(),
+  CHECK (sender_id <> receiver_id)
+);
+-- the same pair can't have two rows, in either direction
+CREATE UNIQUE INDEX IF NOT EXISTS connections_pair ON connections (least(sender_id, receiver_id), greatest(sender_id, receiver_id));
+
+CREATE TABLE IF NOT EXISTS jobs (
+  id           serial PRIMARY KEY,
+  title        text NOT NULL,
+  company      text NOT NULL,
+  location     text NOT NULL,
+  type         text NOT NULL CHECK (type IN ('remote', 'office', 'hybrid')),
+  description  text NOT NULL DEFAULT '',
+  requirements text[] NOT NULL DEFAULT '{}',
+  created_at   timestamptz NOT NULL DEFAULT now()
+);
+
+-- one application per job and user (ТЗ 3.6: "нельзя откликнуться дважды")
+CREATE TABLE IF NOT EXISTS applications (
+  id           serial PRIMARY KEY,
+  job_id       integer NOT NULL REFERENCES jobs ON DELETE CASCADE,
+  user_id      integer NOT NULL REFERENCES users ON DELETE CASCADE,
+  cover_letter text NOT NULL,
+  cv_url       text NOT NULL,
+  created_at   timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (job_id, user_id)
+);
+
+CREATE TABLE IF NOT EXISTS messages (
+  id          serial PRIMARY KEY,
+  sender_id   integer NOT NULL REFERENCES users ON DELETE CASCADE,
+  receiver_id integer NOT NULL REFERENCES users ON DELETE CASCADE,
+  text        text NOT NULL,
+  read        boolean NOT NULL DEFAULT false,
+  created_at  timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS messages_pair ON messages (least(sender_id, receiver_id), greatest(sender_id, receiver_id), created_at);
+
+CREATE TABLE IF NOT EXISTS notifications (
+  id           serial PRIMARY KEY,
+  user_id      integer NOT NULL REFERENCES users ON DELETE CASCADE, -- who gets it
+  type         text NOT NULL CHECK (type IN ('like', 'comment', 'request', 'accepted')),
+  from_user_id integer NOT NULL REFERENCES users ON DELETE CASCADE,
+  post_id      integer REFERENCES posts ON DELETE CASCADE,          -- only for like and comment
+  read         boolean NOT NULL DEFAULT false,
+  created_at   timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS notifications_user ON notifications (user_id, created_at DESC);
