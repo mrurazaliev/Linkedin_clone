@@ -14,6 +14,8 @@ export function errorHandler(error, req, res, next) {
   }
   // broken JSON in the request body (express.json() throws it)
   if (error.type === 'entity.parse.failed') return res.status(400).json({ message: 'Invalid JSON' });
+  // a UNIQUE rule in schema.sql caught a duplicate (two requests at once): a 400, not a crash
+  if (error.code === '23505') return res.status(400).json({ message: 'This already exists' });
   console.error(error);
   res.status(500).json({ message: 'Server error' });
 }
