@@ -1,0 +1,85 @@
+# Structure
+
+Same layout as cinema-tickets: `server/` (API) and `web/` (site), web code split into `features/` and `shared/`.
+Owner marks: **[D1]** Fotima, **[D2]** Ibrohim, **[both]** made together. Task file in brackets.
+
+Right now the repo has these folders with `.gitkeep` only. Delete a folder's `.gitkeep` when its first real file lands.
+
+```
+linkedin_clone/
+├─ AGENTS.md  CLAUDE.md  SKILL.md   rules and the step-by-step for agents
+├─ README.md                        [both] run steps, test accounts, endpoints, who did what      (final)
+├─ .gitignore                       node_modules, .next, .env, .env.local, server/data/
+├─ docs/
+│  ├─ tz.md                         the course ТЗ, ticked as points get done
+│  ├─ structure.md  conventions.md  api.md
+│  ├─ postman.json                  [both] Postman collection                                     (final)
+│  └─ tasks/                        one file per task, with owner, branch and model
+├─ server/                          Express API on :4000
+│  ├─ package.json                  [both] dev: node --watch --env-file-if-exists=.env src/index.js · seed   (00-setup)
+│  ├─ .env.example                  PORT, WEB_ORIGIN, JWT_SECRET, JWT_TTL
+│  ├─ data/                         *.json, git-ignored, written by db.js, filled from seed on first start
+│  └─ src/
+│     ├─ index.js                   [both] express app, cors, express.json, mounts /api/*, 404 + error handler (00-setup)
+│     ├─ db.js                      [both] readData(name), writeData(name, rows), nextId(rows), fills data/ (00-setup)
+│     ├─ http.js                    [both] HttpError(status, message), errorHandler → { message }   (00-setup)
+│     ├─ auth.js                    [both] hash/check password, sign/verify JWT, requireAuth, publicUser (01-auth)
+│     ├─ notify.js                  [both] createNotification({ userId, type, fromUserId, postId })  (00-setup)
+│     ├─ seed-data.js               [both] 6 users, 12 posts, comments, connections, 8+ jobs, messages (00-setup)
+│     ├─ seed.js                    [both] npm run seed: rewrites every data/*.json                 (00-setup)
+│     └─ routes/
+│        ├─ auth.js                 [both] /api/auth/register · login · me                          (01-auth)
+│        ├─ posts.js                [D2]   /api/posts · :id · :id/like · :id/comments               (10-feed)
+│        ├─ conversations.js        [D2]   /api/conversations · :userId/messages                    (11-messaging)
+│        ├─ notifications.js        [D2]   /api/notifications · read-all                            (12-notifications)
+│        ├─ users.js                [D1]   /api/users/:id · me · search · suggestions · experience · education · skills (20-profile, 22-search)
+│        ├─ connections.js          [D1]   /api/connections · requests · :userId · :id/accept · :id/decline (21-network)
+│        └─ jobs.js                 [D1]   /api/jobs · :id · :id/apply                              (23-jobs)
+└─ web/                             Next.js (App Router) on :3000
+   ├─ package.json  tsconfig.json  next.config.ts  postcss.config.mjs  components.json   [both] (00-setup)
+   ├─ .env.example                  API_URL
+   ├─ proxy.ts                      [both] no token cookie → /login; token on /login → /feed       (01-auth)
+   ├─ app/
+   │  ├─ layout.tsx  globals.css  not-found.tsx            [both] (02-layout)
+   │  ├─ (auth)/                    no header, centred card
+   │  │  ├─ layout.tsx              [both] (01-auth)
+   │  │  ├─ login/page.tsx          [both] (01-auth)
+   │  │  └─ register/page.tsx       [both] (01-auth)
+   │  └─ (main)/                    header + requireUser()
+   │     ├─ layout.tsx  loading.tsx  error.tsx             [both] (02-layout)
+   │     ├─ page.tsx                [both] redirect("/feed")
+   │     ├─ feed/page.tsx           [D2] (10-feed)
+   │     ├─ messages/page.tsx       [D2] (11-messaging)   ?with=<userId> opens that chat
+   │     ├─ notifications/page.tsx  [D2] (12-notifications)
+   │     ├─ profile/[id]/page.tsx   [D1] (20-profile)
+   │     ├─ network/page.tsx        [D1] (21-network)
+   │     ├─ search/page.tsx         [D1] (22-search)
+   │     └─ jobs/page.tsx  jobs/[id]/page.tsx              [D1] (23-jobs)
+   ├─ features/
+   │  ├─ auth/           [both] components/auth-form · actions.ts (login, register, logout) · session.ts (getUser, requireUser) · index.ts
+   │  ├─ posts/          [D2]   components/post-card, create-post, edit-post-modal, like-button, comment-list, comment-form, profile-mini, people-aside · actions.ts · index.ts
+   │  ├─ messages/       [D2]   components/conversation-list, chat-window, message-bubble · actions.ts (send, load for polling) · index.ts
+   │  ├─ notifications/  [D2]   components/notification-item, unread-badge · actions.ts (readAll, unreadCount) · index.ts
+   │  ├─ profile/        [D1]   components/profile-header, edit-profile-modal, experience-section, education-section, skills-section · actions.ts · index.ts
+   │  ├─ network/        [D1]   components/request-card, connection-card, people-you-may-know, connect-button · actions.ts · index.ts
+   │  ├─ search/         [D1]   components/search-box, user-card · index.ts
+   │  └─ jobs/           [D1]   components/job-card, apply-modal · actions.ts · index.ts
+   └─ shared/
+      ├─ api/            [both] server.ts (fetch with the token cookie, ApiError, apiOrNull), types.ts
+      ├─ layout/         [both] header.tsx (search slot for D1, badge slot for D2), nav-links.tsx, mobile-menu.tsx
+      ├─ lib/            [both] utils.ts (cn), format.ts (timeAgo, fullName)
+      └─ ui/             [both] button, card, input, textarea, modal, avatar, badge, skeleton, icons
+```
+
+## Where the two blocks meet
+
+Only through data and two small slots. Details in [api.md → Shared contracts](api.md#shared-contracts).
+
+| Meeting point | Written by | Used by |
+|---|---|---|
+| `connections.json` (status `accepted`) | D1 (21-network) | D2: who you may message (11-messaging) |
+| `createNotification()` in `notify.js` | both (00-setup) | D1 on request / accept, D2 on like / comment |
+| Header search slot | D1 `features/search/search-box` | `shared/layout/header.tsx` |
+| Header badge slot | D2 `features/notifications/unread-badge` | `shared/layout/header.tsx` |
+| "Message" button on a profile | D1 (20-profile) | links to D2's `/messages?with=<id>` |
+| Feed right sidebar "People you may know" | D2 (10-feed) | calls D1's `GET /api/users/suggestions` |
