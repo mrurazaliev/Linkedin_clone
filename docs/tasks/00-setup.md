@@ -2,6 +2,8 @@
 
 Owner: both · Branch: `feature/setup` · Model: **Sonnet 5.5** (step 3 notify.js and step 5 seed: Haiku 5.5) · Depends on: — · Points: none directly, everything needs it
 
+> **Done** (server and web), merged through PRs #2–#4. Read it once to explain it at the demo.
+
 ## Goal
 
 `npm run dev` in `server/` and `web/` starts two empty apps; the API answers `GET /api/health` and has data in `server/data/`.

@@ -2,6 +2,8 @@
 
 Owner: both · Branch: `feature/layout` · Model: **Sonnet 5.5** (simple UI kit pieces and `format.ts`: Haiku 5.5) · Depends on: 01 · Points: part of UI (8)
 
+> **Done** (server and web), merged through PRs #2–#4. Read it once to explain it at the demo.
+
 ## Goal
 
 Every `(main)` page has the LinkedIn-like header and shared building blocks, so D1 and D2 never make their own buttons or cards.

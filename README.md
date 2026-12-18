@@ -2,7 +2,7 @@
 
 LinkedIn clone for the course: Next.js (web) + Express API (server), data in JSON files. Two developers, two days.
 
-**Status:** backend base, auth and the Dev 1 API (profile, network, search, jobs) are in. Web app next.
+**Status:** setup, auth (server + web), layout and the Dev 1 API are in. Next: module pages (tasks 10–12, 20–23).
 
 ## Start here
 
@@ -31,8 +31,14 @@ cp .env.example .env   # set JWT_SECRET to a long random string (32+ chars)
 npm install
 npm run dev            # fills server/data/ with sample data on first start
 npm run seed           # (any time) resets every data/*.json to the sample data
+
+# Web on :3000 (in a second terminal)
+cd web
+cp .env.example .env.local
+npm install
+npm run dev            # open http://localhost:3000
 ```
 
-The web app comes with task 02. Endpoints so far: health, auth (register, login, me), users (profile, edit, experience, education, skills, search, suggestions), connections, jobs. Full list: [docs/api.md](docs/api.md).
+Endpoints so far: health, auth (register, login, me), users (profile, edit, experience, education, skills, search, suggestions), connections, jobs. Full list: [docs/api.md](docs/api.md).
 
 Test accounts (password `password123` for all): `ibrohim@test.com`, `fotima@test.com`, `aziz@test.com`, `madina@test.com`, `rustam@test.com`, `nilufar@test.com`.
