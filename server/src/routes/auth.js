@@ -1,6 +1,6 @@
 import { Router } from 'express';
-import { readData, writeData, nextId } from '../db.js';
-import { hashPassword, checkPassword, signToken, requireAuth, publicUser } from '../auth.js';
+import { one } from '../db.js';
+import { hashPassword, checkPassword, signToken, requireAuth, USER_CARD } from '../auth.js';
 import { HttpError } from '../http.js';
 
 export const auth = Router();
@@ -8,7 +8,7 @@ export const auth = Router();
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 // the logged-in user sees their own email too
-const me = (user) => ({ ...publicUser(user), email: user.email });
+const ME = `${USER_CARD}, email`;
 
 const text = (value) => String(value ?? '').trim();
 
@@ -28,31 +28,14 @@ auth.post('/register', async (req, res) => {
   if (!EMAIL.test(form.email)) errors.email = 'Enter a valid email';
   if (form.password.length < 6) errors.password = 'Password must be at least 6 characters';
   if (!form.headline) errors.headline = 'Headline is required';
-
-  const users = readData('users');
-  if (!errors.email && users.some((u) => u.email === form.email)) errors.email = 'This email is already taken';
+  if (!errors.email && await one('SELECT 1 FROM users WHERE email = $1', [form.email])) errors.email = 'This email is already taken';
   if (Object.keys(errors).length) throw new HttpError(400, 'Check the form', errors);
 
-  const user = {
-    id: nextId(users),
-    firstName: form.firstName,
-    lastName: form.lastName,
-    email: form.email,
-    passwordHash: await hashPassword(form.password),
-    headline: form.headline,
-    location: '',
-    about: '',
-    avatarUrl: '',
-    coverUrl: '',
-    experience: [],
-    education: [],
-    skills: [],
-    createdAt: new Date().toISOString(),
-  };
-  users.push(user);
-  writeData('users', users);
-
-  res.status(201).json({ token: signToken(user.id), user: me(user) });
+  const user = await one(
+    `INSERT INTO users (first_name, last_name, email, password_hash, headline) VALUES ($1, $2, $3, $4, $5) RETURNING ${ME}`,
+    [form.firstName, form.lastName, form.email, await hashPassword(form.password), form.headline],
+  );
+  res.status(201).json({ token: signToken(user.id), user });
 });
 
 auth.post('/login', async (req, res) => {
@@ -60,16 +43,17 @@ auth.post('/login', async (req, res) => {
   const password = String(req.body.password ?? '');
   if (!email || !password) throw new HttpError(400, 'Enter email and password');
 
-  const user = readData('users').find((u) => u.email === email);
+  const user = await one(`SELECT ${ME}, password_hash AS "passwordHash" FROM users WHERE email = $1`, [email]);
   // same answer for "no such email" and "wrong password": don't tell which emails exist
   if (!user || !(await checkPassword(password, user.passwordHash))) throw new HttpError(401, 'Wrong email or password');
 
-  res.json({ token: signToken(user.id), user: me(user) });
+  const { passwordHash, ...me } = user;
+  res.json({ token: signToken(me.id), user: me });
 });
 
-auth.get('/me', requireAuth, (req, res) => {
-  const user = readData('users').find((u) => u.id === req.userId);
+auth.get('/me', requireAuth, async (req, res) => {
+  const user = await one(`SELECT ${ME} FROM users WHERE id = $1`, [req.userId]);
   // a valid token for a user that is gone (npm run seed) counts as logged out
   if (!user) throw new HttpError(401, 'Log in again');
-  res.json(me(user));
+  res.json(user);
 });

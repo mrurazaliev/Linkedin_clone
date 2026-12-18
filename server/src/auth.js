@@ -48,6 +48,9 @@ export function requireAuth(req, res, next) {
 
 // ---------- what leaves the API ----------
 
+// the columns of a user card, named the way the web app expects them (camelCase)
+export const USER_CARD = `id, first_name AS "firstName", last_name AS "lastName", headline, avatar_url AS "avatarUrl"`;
+
 // a user as other people see them: never passwordHash, never email
 export function publicUser(user) {
   return { id: user.id, firstName: user.firstName, lastName: user.lastName, headline: user.headline, avatarUrl: user.avatarUrl };
