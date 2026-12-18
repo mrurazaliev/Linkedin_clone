@@ -8,6 +8,7 @@ import { users } from './routes/users.js';
 import { connections } from './routes/connections.js';
 import { jobs } from './routes/jobs.js';
 import { posts } from './routes/posts.js';
+import { notifications } from './routes/notifications.js';
 
 const port = Number(process.env.PORT ?? 4000);
 // one or more site addresses, comma separated: "https://linkedin.vercel.app,http://localhost:3000"
@@ -23,6 +24,7 @@ app.use('/api/users', users);
 app.use('/api/connections', connections);
 app.use('/api/jobs', jobs);
 app.use('/api/posts', posts);
+app.use('/api/notifications', notifications);
 
 app.use((req, res) => res.status(404).json({ message: 'Not found' }));
 app.use(errorHandler);

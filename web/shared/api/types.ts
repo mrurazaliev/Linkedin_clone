@@ -72,3 +72,13 @@ export type Post = {
 
 // /api/posts/:id/comments; mine = I wrote it, so I can delete it
 export type Comment = { id: number; postId: number; text: string; createdAt: string; author: UserCard; mine: boolean };
+
+// /api/notifications (task 12). postId only for like and comment
+export type Notification = {
+  id: number;
+  type: "like" | "comment" | "request" | "accepted";
+  read: boolean;
+  createdAt: string;
+  from: UserCard;
+  postId?: number;
+};
