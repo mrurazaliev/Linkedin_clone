@@ -1,0 +1,18 @@
+import express from 'express';
+import cors from 'cors';
+import { errorHandler } from './http.js';
+
+const port = Number(process.env.PORT ?? 4000);
+// one or more site addresses, comma separated: "https://linkedin.vercel.app,http://localhost:3000"
+const webOrigins = (process.env.WEB_ORIGIN ?? 'http://localhost:3000').split(',').map((o) => o.trim().replace(/\/$/, ''));
+
+const app = express();
+app.use(cors({ origin: webOrigins }));
+app.use(express.json());
+
+app.get('/api/health', (req, res) => res.json({ ok: true }));
+
+app.use((req, res) => res.status(404).json({ message: 'Not found' }));
+app.use(errorHandler);
+
+app.listen(port, () => console.log(`API on http://localhost:${port}`));
