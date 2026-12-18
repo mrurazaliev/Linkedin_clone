@@ -1,5 +1,6 @@
 import express from 'express';
 import cors from 'cors';
+import { setupData } from './db.js';
 import { errorHandler } from './http.js';
 
 const port = Number(process.env.PORT ?? 4000);
@@ -14,5 +15,8 @@ app.get('/api/health', (req, res) => res.json({ ok: true }));
 
 app.use((req, res) => res.status(404).json({ message: 'Not found' }));
 app.use(errorHandler);
+
+// fill data/ from the seed on the first start, before taking requests
+await setupData();
 
 app.listen(port, () => console.log(`API on http://localhost:${port}`));
