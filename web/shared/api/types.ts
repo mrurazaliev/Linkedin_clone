@@ -73,6 +73,16 @@ export type Post = {
 // /api/posts/:id/comments; mine = I wrote it, so I can delete it
 export type Comment = { id: number; postId: number; text: string; createdAt: string; author: UserCard; mine: boolean };
 
+// /api/notifications (task 12). postId only for like and comment
+export type Notification = {
+  id: number;
+  type: "like" | "comment" | "request" | "accepted";
+  read: boolean;
+  createdAt: string;
+  from: UserCard;
+  postId?: number;
+};
+
 // /api/conversations (task 11). mine = I sent it: right side, blue
 export type Conversation = { user: UserCard; lastMessage: { text: string; createdAt: string; mine: boolean }; unread: number };
 export type Message = { id: number; text: string; createdAt: string; mine: boolean; read: boolean };

@@ -171,4 +171,5 @@ type Notification = { id: number; type: "like" | "comment" | "request" | "accept
 | Method | Path | Answer |
 |---|---|---|
 | GET | /notifications | `{ items: Notification[], unread: number }` newest first |
+| GET | /notifications/unread | `{ unread: number }` only the number, for the header badge (polled every 10 s) |
 | PUT | /notifications/read-all | `{ unread: 0 }` |

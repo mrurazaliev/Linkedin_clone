@@ -120,10 +120,10 @@
 - Бонус: счётчик непрочитанных сообщений
 
 ### 3.8 Notifications
-- [ ] Backend создаёт уведомление при: like поста, комментарии, connection request, принятии запроса
-- [ ] Страница /notifications: список уведомлений, новые выделены
-- [ ] Badge с количеством непрочитанных в header
-- [ ] Отметить все как прочитанные
+- [x] Backend создаёт уведомление при: like поста, комментарии, connection request, принятии запроса
+- [x] Страница /notifications: список уведомлений, новые выделены
+- [x] Badge с количеством непрочитанных в header
+- [x] Отметить все как прочитанные
 
 ### 3.9 UI / Общее
 - [ ] Layout как у LinkedIn: header (лого, поиск, Home, My Network, Jobs, Messaging, Notifications, Me); размеры, цвета и шрифты по [docs/design.md](design.md)

@@ -8,6 +8,7 @@ import { users } from './routes/users.js';
 import { connections } from './routes/connections.js';
 import { jobs } from './routes/jobs.js';
 import { posts } from './routes/posts.js';
+import { notifications } from './routes/notifications.js';
 import { conversations } from './routes/conversations.js';
 
 const port = Number(process.env.PORT ?? 4000);
@@ -24,6 +25,7 @@ app.use('/api/users', users);
 app.use('/api/connections', connections);
 app.use('/api/jobs', jobs);
 app.use('/api/posts', posts);
+app.use('/api/notifications', notifications);
 app.use('/api/conversations', conversations);
 
 app.use((req, res) => res.status(404).json({ message: 'Not found' }));
