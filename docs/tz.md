@@ -50,7 +50,7 @@
 - [ ] После login token сохраняется (localStorage или cookie), пользователь попадает на /feed
 - [ ] Protected routes: без token перенаправление на /login
 - [ ] Logout: удаление token, переход на /login
-- [ ] Backend: проверка, что email не занят; password хранится как hash
+- [x] Backend: проверка, что email не занят; password хранится как hash
 
 ### 3.2 Profile
 - [ ] Страница /profile/[id]: avatar, cover, имя, headline, location, about
