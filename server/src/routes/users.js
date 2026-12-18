@@ -1,6 +1,6 @@
 import { Router } from 'express';
-import { readData, writeData, nextId } from '../db.js';
-import { requireAuth, publicUser } from '../auth.js';
+import { one, q } from '../db.js';
+import { requireAuth, USER_CARD } from '../auth.js';
 import { HttpError } from '../http.js';
 
 export const users = Router();
@@ -8,39 +8,30 @@ users.use(requireAuth);
 
 const text = (value) => String(value ?? '').trim();
 
-// the row between two users, whoever sent it (declined rows don't count)
-function connectionBetween(connections, a, b) {
-  return connections.find((c) => c.status !== 'declined'
-    && ((c.senderId === a && c.receiverId === b) || (c.senderId === b && c.receiverId === a)));
-}
+const EXPERIENCE = `id, title, company, from_month AS "from", to_month AS "to", description`;
+const EDUCATION = `id, school, field, from_year AS "from", to_year AS "to"`;
 
 // the full profile page: card, about, experience, education, skills, connections count,
 // and the connection between me and this user (for the Connect / Pending / Message button)
-function profileView(user, meId) {
-  const connections = readData('connections');
-  const row = user.id === meId ? null : connectionBetween(connections, user.id, meId);
-  return {
-    ...publicUser(user),
-    location: user.location,
-    about: user.about,
-    coverUrl: user.coverUrl,
-    experience: user.experience,
-    education: user.education,
-    skills: user.skills,
-    connectionsCount: connections.filter((c) => c.status === 'accepted' && (c.senderId === user.id || c.receiverId === user.id)).length,
-    connection: row ? { id: row.id, status: row.status, incoming: row.receiverId === meId } : null,
-    createdAt: user.createdAt,
-  };
-}
+async function profileView(userId, meId) {
+  const user = await one(
+    `SELECT ${USER_CARD}, location, about, cover_url AS "coverUrl", skills, created_at AS "createdAt",
+       (SELECT count(*)::int FROM connections c WHERE c.status = 'accepted' AND users.id IN (c.sender_id, c.receiver_id)) AS "connectionsCount"
+     FROM users WHERE id = $1`,
+    [userId],
+  );
+  if (!user) throw new HttpError(404, 'User not found');
 
-// find me, let change() edit my row, save, answer with my fresh profile
-function updateMe(req, res, change) {
-  const rows = readData('users');
-  const me = rows.find((u) => u.id === req.userId);
-  if (!me) throw new HttpError(401, 'Log in again');
-  change(me);
-  writeData('users', rows);
-  res.json(profileView(me, req.userId));
+  const experience = await q(`SELECT ${EXPERIENCE} FROM experience WHERE user_id = $1 ORDER BY from_month DESC, id`, [userId]);
+  const education = await q(`SELECT ${EDUCATION} FROM education WHERE user_id = $1 ORDER BY from_year DESC, id`, [userId]);
+  // declined rows don't count: the button shows "Connect" again
+  const row = userId === meId ? null : await one(
+    `SELECT id, status, receiver_id = $2 AS incoming FROM connections
+     WHERE status <> 'declined' AND ((sender_id = $1 AND receiver_id = $2) OR (sender_id = $2 AND receiver_id = $1))`,
+    [userId, meId],
+  );
+
+  return { ...user, experience, education, connection: row };
 }
 
 // experience: "2024-09" months, to = null means "Present"
@@ -64,27 +55,31 @@ function experienceFrom(body) {
 // ---------- exact paths first, so "/search" and "/me" are not read as an :id ----------
 
 // ?q= matches first + last name or headline, case-insensitive; empty q -> nobody
-users.get('/search', (req, res) => {
-  const q = text(req.query.q).toLowerCase();
-  if (!q) return res.json([]);
-  const found = readData('users').filter((u) => u.id !== req.userId
-    && (`${u.firstName} ${u.lastName}`.toLowerCase().includes(q) || u.headline.toLowerCase().includes(q)));
-  res.json(found.map(publicUser));
+users.get('/search', async (req, res) => {
+  const search = text(req.query.q);
+  if (!search) return res.json([]);
+  const found = await q(
+    `SELECT ${USER_CARD} FROM users
+     WHERE id <> $1 AND (first_name || ' ' || last_name ILIKE $2 OR headline ILIKE $2)
+     ORDER BY first_name, last_name`,
+    [req.userId, `%${search}%`],
+  );
+  res.json(found);
 });
 
 // people you may know: up to 5 users with no connection row with me (pending included)
-users.get('/suggestions', (req, res) => {
-  const connections = readData('connections');
-  const known = new Set();
-  for (const c of connections) {
-    if (c.senderId === req.userId) known.add(c.receiverId);
-    if (c.receiverId === req.userId) known.add(c.senderId);
-  }
-  const people = readData('users').filter((u) => u.id !== req.userId && !known.has(u.id)).slice(0, 5);
-  res.json(people.map(publicUser));
+users.get('/suggestions', async (req, res) => {
+  const people = await q(
+    `SELECT ${USER_CARD} FROM users u
+     WHERE u.id <> $1 AND NOT EXISTS (
+       SELECT 1 FROM connections c WHERE (c.sender_id = $1 AND c.receiver_id = u.id) OR (c.sender_id = u.id AND c.receiver_id = $1))
+     ORDER BY u.id LIMIT 5`,
+    [req.userId],
+  );
+  res.json(people);
 });
 
-users.put('/me', (req, res) => {
+users.put('/me', async (req, res) => {
   const form = {
     firstName: text(req.body.firstName),
     lastName: text(req.body.lastName),
@@ -103,34 +98,43 @@ users.put('/me', (req, res) => {
   }
   if (Object.keys(errors).length) throw new HttpError(400, 'Check the form', errors);
 
-  updateMe(req, res, (me) => Object.assign(me, form));
+  await q(
+    `UPDATE users SET first_name = $2, last_name = $3, headline = $4, location = $5, about = $6, avatar_url = $7, cover_url = $8
+     WHERE id = $1`,
+    [req.userId, form.firstName, form.lastName, form.headline, form.location, form.about, form.avatarUrl, form.coverUrl],
+  );
+  res.json(await profileView(req.userId, req.userId));
 });
 
 // ---------- experience ----------
 
-users.post('/me/experience', (req, res) => {
-  const item = experienceFrom(req.body);
-  updateMe(req, res, (me) => me.experience.push({ id: nextId(me.experience), ...item }));
+users.post('/me/experience', async (req, res) => {
+  const e = experienceFrom(req.body);
+  await q('INSERT INTO experience (user_id, title, company, from_month, to_month, description) VALUES ($1, $2, $3, $4, $5, $6)',
+    [req.userId, e.title, e.company, e.from, e.to, e.description]);
+  res.json(await profileView(req.userId, req.userId));
 });
 
-users.put('/me/experience/:expId', (req, res) => {
-  const item = experienceFrom(req.body);
-  updateMe(req, res, (me) => {
-    const old = me.experience.find((e) => e.id === Number(req.params.expId));
-    if (!old) throw new HttpError(404, 'Experience not found');
-    Object.assign(old, item);
-  });
+users.put('/me/experience/:expId', async (req, res) => {
+  const e = experienceFrom(req.body);
+  // "AND user_id = me": nobody can change someone else's experience by guessing an id
+  const changed = await one(
+    `UPDATE experience SET title = $3, company = $4, from_month = $5, to_month = $6, description = $7
+     WHERE id = $1 AND user_id = $2 RETURNING id`,
+    [Number(req.params.expId), req.userId, e.title, e.company, e.from, e.to, e.description],
+  );
+  if (!changed) throw new HttpError(404, 'Experience not found');
+  res.json(await profileView(req.userId, req.userId));
 });
 
-users.delete('/me/experience/:expId', (req, res) => {
-  updateMe(req, res, (me) => {
-    me.experience = me.experience.filter((e) => e.id !== Number(req.params.expId));
-  });
+users.delete('/me/experience/:expId', async (req, res) => {
+  await q('DELETE FROM experience WHERE id = $1 AND user_id = $2', [Number(req.params.expId), req.userId]);
+  res.json(await profileView(req.userId, req.userId));
 });
 
 // ---------- education ----------
 
-users.post('/me/education', (req, res) => {
+users.post('/me/education', async (req, res) => {
   const item = { school: text(req.body.school), field: text(req.body.field), from: Number(req.body.from), to: Number(req.body.to) };
   const errors = {};
   if (!item.school) errors.school = 'School is required';
@@ -139,37 +143,37 @@ users.post('/me/education', (req, res) => {
   if (!Number.isInteger(item.to) || item.to < item.from) errors.to = 'End year must be after the start year';
   if (Object.keys(errors).length) throw new HttpError(400, 'Check the form', errors);
 
-  updateMe(req, res, (me) => me.education.push({ id: nextId(me.education), ...item }));
+  await q('INSERT INTO education (user_id, school, field, from_year, to_year) VALUES ($1, $2, $3, $4, $5)',
+    [req.userId, item.school, item.field, item.from, item.to]);
+  res.json(await profileView(req.userId, req.userId));
 });
 
-users.delete('/me/education/:eduId', (req, res) => {
-  updateMe(req, res, (me) => {
-    me.education = me.education.filter((e) => e.id !== Number(req.params.eduId));
-  });
+users.delete('/me/education/:eduId', async (req, res) => {
+  await q('DELETE FROM education WHERE id = $1 AND user_id = $2', [Number(req.params.eduId), req.userId]);
+  res.json(await profileView(req.userId, req.userId));
 });
 
-// ---------- skills: plain strings, compared without case ----------
+// ---------- skills: a text[] column, compared without case ----------
 
-users.post('/me/skills', (req, res) => {
+users.post('/me/skills', async (req, res) => {
   const skill = text(req.body.skill);
   if (!skill) throw new HttpError(400, 'Skill is required');
-  updateMe(req, res, (me) => {
-    if (me.skills.some((s) => s.toLowerCase() === skill.toLowerCase())) throw new HttpError(400, 'You already have this skill');
-    me.skills.push(skill);
-  });
+  const { skills } = await one('SELECT skills FROM users WHERE id = $1', [req.userId]);
+  if (skills.some((s) => s.toLowerCase() === skill.toLowerCase())) throw new HttpError(400, 'You already have this skill');
+  await q('UPDATE users SET skills = array_append(skills, $2) WHERE id = $1', [req.userId, skill]);
+  res.json(await profileView(req.userId, req.userId));
 });
 
-users.delete('/me/skills', (req, res) => {
+users.delete('/me/skills', async (req, res) => {
   const skill = text(req.body.skill).toLowerCase();
-  updateMe(req, res, (me) => {
-    me.skills = me.skills.filter((s) => s.toLowerCase() !== skill);
-  });
+  await q('UPDATE users SET skills = ARRAY(SELECT s FROM unnest(skills) AS s WHERE lower(s) <> $2) WHERE id = $1', [req.userId, skill]);
+  res.json(await profileView(req.userId, req.userId));
 });
 
 // ---------- anyone's profile (last, so it doesn't catch the paths above) ----------
 
-users.get('/:id', (req, res) => {
-  const user = readData('users').find((u) => u.id === Number(req.params.id));
-  if (!user) throw new HttpError(404, 'User not found');
-  res.json(profileView(user, req.userId));
+users.get('/:id', async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id)) throw new HttpError(404, 'User not found');
+  res.json(await profileView(id, req.userId));
 });

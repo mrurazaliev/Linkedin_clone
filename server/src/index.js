@@ -1,6 +1,6 @@
 import express from 'express';
 import cors from 'cors';
-import { setupData } from './db.js';
+import { setupDb } from './db.js';
 import { errorHandler } from './http.js';
 import { checkJwtConfig } from './auth.js';
 import { auth } from './routes/auth.js';
@@ -32,7 +32,13 @@ try {
   process.exit(1);
 }
 
-// fill data/ from the seed on the first start, before taking requests
-await setupData();
+// create the tables (and sample data in an empty database) before taking requests
+try {
+  await setupDb();
+} catch (error) {
+  console.error(`Can't use PostgreSQL (${error.message}).`);
+  console.error('Check that PostgreSQL is running and DATABASE_URL in server/.env is right. See README.md.');
+  process.exit(1);
+}
 
 app.listen(port, () => console.log(`API on http://localhost:${port}`));

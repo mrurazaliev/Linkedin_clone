@@ -4,6 +4,8 @@ Owner: both · Branch: `feature/setup` · Model: **Sonnet 5.5** (step 3 notify.j
 
 > **Done** (server and web), merged through PRs #2–#4. Read it once to explain it at the demo.
 
+> Since 18 Dec the data is in **PostgreSQL** (`schema.sql`, `db.js` with `q` / `one` / `transaction`); the JSON-file steps below describe the first (demo) version.
+
 ## Goal
 
 `npm run dev` in `server/` and `web/` starts two empty apps; the API answers `GET /api/health` and has data in `server/data/`.

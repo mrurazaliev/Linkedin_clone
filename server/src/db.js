@@ -1,48 +1,106 @@
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import pg from 'pg';
+import { readFile } from 'node:fs/promises';
+import { seedData } from './seed-data.js';
 
-// server/data/, next to src/ (works from any folder you start node in)
-const DATA_DIR = join(import.meta.dirname, '..', 'data');
+export const pool = new pg.Pool({
+  connectionString: process.env.DATABASE_URL ?? 'postgres://postgres:postgres@localhost:5432/linkedin',
+});
 
-export const FILES = ['users', 'posts', 'comments', 'connections', 'jobs', 'applications', 'messages', 'notifications'];
-
-function filePath(name) {
-  if (!FILES.includes(name)) throw new Error(`Unknown data file "${name}"`);
-  return join(DATA_DIR, `${name}.json`);
+// q(sql, params) -> rows. Pass a client as the 3rd argument inside a transaction.
+export async function q(sql, params = [], db = pool) {
+  return (await db.query(sql, params)).rows;
 }
 
-// all rows of one file, e.g. readData('posts'). Read fresh on every call: another request may have changed it
-export function readData(name) {
-  const path = filePath(name);
-  if (!existsSync(path)) return [];
-  return JSON.parse(readFileSync(path, 'utf8'));
+// the first row, or null
+export async function one(sql, params = [], db = pool) {
+  return (await q(sql, params, db))[0] ?? null;
 }
 
-// replace the whole file. Write a temp file first and rename it, so a crash never leaves half a JSON file
-export function writeData(name, rows) {
-  mkdirSync(DATA_DIR, { recursive: true });
-  const path = filePath(name);
-  writeFileSync(`${path}.tmp`, JSON.stringify(rows, null, 2));
-  renameSync(`${path}.tmp`, path);
-}
-
-// next free id: biggest id + 1 (ids are numbers, like in cinema-tickets)
-export function nextId(rows) {
-  return rows.reduce((max, row) => Math.max(max, row.id), 0) + 1;
+// runs work(client) in BEGIN ... COMMIT, rolls back on any error
+export async function transaction(work) {
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const result = await work(client);
+    await client.query('COMMIT');
+    return result;
+  } catch (error) {
+    await client.query('ROLLBACK');
+    throw error;
+  } finally {
+    client.release();
+  }
 }
 
 // true when the two users have an accepted connection, whoever sent it (messaging uses this)
-export function areConnected(a, b) {
-  return readData('connections').some((c) => c.status === 'accepted'
-    && ((c.senderId === a && c.receiverId === b) || (c.senderId === b && c.receiverId === a)));
+export async function areConnected(a, b) {
+  const row = await one(
+    `SELECT 1 FROM connections WHERE status = 'accepted'
+       AND ((sender_id = $1 AND receiver_id = $2) OR (sender_id = $2 AND receiver_id = $1))`,
+    [a, b],
+  );
+  return Boolean(row);
 }
 
-// fill data/ from the seed on the first start: only files that don't exist yet, so your data is never overwritten
-export async function setupData() {
-  const missing = FILES.filter((name) => !existsSync(filePath(name)));
-  if (!missing.length) return;
-  const { seedData } = await import('./seed-data.js');
+const TABLES = 'notifications, messages, applications, jobs, connections, comments, post_likes, posts, education, experience, users';
+
+// Creates missing tables; fills them with the sample data when the database is empty.
+// reset: true drops everything first (npm run seed).
+export async function setupDb({ reset = false } = {}) {
+  if (reset) await pool.query(`DROP TABLE IF EXISTS ${TABLES} CASCADE`);
+  await pool.query(await readFile(new URL('./schema.sql', import.meta.url), 'utf8'));
+  const { count } = await one('SELECT count(*)::int AS count FROM users');
+  if (count === 0) await seed();
+}
+
+async function seed() {
   const data = seedData();
-  for (const name of missing) writeData(name, data[name] ?? []);
-  console.log(`Filled data/ with sample data: ${missing.join(', ')}`);
+  await transaction(async (db) => {
+    for (const u of data.users) {
+      await q(
+        `INSERT INTO users (id, first_name, last_name, email, password_hash, headline, location, about, avatar_url, cover_url, skills, created_at)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)`,
+        [u.id, u.firstName, u.lastName, u.email, u.passwordHash, u.headline, u.location, u.about, u.avatarUrl, u.coverUrl, u.skills, u.createdAt],
+        db,
+      );
+      for (const e of u.experience) {
+        await q('INSERT INTO experience (user_id, title, company, from_month, to_month, description) VALUES ($1, $2, $3, $4, $5, $6)',
+          [u.id, e.title, e.company, e.from, e.to, e.description], db);
+      }
+      for (const e of u.education) {
+        await q('INSERT INTO education (user_id, school, field, from_year, to_year) VALUES ($1, $2, $3, $4, $5)',
+          [u.id, e.school, e.field, e.from, e.to], db);
+      }
+    }
+    for (const p of data.posts) {
+      await q('INSERT INTO posts (id, author_id, text, image_url, created_at, updated_at) VALUES ($1, $2, $3, $4, $5, $6)',
+        [p.id, p.authorId, p.text, p.imageUrl, p.createdAt, p.updatedAt], db);
+      for (const userId of p.likes) await q('INSERT INTO post_likes (post_id, user_id) VALUES ($1, $2)', [p.id, userId], db);
+    }
+    for (const c of data.comments) {
+      await q('INSERT INTO comments (id, post_id, author_id, text, created_at) VALUES ($1, $2, $3, $4, $5)',
+        [c.id, c.postId, c.authorId, c.text, c.createdAt], db);
+    }
+    for (const c of data.connections) {
+      await q('INSERT INTO connections (id, sender_id, receiver_id, status, created_at) VALUES ($1, $2, $3, $4, $5)',
+        [c.id, c.senderId, c.receiverId, c.status, c.createdAt], db);
+    }
+    for (const j of data.jobs) {
+      await q('INSERT INTO jobs (id, title, company, location, type, description, requirements, created_at) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)',
+        [j.id, j.title, j.company, j.location, j.type, j.description, j.requirements, j.createdAt], db);
+    }
+    for (const m of data.messages) {
+      await q('INSERT INTO messages (id, sender_id, receiver_id, text, read, created_at) VALUES ($1, $2, $3, $4, $5, $6)',
+        [m.id, m.senderId, m.receiverId, m.text, m.read, m.createdAt], db);
+    }
+    for (const n of data.notifications) {
+      await q('INSERT INTO notifications (id, user_id, type, from_user_id, post_id, read, created_at) VALUES ($1, $2, $3, $4, $5, $6, $7)',
+        [n.id, n.userId, n.type, n.fromUserId, n.postId ?? null, n.read, n.createdAt], db);
+    }
+    // the rows above came with their own ids: move each id counter past them, or the next INSERT would clash
+    for (const table of ['users', 'posts', 'comments', 'connections', 'jobs', 'messages', 'notifications']) {
+      await q(`SELECT setval(pg_get_serial_sequence('${table}', 'id'), (SELECT max(id) FROM ${table}))`, [], db);
+    }
+  });
+  console.log('Filled the database with sample data');
 }

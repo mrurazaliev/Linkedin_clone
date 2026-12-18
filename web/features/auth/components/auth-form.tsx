@@ -8,11 +8,10 @@ import { Field, Input } from "@/shared/ui/input";
 type Props = {
   action: (state: FormState, formData: FormData) => Promise<FormState>;
   mode: "login" | "register";
-  next?: string;
 };
 
 // one form for both pages; register adds name and headline. Errors come back from the API per field
-export function AuthForm({ action, mode, next }: Props) {
+export function AuthForm({ action, mode }: Props) {
   const [state, formAction, pending] = useActionState(action, null);
   const errors = state?.errors ?? {};
   const values = state?.values ?? {};
@@ -25,8 +24,6 @@ export function AuthForm({ action, mode, next }: Props) {
 
   return (
     <form action={formAction} className="space-y-4" noValidate>
-      {next && <input type="hidden" name="next" value={next} />}
-
       {mode === "register" && (
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="First name" error={errors.firstName}>{input("firstName", { autoComplete: "given-name" })}</Field>

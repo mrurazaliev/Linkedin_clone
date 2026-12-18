@@ -17,16 +17,16 @@ linkedin_clone/
 │  └─ tasks/                        one file per task, with owner, branch and model
 ├─ server/                          Express API on :4000
 │  ├─ package.json                  [both] dev: node --watch --env-file-if-exists=.env src/index.js · seed   (00-setup)
-│  ├─ .env.example                  PORT, WEB_ORIGIN, JWT_SECRET, JWT_TTL
-│  ├─ data/                         *.json, git-ignored, written by db.js, filled from seed on first start
+│  ├─ .env.example                  PORT, WEB_ORIGIN, DATABASE_URL, JWT_SECRET, JWT_TTL
 │  └─ src/
 │     ├─ index.js                   [both] express app, cors, express.json, mounts /api/*, 404 + error handler (00-setup)
-│     ├─ db.js                      [both] readData(name), writeData(name, rows), nextId(rows), fills data/ (00-setup)
+│     ├─ db.js                      [both] pg pool, q(), one(), transaction(), areConnected(); creates tables + seed on start
+│     ├─ schema.sql                 [both] every table (CREATE TABLE IF NOT EXISTS)
 │     ├─ http.js                    [both] HttpError(status, message), errorHandler → { message }   (00-setup)
 │     ├─ auth.js                    [both] hash/check password, sign/verify JWT, requireAuth, publicUser (01-auth)
 │     ├─ notify.js                  [both] createNotification({ userId, type, fromUserId, postId })  (00-setup)
 │     ├─ seed-data.js               [both] 6 users, 12 posts, comments, connections, 8+ jobs, messages (00-setup)
-│     ├─ seed.js                    [both] npm run seed: rewrites every data/*.json                 (00-setup)
+│     ├─ seed.js                    [both] npm run seed: drops the tables, creates and fills them again
 │     └─ routes/
 │        ├─ auth.js                 [both] /api/auth/register · login · me                          (01-auth)
 │        ├─ posts.js                [D2]   /api/posts · :id · :id/like · :id/comments               (10-feed)
@@ -38,7 +38,7 @@ linkedin_clone/
 └─ web/                             Next.js (App Router) on :3000
    ├─ package.json  tsconfig.json  next.config.ts  postcss.config.mjs  components.json   [both] (00-setup)
    ├─ .env.example                  API_URL
-   ├─ proxy.ts                      [both] no token cookie → /login?next=…; token on /login → /feed (01-auth)
+   ├─ proxy.ts                      [both] no token cookie → /login; token on /login → /feed      (01-auth)
    ├─ app/
    │  ├─ layout.tsx  globals.css  not-found.tsx            [both] (02-layout)
    │  ├─ page.tsx                   [both] redirect("/feed")
@@ -79,7 +79,7 @@ Only through data and two small slots. Details in [api.md → Shared contracts](
 
 | Meeting point | Written by | Used by |
 |---|---|---|
-| `connections.json` (status `accepted`) | D1 (21-network) | D2: who you may message (11-messaging) |
+| `connections` table (status `accepted`), read with `areConnected()` | D1 (21-network) | D2: who you may message (11-messaging) |
 | `createNotification()` in `notify.js` | both (00-setup) | D1 on request / accept, D2 on like / comment |
 | Header search slot | D1 `features/search/search-box` | `shared/layout/header.tsx` |
 | Header badge slot | D2 `features/notifications/unread-badge` | `shared/layout/header.tsx` |

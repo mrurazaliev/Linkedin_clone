@@ -18,7 +18,7 @@ The loop every agent follows for a task in [docs/tasks/](docs/tasks/README.md). 
    | Here | cinema-tickets |
    |---|---|
    | `server/src/routes/<module>.js` | handlers in `server/src/routes.js` |
-   | `server/src/db.js` | `server/src/db.js` (we read JSON instead of SQL) |
+   | `server/src/db.js`, `schema.sql` | the same files (both use `pg` and plain SQL) |
    | `web/features/<module>/actions.ts` | `web/features/auth/actions.ts`, `web/features/bookings/actions.ts` |
    | `web/features/<module>/index.ts` | `web/features/auth/index.ts` |
    | `web/app/(main)/<page>/page.tsx` | `web/app/(main)/halls/page.tsx` |
@@ -33,7 +33,7 @@ git checkout -b feature/<module>
 
 ## 2. Server first
 
-1. Write the route file, one endpoint at a time. Check input → read data → change → `writeData` → `res.json`.
+1. Write the route file, one endpoint at a time. Check input → SQL through `q` / `one` / `transaction` → `res.json`.
 2. Mount it in `server/src/index.js` (one line) if the task says so.
 3. Try each endpoint in Postman / Thunder Client with a token from `/api/auth/login` (seed user, see README). Check the error cases too: no token → 401, someone else's post → 403, wrong id → 404.
 4. Commit after each working endpoint: `feat: create and list posts`.

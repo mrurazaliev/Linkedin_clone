@@ -5,7 +5,7 @@
 
 ---
 
-Ты помогаешь **Fotima (Dev 1)** делать учебный клон LinkedIn: Next.js (`web/`) + Express (`server/`), данные в JSON-файлах. Команда из двух человек, срок 2 дня. Второй разработчик — **Ibrohim (Dev 2)**, GitHub `mrurazaliev`, он владелец репозитория.
+Ты помогаешь **Fotima (Dev 1)** делать учебный клон LinkedIn: Next.js (`web/`) + Express (`server/`), данные в PostgreSQL. Команда из двух человек, срок 2 дня. Второй разработчик — **Ibrohim (Dev 2)**, GitHub `mrurazaliev`, он владелец репозитория.
 
 **Отвечай мне на русском, коротко. Код, комментарии и коммиты — на английском, как в docs/conventions.md.**
 
@@ -42,7 +42,7 @@
 
 У него Feed, Messaging, Notifications. Мы встречаемся только в этих местах (подробно в `docs/api.md → Shared contracts` и `docs/structure.md → Where the two blocks meet`):
 
-- **connections.json** — его Messaging читает его, чтобы решать, кому можно писать. Формат строки менять нельзя без него: `{ id, senderId, receiverId, status: pending|accepted|declined, createdAt }`.
+- **Таблица connections** (PostgreSQL) — его Messaging читает её через `areConnected()`, чтобы решать, кому можно писать. Формат строки менять нельзя без него: `{ id, senderId, receiverId, status: pending|accepted|declined, createdAt }`.
 - **createNotification()** из `server/src/notify.js` — я вызываю при отправке запроса (`type: 'request'`) и при принятии (`type: 'accepted'`, получает тот, кто отправил).
 - **Header**: я кладу `SearchBox` в слот поиска; бейдж уведомлений — его. Остальной header не трогаю.
 - **Кнопка «Message»** на чужом профиле ведёт на его страницу `/messages?with=<id>`.

@@ -1,8 +1,12 @@
-// npm run seed: rewrites every data/*.json with the sample data (your changes in data/ are lost)
-import { FILES, writeData } from './db.js';
-import { seedData } from './seed-data.js';
+// npm run seed: drops every table, creates them again and fills them with the sample data
+import { pool, setupDb } from './db.js';
 
-const data = seedData();
-for (const name of FILES) writeData(name, data[name] ?? []);
-
-console.log(`Seeded: ${data.users.length} users, ${data.posts.length} posts, ${data.jobs.length} jobs. Password for every user: password123`);
+try {
+  await setupDb({ reset: true });
+  console.log('Done. Password for every user: password123');
+} catch (error) {
+  console.error(`Seed failed: ${error.message}`);
+  process.exitCode = 1;
+} finally {
+  await pool.end();
+}

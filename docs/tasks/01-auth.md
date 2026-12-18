@@ -19,7 +19,7 @@ Register (имя, фамилия, email, password, headline) · Login · validat
 - `web/shared/api/server.ts`: `api<T>(path, { method, body })` with `Authorization` from the `token` cookie, `ApiError(status, message, errors)`, `apiOrNull`. Simpler than cinema-tickets: no retries, no refresh.
 - `web/shared/api/types.ts`: `UserCard`, `Me`.
 - `web/features/auth/`: `actions.ts` (`login`, `register`, `logout`: set / delete the httpOnly cookie `token`, `sameSite: "lax"`, `maxAge` = JWT_TTL), `session.ts` (`getUser`, `requireUser` with `cache()`), `components/auth-form.tsx`, `index.ts`.
-- `web/proxy.ts`: no `token` cookie on a `(main)` path → redirect `/login?next=<path>`; has a token on `/login` or `/register` → `/feed`.
+- `web/proxy.ts`: no `token` cookie on a `(main)` path → redirect `/login` (after login always `/feed`); has a token on `/login` or `/register` → `/feed`.
 - `web/app/(auth)/layout.tsx`, `login/page.tsx`, `register/page.tsx`.
 
 ## Endpoints
@@ -33,7 +33,7 @@ Register (имя, фамилия, email, password, headline) · Login · validat
 3. **Haiku 5.5** for the markup, Sonnet for the wiring: auth form with per-field errors (`useActionState`, server returns `{ errors }`). Commit.
 4. Login / register pages + actions + cookie. Commit.
 5. `proxy.ts` + `requireUser()` in `(main)/layout.tsx` + logout. Commit.
-6. **Opus 5.5:** review the PR diff only (no rewrite): token handling, cookie flags, 401/redirect paths, no `passwordHash` leaks, `next` redirect. Output a checklist; Sonnet fixes it.
+6. **Opus 5.5:** review the PR diff only (no rewrite): token handling, cookie flags, 401/redirect paths, no `passwordHash` leaks. Output a checklist; Sonnet fixes it.
 
 ## Done when
 
@@ -46,4 +46,3 @@ Register (имя, фамилия, email, password, headline) · Login · validat
 
 - Same message for "no such email" and "wrong password" (don't tell which one).
 - Lower-case and trim the email before saving and comparing.
-- `next` redirect only to our own paths (`/` but not `//`), like cinema-tickets `login()`.

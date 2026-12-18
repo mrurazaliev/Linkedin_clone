@@ -23,7 +23,7 @@ Bonus later: follow.
 
 ## Endpoints
 
-[api.md → Connections](../api.md#connections-d1-21-network). Row shape is a shared contract: [api.md → connections.json](../api.md#connectionsjson). D2's messaging depends on it.
+[api.md → Connections](../api.md#connections-d1-21-network). Row shape is a shared contract: [api.md → connections table](../api.md#connections-table). D2's messaging depends on it.
 
 ## Steps
 

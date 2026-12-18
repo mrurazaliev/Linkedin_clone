@@ -1,6 +1,6 @@
 import bcrypt from 'bcryptjs';
 
-// sample data for data/*.json. Every seed user's password: password123
+// sample data for the database (npm run seed). Every seed user's password: password123
 // Times are counted back from now, so the feed always shows "2h", "1d"... instead of old dates.
 
 const HOUR = 60 * 60 * 1000;

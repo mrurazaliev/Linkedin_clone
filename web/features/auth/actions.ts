@@ -25,12 +25,6 @@ function formError(error: unknown, formData: FormData): FormState {
   return { message: error.message, errors: error.errors, values };
 }
 
-// only our own pages: "/profile/2" yes, "//evil.site" or "https://..." no
-function safeNext(next: FormDataEntryValue | null) {
-  const path = String(next ?? "");
-  return path.startsWith("/") && !path.startsWith("//") ? path : "/feed";
-}
-
 export async function login(_: FormState, formData: FormData): Promise<FormState> {
   try {
     const data = await api<AuthResponse>("/api/auth/login", {
@@ -41,7 +35,7 @@ export async function login(_: FormState, formData: FormData): Promise<FormState
   } catch (error) {
     return formError(error, formData);
   }
-  redirect(safeNext(formData.get("next")));
+  redirect("/feed");
 }
 
 export async function register(_: FormState, formData: FormData): Promise<FormState> {
