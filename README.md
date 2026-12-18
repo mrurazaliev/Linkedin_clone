@@ -2,7 +2,7 @@
 
 LinkedIn clone for the course: Next.js (web) + Express API (server), data in JSON files. Two developers, two days.
 
-**Status:** backend base and auth API are in (tasks 00 and 01, server side). Web app next.
+**Status:** backend base, auth and the Dev 1 API (profile, network, search, jobs) are in. Web app next.
 
 ## Start here
 
@@ -33,6 +33,6 @@ npm run dev            # fills server/data/ with sample data on first start
 npm run seed           # (any time) resets every data/*.json to the sample data
 ```
 
-The web app comes with task 02. Endpoints so far: `GET /api/health`, `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me` (full list: [docs/api.md](docs/api.md)).
+The web app comes with task 02. Endpoints so far: health, auth (register, login, me), users (profile, edit, experience, education, skills, search, suggestions), connections, jobs. Full list: [docs/api.md](docs/api.md).
 
 Test accounts (password `password123` for all): `ibrohim@test.com`, `fotima@test.com`, `aziz@test.com`, `madina@test.com`, `rustam@test.com`, `nilufar@test.com`.

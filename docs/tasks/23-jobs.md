@@ -2,6 +2,8 @@
 
 Owner: **D1 Fotima** · Branch: `feature/jobs` · Model: **Haiku 5.5** (apply endpoint + modal: Sonnet 5.5) · Depends on: 01, 02 (8 jobs come from 00's seed) · Points: 8
 
+> **Server part is already done** (`server/src/routes/jobs.js`, checked with curl). Start from the web steps; read the route file once so you can explain it at the demo.
+
 ## Goal
 
 `/jobs` lists jobs, `/jobs/[id]` shows one, and Apply saves a cover letter and CV link once per job.

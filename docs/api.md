@@ -124,7 +124,7 @@ type Connection = { id: number; status: "pending" | "accepted"; createdAt: strin
 | POST | /connections/:userId | `201 Connection`; 400 to yourself or if a row exists; 404 user; notifies `request` |
 | PUT | /connections/:id/accept | `Connection`; 403 if I'm not the receiver; notifies the sender `accepted` |
 | PUT | /connections/:id/decline | `Connection` with status declined; 403 |
-| DELETE | /connections/:id | `{ ok: true }`; 403 if I'm not in it |
+| DELETE | /connections/:id | `{ ok: true }`; 403 if I'm not in it. Also takes back my pending request |
 
 ### Jobs (D1, 23-jobs)
 

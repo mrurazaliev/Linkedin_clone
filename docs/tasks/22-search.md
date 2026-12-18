@@ -2,6 +2,8 @@
 
 Owner: **D1 Fotima** · Branch: `feature/search` · Model: **Haiku 5.5** (one filter and one page; hand the header box to Sonnet 5.5 if it fights the layout) · Depends on: 01, 02 · Points: 5
 
+> **Server part is already done** (`server/src/routes/users.js`, checked with curl). Start from the web steps; read the route file once so you can explain it at the demo.
+
 ## Goal
 
 Type a name or a job title in the header, press Enter, and see matching people on `/search` with links to their profiles.
