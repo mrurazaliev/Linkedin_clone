@@ -1,6 +1,6 @@
 # AGENTS.md
 
-LinkedIn clone for a course: Next.js (web) + Express API (server), data in JSON files. Two developers, two days.
+LinkedIn clone for a course: Next.js (web) + Express API (server), data in PostgreSQL. Two developers, two days.
 Read this file first. It is short on purpose: everything else is one link away.
 
 ## 60 seconds to get your bearings
@@ -27,17 +27,18 @@ Ask who you are working for if it isn't clear. Then touch only that person's fil
 
 ## Stack (decided)
 
-- **server/**: Node 22+, Express 5, plain JavaScript (ES modules), `jsonwebtoken`, `bcryptjs`, `cors`, `zod`. Data in `server/data/*.json` through `fs`. No database, no ORM, no TypeScript.
+- **server/**: Node 22+, Express 5, plain JavaScript (ES modules), `pg`, `jsonwebtoken`, `bcryptjs`, `cors`, `zod`. Data in **PostgreSQL**: tables in `server/src/schema.sql`, plain SQL through `server/src/db.js` (`q`, `one`, `transaction`). No ORM, no TypeScript. (The JSON-file version was the demo; its data lives on in `seed-data.js`.)
 - **web/**: Next.js 16 (App Router), TypeScript, Tailwind CSS 4, shadcn/ui-style components in `shared/ui`. Pages are Server Components that fetch through `shared/api/server.ts`; forms post through server actions. Zustand only if a client store is really needed.
 - **Validation: Zod on both sides.** Server: schemas in `server/src/schemas.js`, `req.body` parsed with them, failures → 400 `{ message, errors: { field: text } }`. Web: the same rules in `web/shared/lib/schemas.ts`, checked in the server action before calling the API. Code written before 18 Dec (auth, users, connections, jobs) still validates by hand and moves to Zod in its own task.
-- **Auth:** one JWT (`JWT_SECRET`, `JWT_TTL`), kept by the web in an httpOnly cookie `token`. `web/proxy.ts` sends pages without it to `/login`. The browser never calls the API directly; polling (messages, badge) calls server actions.
+- **Auth:** today one JWT (`JWT_SECRET`, `JWT_TTL`), kept by the web in an httpOnly cookie `token`; moving to access (15 min) + refresh (7 days, hashed in Postgres, rotated) in task 04, see docs/tz.md → «Токены». `web/proxy.ts` sends pages without it to `/login`. The browser never calls the API directly; polling (messages, badge) calls server actions.
 - **Dev tools:** `node --watch` instead of nodemon. Postman collection in `docs/postman.json` (made on the final day).
 
 ## Commands
 
 ```bash
-cd server && cp .env.example .env && npm install && npm run dev   # API on :4000, fills data/ on first start
-cd server && npm run seed                                         # reset every data/*.json to seed data
+createdb -U postgres linkedin                                      # once: the database (PostgreSQL 14+)
+cd server && cp .env.example .env && npm install && npm run dev   # API on :4000, creates tables + sample data on first start
+cd server && npm run seed                                         # drop all tables and fill them again
 cd web && cp .env.example .env.local && npm install && npm run dev # site on :3000
 ```
 
@@ -51,7 +52,7 @@ These work once [00-setup](docs/tasks/00-setup.md) is merged. Until then the rep
 4. **Small commits, all day.** Each developer needs 10+ commits. Format: `feat: like and unlike a post`, `fix: ...`, `docs: ...`, `chore: ...`. Lower case, says what the user gets.
 5. **Simple code the owner can explain.** The demo grade drops if the developer can't explain a line. No clever one-liners, no extra libraries, no abstractions "for later". A short comment says why, not what.
 6. **Never return `passwordHash`.** Use `publicUser()`. Errors are `{ message }` with 400/401/403/404.
-7. **No secrets, no `node_modules`, no `server/data/` in Git.**
+7. **No secrets, no `node_modules` in Git.**
 8. **Tick the ТЗ.** When a point works end-to-end, change its `[ ]` to `[x]` in [docs/tz.md](docs/tz.md) in the same PR.
 9. **Update the docs you broke.** New endpoint → [docs/api.md](docs/api.md). New file → [docs/structure.md](docs/structure.md).
 

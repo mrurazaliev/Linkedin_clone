@@ -20,7 +20,7 @@ Bonus later: repost, bookmark, pagination.
 
 ## Endpoints
 
-[api.md → Posts](../api.md#posts-d2-10-feed). Likes are stored in `posts.json` as `likes: number[]`; comments in `comments.json`.
+[api.md → Posts](../api.md#posts-d2-10-feed). Likes are rows in `post_likes` (post_id, user_id, one per pair); comments in `comments`. Deleting a post deletes both (ON DELETE CASCADE).
 
 ## Steps
 
@@ -46,5 +46,5 @@ Bonus later: repost, bookmark, pagination.
 ## Watch out
 
 - Sort by `createdAt` descending on the server, not the client.
-- Re-read `posts.json` inside the like handler; don't keep a copy in memory between requests.
+- Like toggle: `DELETE ... RETURNING` first, `INSERT` only if nothing was deleted; notification in the same `transaction()`.
 - `imageUrl` is optional; use `<img>` (not `next/image`) so any host works without config.

@@ -21,16 +21,16 @@ How code in this repo looks. Taken from our earlier project [cinema-tickets](htt
 - A route file exports one `express.Router()`; `index.js` mounts it: `app.use('/api/posts', posts)`.
 - Handlers are `async (req, res) => { ... }` and answer with `res.json(...)`. Express 5 passes thrown errors to the error handler, so no `try/catch` in handlers.
 - Bad input or a missing row: `throw new HttpError(400, 'Text is required')`. Messages are short English sentences the page can show as they are.
-- Data access only through `db.js`: `readData('posts')`, `writeData('posts', rows)`, `nextId(rows)`. Never `fs` in a route.
+- Data access only through `db.js`: `q(sql, params)` → rows, `one(sql, params)` → first row or null, `transaction(async (db) => ...)` when two writes must happen together. Always `$1, $2` parameters, never values glued into SQL. Columns are snake_case; select them with camelCase names (`author_id AS "authorId"`).
 - Check input at the top of the handler with a **Zod** schema from `schemas.js` (`.trim()` on strings, messages written for the user). A failed parse becomes `HttpError(400, 'Check the form', { field: message })`.
 - Every user that leaves the API goes through `publicUser(user)`.
-- Shared SQL-like column lists in cinema-tickets become small "shape" functions here, e.g. `postView(post, me)` that adds `author`, `likesCount`, `likedByMe`, `commentsCount`.
+- Column lists shared by several queries go in a constant at the top of the route file (like `MOVIE` in cinema-tickets), e.g. `POST` with `author`, `likesCount`, `likedByMe`, `commentsCount`.
 
 Example of the expected shape (the style, not the final code):
 
 ```js
 import { Router } from 'express';
-import { readData, writeData, nextId } from '../db.js';
+import { one, q } from '../db.js';
 import { requireAuth } from '../auth.js';
 import { HttpError } from '../http.js';
 

@@ -1,7 +1,7 @@
 # ТЗ: LinkedIn Clone — команда из 2 человек
 
 > Оригинальное ТЗ курса (17 дек. 2026). Этот файл — источник правды по требованиям.
-> Чек-боксы `[ ]` ставим в `[x]` только когда пункт работает end-to-end (UI → API → JSON-файл).
+> Чек-боксы `[ ]` ставим в `[x]` только когда пункт работает end-to-end (UI → API → база данных).
 > Как это ТЗ разложено по задачам: [docs/tasks/](tasks/README.md).
 
 ## 1. О проекте
@@ -33,14 +33,25 @@
 | Validation | — | **Zod** на обеих сторонах: схемы в `server/src/schemas.js` проверяют `req.body` (400 + ошибка по каждому полю), те же правила в `web/shared/lib/schemas.ts` проверяют форму до отправки |
 | Состояние | React Context или Zustand для текущего user и token | token в httpOnly cookie, user берётся на сервере через `requireUser()`; Zustand только если понадобится на клиенте |
 | Backend | Node.js + Express, REST API | Node.js 22 + Express 5, REST API под `/api` |
-| Хранилище | JSON-файлы в папке `backend/data/`, чтение и запись через fs | JSON-файлы в `server/data/`, только через `server/src/db.js` (`readData` / `writeData`) |
-| Auth | JWT (jsonwebtoken) + хеширование пароля (bcrypt) | jsonwebtoken + **bcryptjs** (тот же bcrypt, но без сборки C++ на Windows) |
+| Хранилище | JSON-файлы в папке `backend/data/`, чтение и запись через fs | **PostgreSQL** (пакет `pg`, чистый SQL). Таблицы в `server/src/schema.sql`, запросы только через `server/src/db.js` (`q`, `one`, `transaction`). JSON-файлы были демо-версией: их данные теперь в `seed-data.js` и заливаются в базу (`npm run seed`) |
+| Auth | JWT (jsonwebtoken) + хеширование пароля (bcrypt) | jsonwebtoken + **bcryptjs** (тот же bcrypt, но без сборки C++ на Windows). Сейчас один JWT; переходим на **access + refresh** (см. «Токены» ниже, задача 04) |
 | Middleware | cors, express.json(), свой authMiddleware, обработчик ошибок | cors, express.json(), `requireAuth`, `errorHandler` |
 | Инструменты | Git + GitHub, Postman или Thunder Client, nodemon, .env | Git + GitHub, Postman, `node --watch` (встроенная замена nodemon), .env |
 
 Пароли хранятся только в виде hash. JWT_SECRET лежит в .env, и .env не попадает в Git (есть .env.example).
 
-> Папки называются `server/` и `web/`, а не `backend/` и `frontend/`, как в нашем прошлом проекте cinema-tickets. Данные всегда в `server/data/`. Раскладка: [docs/structure.md](structure.md).
+> Папки называются `server/` и `web/`, а не `backend/` и `frontend/`, как в нашем прошлом проекте cinema-tickets. Раскладка: [docs/structure.md](structure.md).
+>
+> **Отступление от ТЗ (решили 18 дек.):** вместо JSON-файлов данные хранятся в PostgreSQL. ТЗ просит JSON через fs; мы сознательно идём дальше. JSON-версия была демо (PR #2–#4), её seed-данные остались в `server/src/seed-data.js`.
+
+### Токены (решили 18 дек.)
+
+- **Access token:** JWT на 15 минут, уходит в API с каждым запросом (`Authorization: Bearer`). Не хранится в базе.
+- **Refresh token:** JWT на 7 дней, нужен только чтобы получить новую пару через `POST /api/auth/refresh`. В базе (таблица `refresh_tokens`) хранится его **hash**, поэтому можно выйти со всех устройств и отозвать украденный токен. При каждом refresh выдаётся **новый** refresh token, старый отзывается.
+- **Где хранить:** оба в cookie `httpOnly` + `Secure` (в production) + `SameSite=Lax`, никогда не в localStorage (его читает любой внедрённый скрипт, XSS).
+- Cookie ставит сайт Next.js, браузер в API сам не ходит. Обновляет пару `web/proxy.ts` перед каждой страницей, поэтому refresh-cookie нужен ему на всех путях: `path=/`. Ограничить его путём `/api/auth/refresh` можно только если refresh перенести в отдельный route handler сайта; пока не делаем.
+- Logout: `POST /api/auth/logout` отзывает refresh token в базе, сайт удаляет оба cookie.
+- Реализация: задача 04 (сейчас в коде ещё один JWT на 7 дней в cookie `token`).
 >
 > Zod добавлен 18 дек.: в уже готовом коде (auth, users, connections, jobs) проверки пока написаны вручную, их переводим на Zod отдельной задачей.
 
@@ -153,7 +164,9 @@
 | Notifications | GET | /api/notifications | Список + количество непрочитанных |
 | Notifications | PUT | /api/notifications/read-all | Отметить все прочитанными |
 
-### 4.2 Модели данных (JSON-файлы)
+### 4.2 Модели данных
+
+В ТЗ это JSON-файлы; у нас это таблицы PostgreSQL с теми же полями (`server/src/schema.sql`, имена в snake_case: `authorId` → `author_id`). Массивы `likes[]`, `experience[]`, `education[]` стали отдельными таблицами `post_likes`, `experience`, `education`; `skills[]` и `requirements[]` — колонки `text[]`. API по-прежнему отвечает в camelCase.
 
 | Файл | Поля |
 |---|---|
@@ -173,9 +186,9 @@
 | experience[] | id, title (должность), company, from (`"2024-09"`), to (`"2025-06"` или `null` = «Present»), description |
 | education[] | id, school (учебное заведение), field (специальность), from (год, `2020`), to (год, `2024`) |
 
-`id` считается внутри одного пользователя (1, 2, 3…), по нему работают `PUT` / `DELETE /api/users/me/experience/:expId` и `DELETE /api/users/me/education/:eduId`.
+`id` — номер строки в таблице `experience` / `education`, по нему работают `PUT` / `DELETE /api/users/me/experience/:expId` и `DELETE /api/users/me/education/:eduId`.
 
-Ответ API никогда не содержит passwordHash. Для ошибок — правильные статусы (400, 401, 403, 404) и тело `{ "message": "..." }`. На старте в JSON-файлах должны быть seed-данные: от 5 пользователей, 10 постов и 8 вакансий.
+Ответ API никогда не содержит passwordHash. Для ошибок — правильные статусы (400, 401, 403, 404) и тело `{ "message": "..." }`. На старте в базе должны быть seed-данные: от 5 пользователей, 10 постов и 8 вакансий.
 
 ## 5. Распределение задач
 
@@ -186,7 +199,7 @@
 | Dev 2 — Ibrohim | Контент и общение | Feed / Posts (likes, comments), Messaging, Notifications (страница + badge) |
 | Вместе (последние 2–3 часа) | Финал | Responsive, исправление багов, README, подготовка демо |
 
-Единственная связь между блоками — данные: Dev 2 читает connections.json (кому можно писать в Messaging), а Dev 1 вызывает createNotification() при connection request. Формат этих данных фиксируется на старте ([docs/api.md → Shared contracts](api.md#shared-contracts)).
+Единственная связь между блоками — данные: Dev 2 читает таблицу connections через `areConnected()` (кому можно писать в Messaging), а Dev 1 вызывает createNotification() при connection request. Формат этих данных фиксируется на старте ([docs/api.md → Shared contracts](api.md#shared-contracts)).
 
 ## 6. Сдача и оценка
 

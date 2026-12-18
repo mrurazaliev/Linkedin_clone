@@ -29,7 +29,7 @@ type Education = { id: number; school: string; field: string; from: number; to: 
 
 `auth.js` exports `publicUser(user)` → `UserCard` (+ `email` only for `/auth/me`).
 
-### connections.json
+### connections table
 
 ```json
 { "id": 1, "senderId": 1, "receiverId": 2, "status": "pending", "createdAt": "2026-12-18T09:00:00.000Z" }
@@ -37,14 +37,16 @@ type Education = { id: number; school: string; field: string; from: number; to: 
 
 - One row per pair, whoever sent it. Status `pending` → `accepted` or `declined`. Delete = remove the row.
 - "Connected" = a row with `status: "accepted"` and the two ids in either order.
-- D2 reads it through one helper so the rule lives in one place: `areConnected(a, b)` in `server/src/db.js` (written in 00-setup).
+- D2 reads it through one helper so the rule lives in one place: `await areConnected(a, b)` in `server/src/db.js`.
+- In SQL the columns are snake_case (`sender_id`, `receiver_id`, `created_at`); the JSON above is how the API shows a row.
 
 ### createNotification()
 
 `server/src/notify.js`:
 
 ```js
-createNotification({ userId, type, fromUserId, postId })
+await createNotification({ userId, type, fromUserId, postId }, db)
+// db         optional: the transaction's client, so the notification is saved together with the like / request
 // userId     who gets it
 // type       'like' | 'comment' | 'request' | 'accepted'
 // fromUserId who did it
@@ -55,7 +57,7 @@ createNotification({ userId, type, fromUserId, postId })
 - `like`: one per (post, user): liking again after unlike doesn't add a second one.
 - Callers: D2 in `posts.js` (like, comment), D1 in `connections.js` (request, accepted).
 
-### notifications.json
+### notifications table
 
 ```json
 { "id": 1, "userId": 2, "type": "like", "fromUserId": 1, "postId": 3, "read": false, "createdAt": "..." }

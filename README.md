@@ -1,8 +1,8 @@
 # Linkedin_clone
 
-LinkedIn clone for the course: Next.js (web) + Express API (server), data in JSON files. Two developers, two days.
+LinkedIn clone for the course: Next.js (web) + Express API (server), data in PostgreSQL. Two developers, two days.
 
-**Status:** setup, auth (server + web), layout and the Dev 1 API are in. Next: module pages (tasks 10–12, 20–23).
+**Status:** setup, auth, layout and the Dev 1 API are in, data in PostgreSQL. Next: access + refresh tokens (task 04), Zod (task 03), module pages.
 
 ## Start here
 
@@ -22,15 +22,19 @@ LinkedIn clone for the course: Next.js (web) + Express API (server), data in JSO
 
 ## Run
 
-Needs Node.js 22+.
+Needs Node.js 22+ and PostgreSQL 14+.
 
 ```bash
-# API on :4000
+# 0. PostgreSQL: check it runs, then create the database
+psql -U postgres -c "select version();"
+createdb -U postgres linkedin
+
+# 1. API on :4000
 cd server
-cp .env.example .env   # set JWT_SECRET to a long random string (32+ chars)
+cp .env.example .env   # set DATABASE_URL and JWT_SECRET (a long random string, 32+ chars)
 npm install
-npm run dev            # fills server/data/ with sample data on first start
-npm run seed           # (any time) resets every data/*.json to the sample data
+npm run dev            # creates the tables and sample data on first start
+npm run seed           # (any time) drops all tables and fills them again
 
 # Web on :3000 (in a second terminal)
 cd web

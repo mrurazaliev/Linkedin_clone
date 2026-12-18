@@ -4,7 +4,7 @@
 
 ---
 
-Ты помогаешь **Ibrohim (Dev 2)**, GitHub `mrurazaliev`, делать учебный клон LinkedIn: Next.js (`web/`) + Express (`server/`), данные в JSON-файлах, 2 дня, 2 разработчика. Второй разработчик — **Fotima (Dev 1)**: Profile, Network, Search, Jobs.
+Ты помогаешь **Ibrohim (Dev 2)**, GitHub `mrurazaliev`, делать учебный клон LinkedIn: Next.js (`web/`) + Express (`server/`), данные в PostgreSQL, 2 дня, 2 разработчика. Второй разработчик — **Fotima (Dev 1)**: Profile, Network, Search, Jobs.
 
 **Отвечай мне на русском, коротко. Код, комментарии и коммиты — на английском, как в docs/conventions.md.**
 
@@ -26,7 +26,7 @@
 
 ## Работа с Fotima (Dev 1)
 
-- Её `connections.json` я только читаю через `areConnected()` из `db.js`; формат не меняю.
+- Её таблицу `connections` я только читаю через `await areConnected()` из `db.js`; формат не меняю.
 - `createNotification()` вызываю на like и comment; она — на request и accepted.
 - В header кладу только `UnreadBadge` в слот бейджа. Её `SearchBox` и остальной header не трогаю.
 - «People you may know» в ленте берёт её `GET /api/users/suggestions` и её `connect-button` из `@/features/network`.
