@@ -1,11 +1,36 @@
+import { requireUser } from "@/features/auth";
+import { CreatePost, PeopleAside, PostCard, ProfileMini } from "@/features/posts";
+import { api } from "@/shared/api/server";
+import type { Post, Profile, UserCard } from "@/shared/api/types";
 import { Card } from "@/shared/ui/card";
 
-// placeholder so login has somewhere to land; task 10 (Feed) replaces this file
-export default function FeedPage() {
+// LinkedIn home: mini profile · posts · people you may know. Three columns on lg:, one on phones
+export default async function FeedPage() {
+  const me = await requireUser();
+  // three requests at once instead of one after another
+  const [posts, profile, people] = await Promise.all([
+    api<Post[]>("/api/posts"),
+    api<Profile>(`/api/users/${me.id}`),
+    api<UserCard[]>("/api/users/suggestions"),
+  ]);
+
   return (
-    <Card className="mx-auto max-w-[555px] p-6">
-      <h1 className="text-lg font-semibold">Feed</h1>
-      <p className="mt-1 text-muted-foreground">Posts come with task 10.</p>
-    </Card>
+    <div className="grid items-start gap-4 lg:grid-cols-[225px_minmax(0,555px)_300px] lg:justify-center">
+      <aside className="hidden lg:sticky lg:top-[68px] lg:block">
+        <ProfileMini me={profile} />
+      </aside>
+
+      <main className="mx-auto w-full max-w-[555px] space-y-2">
+        <CreatePost me={me} />
+        {posts.length === 0 && (
+          <Card className="p-6 text-center text-muted-foreground">No posts yet. Write the first one.</Card>
+        )}
+        {posts.map((post) => <PostCard key={post.id} post={post} />)}
+      </main>
+
+      <aside className="hidden lg:sticky lg:top-[68px] lg:block">
+        <PeopleAside people={people} />
+      </aside>
+    </div>
   );
 }

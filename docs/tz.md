@@ -82,12 +82,12 @@
 - Бонус: endorsements — подтвердить skill на чужом профиле, счётчик подтверждений
 
 ### 3.3 Feed / Posts
-- [ ] Страница /feed: форма создания поста (текст + image URL) и лента постов
-- [ ] Карточка поста: автор (avatar, имя, headline), время, текст, картинка
-- [ ] Like / Unlike, счётчик лайков
-- [ ] Comments: показать список, добавить комментарий
-- [ ] Редактирование и удаление только своего поста
-- [ ] Посты отсортированы от новых к старым
+- [x] Страница /feed: форма создания поста (текст + image URL) и лента постов
+- [x] Карточка поста: автор (avatar, имя, headline), время, текст, картинка
+- [x] Like / Unlike, счётчик лайков
+- [x] Comments: показать список, добавить комментарий
+- [x] Редактирование и удаление только своего поста
+- [x] Посты отсортированы от новых к старым
 - Бонус: repost, bookmark (сохранённые посты), pagination или infinite scroll
 
 ### 3.4 Network / Connections
@@ -127,7 +127,7 @@
 
 ### 3.9 UI / Общее
 - [ ] Layout как у LinkedIn: header (лого, поиск, Home, My Network, Jobs, Messaging, Notifications, Me); размеры, цвета и шрифты по [docs/design.md](design.md)
-- [ ] На /feed: left sidebar с мини-профилем, right sidebar (например, «People you may know»)
+- [x] На /feed: left sidebar с мини-профилем, right sidebar (например, «People you may know»)
 - [ ] Loading и error состояния на каждой странице
 - [ ] Responsive: корректно на mobile (от 375px)
 - Бонус: dark mode, skeleton loaders, toast-уведомления

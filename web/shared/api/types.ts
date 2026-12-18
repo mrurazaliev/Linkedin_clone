@@ -56,6 +56,23 @@ export type Job = {
 // and what was typed (React clears the form after an action, so it is filled back from here)
 export type FormState = { message?: string; errors?: Record<string, string>; values?: Record<string, string> } | null;
 
+// /api/posts (task 10). imageUrl is "" when the post has no picture
+export type Post = {
+  id: number;
+  text: string;
+  imageUrl: string;
+  createdAt: string;
+  updatedAt: string;
+  author: UserCard;
+  likesCount: number;
+  likedByMe: boolean;
+  commentsCount: number;
+  mine: boolean;
+};
+
+// /api/posts/:id/comments; mine = I wrote it, so I can delete it
+export type Comment = { id: number; postId: number; text: string; createdAt: string; author: UserCard; mine: boolean };
+
 // /api/notifications (task 12). postId only for like and comment
 export type Notification = {
   id: number;
