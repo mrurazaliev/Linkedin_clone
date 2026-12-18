@@ -158,7 +158,7 @@ type Message = { id: number; text: string; createdAt: string; mine: boolean; rea
 |---|---|---|---|
 | GET | /conversations | | `Conversation[]` newest last message first |
 | GET | /conversations/:userId/messages | | `{ messages: Message[], canSend: boolean }` oldest first; marks theirs as read. History stays readable after the connection is removed; `canSend` is false then |
-| GET | /conversations/unread | | `{ unread: number }` all unread messages to me, for the badge on the Messaging icon (bonus) |
+| GET | /conversations/unread | | `{ unread: number }` all unread messages to me, for the badge on the Messaging icon (bonus, not built yet) |
 | POST | /conversations/:userId/messages | `{ text }` | `201 Message`; 403 "You can only message your connections" |
 
 ### Notifications (D2, 12-notifications)

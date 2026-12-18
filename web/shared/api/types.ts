@@ -82,3 +82,9 @@ export type Notification = {
   from: UserCard;
   postId?: number;
 };
+
+// /api/conversations (task 11). mine = I sent it: right side, blue
+export type Conversation = { user: UserCard; lastMessage: { text: string; createdAt: string; mine: boolean }; unread: number };
+export type Message = { id: number; text: string; createdAt: string; mine: boolean; read: boolean };
+// one chat: canSend is false when we are not (or no longer) connected
+export type Chat = { messages: Message[]; canSend: boolean };
