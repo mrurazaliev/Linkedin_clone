@@ -46,3 +46,28 @@ conversations.get('/', async (req, res) => {
   }
   res.json(list);
 });
+
+// the whole chat with one person, oldest first. Opening it marks their messages to me as read.
+// canSend: only connections can write; after a connection is removed the history stays, but sending stops
+conversations.get('/:userId/messages', async (req, res) => {
+  const other = await findUser(req.params.userId);
+  await q('UPDATE messages SET read = true WHERE sender_id = $1 AND receiver_id = $2 AND read = false', [other.id, req.userId]);
+  const rows = await q(
+    `SELECT * FROM messages
+     WHERE (sender_id = $1 AND receiver_id = $2) OR (sender_id = $2 AND receiver_id = $1)
+     ORDER BY created_at, id`,
+    [req.userId, other.id],
+  );
+  res.json({ messages: rows.map((row) => messageView(row, req.userId)), canSend: await areConnected(req.userId, other.id) });
+});
+
+conversations.post('/:userId/messages', async (req, res) => {
+  const other = await findUser(req.params.userId);
+  if (!(await areConnected(req.userId, other.id))) throw new HttpError(403, 'You can only message your connections');
+  const body = text(req.body.text);
+  if (!body) throw new HttpError(400, 'Write a message first', { text: 'Write a message first' });
+  if (body.length > 2000) throw new HttpError(400, 'Keep it under 2000 characters', { text: 'Keep it under 2000 characters' });
+
+  const row = await one('INSERT INTO messages (sender_id, receiver_id, text) VALUES ($1, $2, $3) RETURNING *', [req.userId, other.id, body]);
+  res.status(201).json(messageView(row, req.userId));
+});
