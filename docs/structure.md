@@ -54,7 +54,7 @@ linkedin_clone/
    │     ├─ messages/page.tsx       [D2] (11-messaging)   ?with=<userId> opens that chat
    │     ├─ notifications/page.tsx  [D2] (12-notifications)
    │     ├─ profile/[id]/page.tsx   [D1] (20-profile) + loading.tsx (profile skeleton)
-   │     ├─ network/page.tsx        [D1] (21-network)
+   │     ├─ network/page.tsx        [D1] (21-network) + loading.tsx
    │     ├─ search/page.tsx         [D1] (22-search)
    │     └─ jobs/page.tsx  jobs/[id]/page.tsx              [D1] (23-jobs)
    ├─ features/

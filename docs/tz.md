@@ -58,7 +58,7 @@
 - [x] Секция Experience: должность, компания, даты, описание; добавить, редактировать, удалить
 - [x] Секция Education: учебное заведение, специальность, годы; добавить, удалить
 - [x] Секция Skills: список тегов, добавить и удалить skill
-- [ ] На чужом профиле кнопки «Connect» / «Message» (в зависимости от статуса)
+- [x] На чужом профиле кнопки «Connect» / «Message» (в зависимости от статуса)
 - [x] Avatar и cover задаются по URL картинки
 - Бонус: endorsements — подтвердить skill на чужом профиле, счётчик подтверждений
 
@@ -72,10 +72,10 @@
 - Бонус: repost, bookmark (сохранённые посты), pagination или infinite scroll
 
 ### 3.4 Network / Connections
-- [ ] Страница /network с блоками «Входящие запросы», «People you may know», «Мои connections»
-- [ ] Отправить connection request (статус pending)
-- [ ] Accept / Decline входящего запроса
-- [ ] Удалить connection
+- [x] Страница /network с блоками «Входящие запросы», «People you may know», «Мои connections»
+- [x] Отправить connection request (статус pending)
+- [x] Accept / Decline входящего запроса
+- [x] Удалить connection
 - [x] Счётчик connections на профиле
 - Бонус: follow без connection
 
