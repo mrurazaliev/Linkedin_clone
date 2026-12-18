@@ -52,7 +52,7 @@
 - [x] Страница Register: имя, фамилия, email, password, headline
 - [x] Страница Login: email + password
 - [x] Validation: email в правильном формате, password от 6 символов, понятные ошибки под полями
-- [x] После login token сохраняется (localStorage или cookie), пользователь попадает на /feed
+- [x] После login token сохраняется (localStorage или cookie), пользователь попадает на /feed (всегда на /feed, даже если до входа открывали другую страницу)
 - [x] Protected routes: без token перенаправление на /login
 - [x] Logout: удаление token, переход на /login
 - [x] Backend: проверка, что email не занят; password хранится как hash

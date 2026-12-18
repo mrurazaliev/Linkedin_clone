@@ -38,7 +38,7 @@ linkedin_clone/
 └─ web/                             Next.js (App Router) on :3000
    ├─ package.json  tsconfig.json  next.config.ts  postcss.config.mjs  components.json   [both] (00-setup)
    ├─ .env.example                  API_URL
-   ├─ proxy.ts                      [both] no token cookie → /login?next=…; token on /login → /feed (01-auth)
+   ├─ proxy.ts                      [both] no token cookie → /login; token on /login → /feed      (01-auth)
    ├─ app/
    │  ├─ layout.tsx  globals.css  not-found.tsx            [both] (02-layout)
    │  ├─ page.tsx                   [both] redirect("/feed")
