@@ -4,6 +4,7 @@ import { setupData } from './db.js';
 import { errorHandler } from './http.js';
 import { checkJwtConfig } from './auth.js';
 import { auth } from './routes/auth.js';
+import { users } from './routes/users.js';
 
 const port = Number(process.env.PORT ?? 4000);
 // one or more site addresses, comma separated: "https://linkedin.vercel.app,http://localhost:3000"
@@ -15,6 +16,7 @@ app.use(express.json());
 
 app.get('/api/health', (req, res) => res.json({ ok: true }));
 app.use('/api/auth', auth);
+app.use('/api/users', users);
 
 app.use((req, res) => res.status(404).json({ message: 'Not found' }));
 app.use(errorHandler);
