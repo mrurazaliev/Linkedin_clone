@@ -1,4 +1,5 @@
 import { requireUser } from "@/features/auth";
+import { SearchBox } from "@/features/search";
 import { Header } from "@/shared/layout/header";
 
 // every page after login: header on top, content in the 1128 px column, room for the phone nav bar at the bottom
@@ -7,7 +8,7 @@ export default async function MainLayout({ children }: { children: React.ReactNo
 
   return (
     <>
-      <Header user={user} />
+      <Header user={user} search={<SearchBox />} />
       <div className="mx-auto max-w-[1128px] px-0 py-4 pb-20 sm:px-3 md:pb-6">{children}</div>
     </>
   );

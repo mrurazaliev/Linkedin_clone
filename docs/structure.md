@@ -53,8 +53,8 @@ linkedin_clone/
    │     ├─ feed/page.tsx           [D2] (10-feed)
    │     ├─ messages/page.tsx       [D2] (11-messaging)   ?with=<userId> opens that chat
    │     ├─ notifications/page.tsx  [D2] (12-notifications)
-   │     ├─ profile/[id]/page.tsx   [D1] (20-profile)
-   │     ├─ network/page.tsx        [D1] (21-network)
+   │     ├─ profile/[id]/page.tsx   [D1] (20-profile) + loading.tsx (profile skeleton)
+   │     ├─ network/page.tsx        [D1] (21-network) + loading.tsx
    │     ├─ search/page.tsx         [D1] (22-search)
    │     └─ jobs/page.tsx  jobs/[id]/page.tsx              [D1] (23-jobs)
    ├─ features/
@@ -62,7 +62,7 @@ linkedin_clone/
    │  ├─ posts/          [D2]   components/post-card, create-post, edit-post-modal, like-button, comment-list, comment-form, profile-mini, people-aside · actions.ts · index.ts
    │  ├─ messages/       [D2]   components/conversation-list, chat-window, message-bubble · actions.ts (send, load for polling) · index.ts
    │  ├─ notifications/  [D2]   components/notification-item, unread-badge · actions.ts (readAll, unreadCount) · index.ts
-   │  ├─ profile/        [D1]   components/profile-header, edit-profile-modal, experience-section, education-section, skills-section · actions.ts · index.ts
+   │  ├─ profile/        [D1]   components/profile-header, edit-profile-modal, experience-section, education-section, skills-section, delete-button · actions.ts · index.ts
    │  ├─ network/        [D1]   components/request-card, connection-card, people-you-may-know, connect-button · actions.ts · index.ts
    │  ├─ search/         [D1]   components/search-box, user-card · index.ts
    │  └─ jobs/           [D1]   components/job-card, apply-modal · actions.ts · index.ts

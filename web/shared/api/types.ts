@@ -15,6 +15,30 @@ export type Me = UserCard & { email: string };
 // login and register: a new token pair (see shared/api/tokens.ts) and who logged in
 export type AuthResponse = { accessToken: string; refreshToken: string; user: Me };
 
+// "2024-09" months; to = null means "Present"
+export type Experience = { id: number; title: string; company: string; from: string; to: string | null; description: string };
+
+export type Education = { id: number; school: string; field: string; from: number; to: number };
+
+// the row between me and the person on the page; incoming = they sent it to me
+export type ConnectionState = { id: number; status: "pending" | "accepted"; incoming: boolean };
+
+// a row of /api/connections and /api/connections/requests; user = the other person
+export type Connection = { id: number; status: "pending" | "accepted"; createdAt: string; user: UserCard };
+
+// the full profile page (/api/users/:id)
+export type Profile = UserCard & {
+  location: string;
+  about: string;
+  coverUrl: string;
+  experience: Experience[];
+  education: Education[];
+  skills: string[];
+  connectionsCount: number;
+  connection: ConnectionState | null;
+  createdAt: string;
+};
+
 // what a form's server action returns: a message on top, one per field,
 // and what was typed (React clears the form after an action, so it is filled back from here)
 export type FormState = { message?: string; errors?: Record<string, string>; values?: Record<string, string> } | null;

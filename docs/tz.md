@@ -72,13 +72,13 @@
 - [x] Backend: проверка, что email не занят; password хранится как hash
 
 ### 3.2 Profile
-- [ ] Страница /profile/[id]: avatar, cover, имя, headline, location, about
-- [ ] Если профиль свой — кнопка «Редактировать» (modal с формой)
-- [ ] Секция Experience: должность, компания, даты, описание; добавить, редактировать, удалить
-- [ ] Секция Education: учебное заведение, специальность, годы; добавить, удалить
-- [ ] Секция Skills: список тегов, добавить и удалить skill
-- [ ] На чужом профиле кнопки «Connect» / «Message» (в зависимости от статуса)
-- [ ] Avatar и cover задаются по URL картинки
+- [x] Страница /profile/[id]: avatar, cover, имя, headline, location, about
+- [x] Если профиль свой — кнопка «Редактировать» (modal с формой)
+- [x] Секция Experience: должность, компания, даты, описание; добавить, редактировать, удалить
+- [x] Секция Education: учебное заведение, специальность, годы; добавить, удалить
+- [x] Секция Skills: список тегов, добавить и удалить skill
+- [x] На чужом профиле кнопки «Connect» / «Message» (в зависимости от статуса)
+- [x] Avatar и cover задаются по URL картинки
 - Бонус: endorsements — подтвердить skill на чужом профиле, счётчик подтверждений
 
 ### 3.3 Feed / Posts
@@ -91,17 +91,17 @@
 - Бонус: repost, bookmark (сохранённые посты), pagination или infinite scroll
 
 ### 3.4 Network / Connections
-- [ ] Страница /network с блоками «Входящие запросы», «People you may know», «Мои connections»
-- [ ] Отправить connection request (статус pending)
-- [ ] Accept / Decline входящего запроса
-- [ ] Удалить connection
-- [ ] Счётчик connections на профиле
+- [x] Страница /network с блоками «Входящие запросы», «People you may know», «Мои connections»
+- [x] Отправить connection request (статус pending)
+- [x] Accept / Decline входящего запроса
+- [x] Удалить connection
+- [x] Счётчик connections на профиле
 - Бонус: follow без connection
 
 ### 3.5 Search
-- [ ] Поле поиска в header
-- [ ] Поиск пользователей по имени и headline (на backend через query ?q=)
-- [ ] Страница результатов /search с карточками пользователей и переходом на профиль
+- [x] Поле поиска в header
+- [x] Поиск пользователей по имени и headline (на backend через query ?q=)
+- [x] Страница результатов /search с карточками пользователей и переходом на профиль
 - Бонус: debounce, поиск по постам
 
 ### 3.6 Jobs

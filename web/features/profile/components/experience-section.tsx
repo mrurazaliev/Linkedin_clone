@@ -1,0 +1,111 @@
+"use client";
+
+import { useActionState, useState } from "react";
+import type { Experience, FormState } from "@/shared/api/types";
+import { Button } from "@/shared/ui/button";
+import { Card, CardTitle } from "@/shared/ui/card";
+import { PencilIcon, PlusIcon } from "@/shared/ui/icons";
+import { Field, Input, Textarea } from "@/shared/ui/input";
+import { Modal } from "@/shared/ui/modal";
+import { deleteExperience, saveExperience } from "../actions";
+import { DeleteButton } from "./delete-button";
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+// "2024-09" -> "Sep 2024" (by hand, so the server and the browser print the same)
+function monthLabel(value: string) {
+  const [year, month] = value.split("-");
+  return `${MONTHS[Number(month) - 1] ?? ""} ${year}`.trim();
+}
+
+// null = "Present" (still working there)
+function period(item: Experience) {
+  return `${monthLabel(item.from)} – ${item.to ? monthLabel(item.to) : "Present"}`;
+}
+
+// "editing" is the position in the modal: "new" for the add form, or the one being changed
+export function ExperienceSection({ items, isMe }: { items: Experience[]; isMe: boolean }) {
+  const [editing, setEditing] = useState<Experience | "new" | null>(null);
+  if (!isMe && !items.length) return null;
+
+  return (
+    <Card className="p-4 sm:p-6">
+      <div className="flex items-center justify-between">
+        <CardTitle>Experience</CardTitle>
+        {isMe && (
+          <Button variant="ghost" size="icon" aria-label="Add experience" onClick={() => setEditing("new")}>
+            <PlusIcon className="size-6" />
+          </Button>
+        )}
+      </div>
+
+      {!items.length && <p className="mt-2 text-muted-foreground">Add your first position with the + button.</p>}
+
+      <ul className="mt-2 divide-y">
+        {items.map((item) => (
+          <li key={item.id} className="flex gap-3 py-3">
+            <span className="flex size-12 shrink-0 items-center justify-center rounded bg-muted text-lg font-semibold text-muted-foreground" aria-hidden>
+              {item.company[0]?.toUpperCase()}
+            </span>
+            <div className="min-w-0 flex-1">
+              <h3 className="text-base font-semibold">{item.title}</h3>
+              <p>{item.company}</p>
+              <p className="text-muted-foreground">{period(item)}</p>
+              {item.description && <p className="mt-2 whitespace-pre-line">{item.description}</p>}
+            </div>
+            {isMe && (
+              <div className="flex shrink-0 items-start">
+                <Button variant="ghost" size="icon" aria-label={`Edit ${item.title}`} onClick={() => setEditing(item)}>
+                  <PencilIcon className="size-5" />
+                </Button>
+                <DeleteButton label={`Delete ${item.title}`} action={deleteExperience.bind(null, item.id)} />
+              </div>
+            )}
+          </li>
+        ))}
+      </ul>
+
+      {editing && <ExperienceModal item={editing === "new" ? null : editing} onClose={() => setEditing(null)} />}
+    </Card>
+  );
+}
+
+function ExperienceModal({ item, onClose }: { item: Experience | null; onClose: () => void }) {
+  const [state, formAction, pending] = useActionState(async (prev: FormState, formData: FormData) => {
+    const result = await saveExperience(item?.id ?? null, prev, formData);
+    if (!result) onClose();
+    return result;
+  }, null);
+  const errors = state?.errors ?? {};
+  const value = (name: keyof Experience) => state?.values?.[name] ?? String(item?.[name] ?? "");
+
+  return (
+    <Modal title={item ? "Edit experience" : "Add experience"} onClose={onClose}>
+      <form action={formAction} className="space-y-4">
+        <Field label="Title*" error={errors.title}>
+          <Input name="title" defaultValue={value("title")} placeholder="Frontend developer" required aria-invalid={Boolean(errors.title)} />
+        </Field>
+        <Field label="Company*" error={errors.company}>
+          <Input name="company" defaultValue={value("company")} required aria-invalid={Boolean(errors.company)} />
+        </Field>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label="Start date*" error={errors.from}>
+            <Input name="from" type="month" defaultValue={value("from")} required aria-invalid={Boolean(errors.from)} />
+          </Field>
+          <Field label="End date (empty = Present)" error={errors.to}>
+            <Input name="to" type="month" defaultValue={value("to")} aria-invalid={Boolean(errors.to)} />
+          </Field>
+        </div>
+        <Field label="Description" error={errors.description}>
+          <Textarea name="description" defaultValue={value("description")} rows={4} />
+        </Field>
+
+        {state?.message && !Object.keys(errors).length && <p className="text-sm font-semibold text-danger" role="alert">{state.message}</p>}
+
+        <div className="flex justify-end border-t pt-4">
+          <Button type="submit" disabled={pending}>{pending ? "Saving…" : "Save"}</Button>
+        </div>
+      </form>
+    </Modal>
+  );
+}
