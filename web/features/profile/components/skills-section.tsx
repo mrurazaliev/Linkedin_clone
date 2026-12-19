@@ -2,35 +2,32 @@
 
 import { useActionState } from "react";
 import { Button } from "@/shared/ui/button";
-import { Tag } from "@/shared/ui/badge";
 import { Card, CardTitle } from "@/shared/ui/card";
 import { CloseIcon } from "@/shared/ui/icons";
 import { Input } from "@/shared/ui/input";
 import { addSkill, deleteSkill } from "../actions";
 
-// skills as grey tags; on my own profile each tag has an × and there is a field to add one
+// skills as rows with a line between them, like LinkedIn; on my own profile each row has an × and there is a field to add one
 export function SkillsSection({ skills, isMe }: { skills: string[]; isMe: boolean }) {
   const [state, formAction, pending] = useActionState(addSkill, null);
   if (!isMe && !skills.length) return null;
 
   return (
-    <Card className="p-4 sm:p-6">
+    <Card id="skills" className="scroll-mt-20 p-4 sm:p-6">
       <CardTitle>Skills</CardTitle>
 
       {skills.length ? (
-        <ul className="mt-3 flex flex-wrap gap-2">
+        <ul className="mt-1 divide-y">
           {skills.map((skill) => (
-            <li key={skill}>
-              <Tag className={isMe ? "pr-1" : undefined}>
-                {skill}
-                {isMe && (
-                  <form action={deleteSkill.bind(null, skill)} className="flex">
-                    <button type="submit" aria-label={`Remove ${skill}`} className="rounded-full p-1 hover:bg-black/10">
-                      <CloseIcon className="size-3.5" />
-                    </button>
-                  </form>
-                )}
-              </Tag>
+            <li key={skill} className="flex items-center justify-between py-3">
+              <span className="text-base font-semibold">{skill}</span>
+              {isMe && (
+                <form action={deleteSkill.bind(null, skill)}>
+                  <button type="submit" aria-label={`Remove ${skill}`} className="rounded-full p-2 text-muted-foreground hover:bg-black/8">
+                    <CloseIcon className="size-5" />
+                  </button>
+                </form>
+              )}
             </li>
           ))}
         </ul>
