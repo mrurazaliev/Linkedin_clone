@@ -10,6 +10,7 @@ import { EditProfileButton } from "./edit-profile-modal";
 import { ContactInfo } from "./contact-info";
 import { ProfileMoreMenu } from "./profile-more-menu";
 import { getT } from "@/shared/lib/i18n-server";
+import { Cover } from "@/shared/ui/cover";
 
 type Props = {
   profile: Profile;
@@ -24,11 +25,7 @@ export function ProfileHeader({ profile, isMe, actions }: Props) {
 
   return (
     <Card className="overflow-hidden">
-      {/* a background image, so a broken cover link just leaves the grey strip */}
-      <div
-        className="h-24 bg-[#a0b4b7] bg-cover bg-center sm:h-50"
-        style={profile.coverUrl ? { backgroundImage: `url(${JSON.stringify(profile.coverUrl)})` } : undefined}
-      />
+      <Cover url={profile.coverUrl} seed={profile.id} className="h-24 sm:h-50" />
       {/* flow-root: the photo's negative margin pulls only the photo up, not this whole block */}
       <div className="relative flow-root px-4 pb-5 sm:px-6">
         <Avatar user={profile} className="-mt-14 size-28 border-4 border-white text-3xl sm:-mt-28 sm:size-38 sm:text-5xl" />

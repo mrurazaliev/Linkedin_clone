@@ -80,7 +80,8 @@ export function ConversationList({ initial, activeId }: Props) {
             <TooltipContent>Compose a new message</TooltipContent>
           </Tooltip>
         </div>
-        <div className="flex gap-2 overflow-x-auto border-b px-3 py-2">
+        {/* the pills scroll sideways; no scrollbar, and the right edge fades so it is clear there are more */}
+        <div className="no-scrollbar flex gap-2 overflow-x-auto border-b px-3 py-2 [mask-image:linear-gradient(to_right,black_85%,transparent)]">
           <DropdownMenu>
             <DropdownMenuTrigger className={cn(pill, "flex items-center gap-1", (filter === "focused" || filter === "other") && on)}>
               {filter === "other" ? "Other" : "Focused"} <CaretDownIcon className="size-4" />

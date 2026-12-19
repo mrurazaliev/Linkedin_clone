@@ -10,6 +10,7 @@ import { Modal } from "@/shared/ui/modal";
 import { deleteExperience, saveExperience } from "../actions";
 import { DeleteButton } from "./delete-button";
 import { useT } from "@/shared/lib/i18n-client";
+import { OrgLogo } from "@/shared/ui/org-logo";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
@@ -59,9 +60,7 @@ export function ExperienceSection({ items, isMe }: { items: Experience[]; isMe: 
       <ul className="mt-2 divide-y">
         {items.map((item) => (
           <li key={item.id} className="flex gap-3 py-3">
-            <span className="flex size-12 shrink-0 items-center justify-center rounded bg-muted text-lg font-semibold text-muted-foreground" aria-hidden>
-              {item.company[0]?.toUpperCase()}
-            </span>
+            <OrgLogo name={item.company} />
             <div className="min-w-0 flex-1">
               <h3 className="text-base font-semibold">{item.title}</h3>
               <p>{item.company}</p>

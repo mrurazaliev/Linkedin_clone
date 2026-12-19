@@ -8,6 +8,7 @@ import { Avatar } from "@/shared/ui/avatar";
 import { CloseIcon } from "@/shared/ui/icons";
 import { TooltipButton } from "@/shared/ui/tooltip-button";
 import { ConnectButton } from "./connect-button";
+import { Cover } from "@/shared/ui/cover";
 
 type Props = {
   people: Suggestion[]; // from GET /api/users/suggestions
@@ -47,7 +48,7 @@ export function PeopleYouMayKnow({ people, layout = "grid" }: Props) {
     <ul className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
       {shown.map((person) => (
         <li key={person.id} className="relative flex flex-col overflow-hidden rounded-lg text-center ring-1 ring-border">
-          <div className="h-[62px] bg-[#a0b4b7]" />
+          <Cover seed={person.id} className="h-[62px]" />
           <TooltipButton label="Dismiss" onClick={() => setHidden([...hidden, person.id])}
             className="absolute top-2 right-2 bg-black/60 p-1 text-white hover:bg-black/80">
             <CloseIcon className="size-4" />
