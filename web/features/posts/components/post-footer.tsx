@@ -17,7 +17,7 @@ function nextLikes(now: Likes, type: Reaction): Likes {
   return { reaction: type, count: now.reaction ? now.count : now.count + 1, top };
 }
 
-// bottom of a card, LinkedIn 2026 style: "👍 92  💬 1  🔁  ➤" on the left, the reaction icons on the right,
+// bottom of a card, LinkedIn 2026 style: like, comment, repost and send icons with counts on the left, the reaction icons on the right,
 // and the comments under it once opened
 export function PostFooter({ post }: { post: Post }) {
   const [commentsOpen, setCommentsOpen] = useState(false);

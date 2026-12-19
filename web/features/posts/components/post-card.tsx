@@ -9,7 +9,7 @@ import { PostMenu } from "./edit-post-modal";
 import { FollowButton } from "./follow-button";
 import { GlobeIcon } from "@/shared/ui/icons";
 
-// one post in the feed: author • 1st, headline, "2h • 🌐", text, picture, then the reactions row
+// one post in the feed: author • 1st, headline, "2h • globe", text, picture, then the reactions row
 export function PostCard({ post }: { post: Post }) {
   const edited = post.updatedAt !== post.createdAt;
 

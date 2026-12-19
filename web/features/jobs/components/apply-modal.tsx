@@ -3,16 +3,17 @@
 import { useActionState, useState } from "react";
 import type { FormState } from "@/shared/api/types";
 import { Button } from "@/shared/ui/button";
+import { CheckIcon } from "@/shared/ui/icons";
 import { Field, Input, Textarea } from "@/shared/ui/input";
 import { Modal } from "@/shared/ui/modal";
 import { applyToJob } from "../actions";
 
-// "Apply" opens the form; once applied (now or before) it is a disabled "Applied ✓" for good
+// "Apply" opens the form; once applied (now or before) it is a disabled "Applied" with a check icon for good
 export function ApplyButton({ jobId, jobTitle, applied }: { jobId: number; jobTitle: string; applied: boolean }) {
   const [open, setOpen] = useState(false);
 
   if (applied) {
-    return <Button size="md" variant="outline" disabled>Applied ✓</Button>;
+    return <Button size="md" variant="outline" disabled>Applied <CheckIcon className="size-4" /></Button>;
   }
   return (
     <>

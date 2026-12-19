@@ -8,7 +8,7 @@ import { ReactionIcon, ReactionPicker, reactionInfo } from "./reactions";
 
 type Props = { reaction: Reaction | null; count: number; onReact: (type: Reaction) => void };
 
-// "👍 92": a click likes (or takes my reaction back); holding the mouse over it opens the six reactions, like LinkedIn
+// thumb + "92": a click likes (or takes my reaction back); holding the mouse over it opens the six reactions, like LinkedIn
 export function LikeButton({ reaction, count, onReact }: Props) {
   const [open, setOpen] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);

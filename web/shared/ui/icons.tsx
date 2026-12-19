@@ -51,3 +51,4 @@ export const MailIcon = (p: IconProps) => <Icon {...p}><rect x="3" y="5" width="
 export const SettingsIcon = (p: IconProps) => <Icon {...p}><circle cx="12" cy="12" r="3" /><path d="M12 2v3M12 19v3M4.9 4.9 7 7M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1" /></Icon>;
 // filled small triangle, LinkedIn puts one after "Anyone ▾" and the name in the composer
 export const CaretDownIcon = (p: IconProps) => <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden {...p}><path d="M3 6h10l-5 5z" /></svg>;
+export const CheckIcon = (p: IconProps) => <Icon {...p}><path d="m5 12.5 4.5 4.5L19 7.5" /></Icon>;

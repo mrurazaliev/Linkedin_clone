@@ -3,11 +3,11 @@ import { ArrowRightIcon, CloseIcon } from "@/shared/ui/icons";
 
 // the five occasions of LinkedIn's "Celebrate an occasion"; start = the first line it puts into the post
 const OCCASIONS = [
-  { title: "Launching a project", hint: "Share a new achievement related to a project.", start: "🚀 I'm happy to share that we launched a new project: " },
-  { title: "Work anniversary", hint: "Celebrate a work milestone.", start: "🎉 Today I celebrate another year at " },
-  { title: "Starting a new position", hint: "Tell people about your new job.", start: "💼 I'm happy to share that I'm starting a new position as " },
-  { title: "Educational milestone", hint: "Share an educational achievement.", start: "🎓 I'm proud to share that I " },
-  { title: "Earning a certification", hint: "Celebrate getting a new certificate.", start: "📜 I'm happy to share that I've earned a new certification: " },
+  { title: "Launching a project", hint: "Share a new achievement related to a project.", start: "I'm happy to share that we launched a new project: " },
+  { title: "Work anniversary", hint: "Celebrate a work milestone.", start: "Today I celebrate another year at " },
+  { title: "Starting a new position", hint: "Tell people about your new job.", start: "I'm happy to share that I'm starting a new position as " },
+  { title: "Educational milestone", hint: "Share an educational achievement.", start: "I'm proud to share that I " },
+  { title: "Earning a certification", hint: "Celebrate getting a new certificate.", start: "I'm happy to share that I've earned a new certification: " },
 ];
 
 type Props = { onPick: (start: string) => void; onBack: () => void; onClose: () => void };
