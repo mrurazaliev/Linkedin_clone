@@ -1,10 +1,8 @@
 import type { Job } from "@/shared/api/types";
 
-// the job search lives in the address, so a link or the back button keeps it:
-// /jobs?q=react&where=dushanbe&type=remote&level=entry&posted=week&company=EPAM&few=1   (tracker=1: the Job tracker, all=1: every job)
 export type JobSearch = {
   q?: string;
-  where?: string; // the city box of the search form
+  where?: string;
   type?: string;
   employment?: string;
   level?: string;
@@ -12,7 +10,7 @@ export type JobSearch = {
   company?: string;
   few?: string;
   tracker?: string;
-  all?: string; // "Show all": the results view with no filter on
+  all?: string;
 };
 
 export const JOB_TYPE_LABELS: Record<Job["type"], string> = { remote: "Remote", office: "On-site", hybrid: "Hybrid" };
@@ -25,12 +23,10 @@ export const LEVEL_LABELS: Record<Job["level"], string> = {
 export const POSTED_LABELS: Record<string, string> = { day: "Past 24 hours", week: "Past week", month: "Past month" };
 const POSTED_HOURS: Record<string, number> = { day: 24, week: 24 * 7, month: 24 * 30 };
 
-// is any filter on? With none, /jobs shows the jobs home page instead of results
 export function hasSearch(search: JobSearch) {
   return Object.values(search).some(Boolean);
 }
 
-// keep only the jobs that match every filter that is on
 export function filterJobs(jobs: Job[], search: JobSearch) {
   const words = (search.q ?? "").trim().toLowerCase();
   const now = Date.now();
@@ -48,7 +44,6 @@ export function filterJobs(jobs: Job[], search: JobSearch) {
   });
 }
 
-// the same address with one filter changed (undefined = off). Used by the pills and the job links
 export function searchHref(search: JobSearch, change: Partial<JobSearch> = {}, path = "/jobs") {
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries({ ...search, ...change })) {

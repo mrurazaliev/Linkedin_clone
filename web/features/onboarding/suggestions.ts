@@ -1,4 +1,3 @@
-// What the onboarding's boxes suggest while you type (an HTML <datalist>): you can still type anything else
 export const JOB_TITLES = [
   "Frontend developer", "Backend developer", "Full-stack developer", "Mobile developer", "Software engineer",
   "QA engineer", "DevOps engineer", "Data analyst", "Data scientist", "UI/UX designer", "Product manager",

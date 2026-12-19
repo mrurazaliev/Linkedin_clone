@@ -16,8 +16,6 @@ import { TimeAgo } from "@/shared/ui/time-ago";
 
 const BOX = "overflow-hidden rounded-t-lg bg-card shadow-[0_0_0_1px_rgba(0,0,0,0.08),0_4px_12px_rgba(0,0,0,0.15)]";
 
-// LinkedIn's "Messaging" box in the bottom-right corner of every page (wide screens, not on /messages itself).
-// Open: search, Focused / Other tabs and the chats. The pencil opens "New message" on its left
 export function MessagingDock({ me }: { me: Me }) {
   const t = useT();
   const pathname = usePathname();
@@ -43,7 +41,6 @@ export function MessagingDock({ me }: { me: Me }) {
     if (next) load();
   }
 
-  // Focused = people I'm connected to, Other = everyone else (like the pills on /messages)
   const text = query.trim().toLowerCase();
   const shown = (list ?? []).filter((chat) =>
     (tab === "focused" ? chat.connected : !chat.connected) &&
@@ -128,7 +125,6 @@ export function MessagingDock({ me }: { me: Me }) {
   );
 }
 
-// "New message": pick one of my connections ("Suggested", or type a name), write, Send → that chat on /messages
 function NewMessage({ onClose }: { onClose: () => void }) {
   const t = useT();
   const router = useRouter();
@@ -139,7 +135,6 @@ function NewMessage({ onClose }: { onClose: () => void }) {
   const [error, setError] = useState("");
   const [pending, startTransition] = useTransition();
 
-  // load my connections when the window opens
   useEffect(() => {
     loadConnections().then(setPeople, () => setPeople([]));
   }, []);

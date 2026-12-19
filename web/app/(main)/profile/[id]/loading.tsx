@@ -1,7 +1,6 @@
 import { Card } from "@/shared/ui/card";
 import { Skeleton } from "@/shared/ui/skeleton";
 
-// the profile's shape while it loads: cover, round photo, name lines, then two section cards
 export default function ProfileLoading() {
   return (
     <div className="space-y-2 lg:mr-[324px]">

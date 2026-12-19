@@ -5,7 +5,6 @@ import { useT } from "@/shared/lib/i18n-client";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/shared/ui/dropdown-menu";
 import { BookmarkIcon, CaretDownIcon, GridIcon, JobsIcon, ListIcon, MessageIcon, SearchIcon, UserIcon } from "@/shared/ui/icons";
 
-// LinkedIn's "For Business ▾": "My apps" and tools for hiring. Every item opens a page we really have
 const APPS = [
   { href: "/jobs", label: "Jobs", Icon: JobsIcon },
   { href: "/jobs?tracker=1", label: "Job tracker", Icon: ListIcon },

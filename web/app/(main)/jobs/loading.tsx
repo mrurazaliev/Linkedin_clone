@@ -1,7 +1,6 @@
 import { Card } from "@/shared/ui/card";
 import { Skeleton } from "@/shared/ui/skeleton";
 
-// list rows on the left, the open job on the right (wide screens), while /jobs or /jobs/[id] loads
 export default function JobsLoading() {
   return (
     <Card className="overflow-hidden lg:grid lg:grid-cols-[400px_1fr] lg:divide-x">

@@ -15,7 +15,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang={lang} data-scroll-behavior="smooth">
       <body className="min-h-screen font-sans">
-        {/* one provider for every shadcn/ui Tooltip; a short wait like LinkedIn's */}
         <LangProvider lang={lang}>
           <TooltipProvider delayDuration={300}>{children}</TooltipProvider>
         </LangProvider>

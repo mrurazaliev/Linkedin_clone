@@ -7,9 +7,6 @@ import { Checkbox } from "@/shared/ui/checkbox";
 import { useT } from "@/shared/lib/i18n-client";
 import { CITIES, JOB_TITLES } from "../suggestions";
 
-// "What kind of jobs are you interested in?": job titles and cities as chips, and "open to remote".
-// Used by the onboarding's second step and by the "Open to" window on my profile.
-// onChange tells the form whether anything is chosen, so it can turn its button on
 export function JobPreferencesFields({ initial, onChange }: { initial?: JobPreferences; onChange?: (chosen: boolean) => void }) {
   const t = useT();
   const [titles, setTitles] = useState(initial?.titles ?? []);

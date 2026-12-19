@@ -11,11 +11,9 @@ type Props = {
   invitesSent: number;
   connections: number;
   following: number;
-  tab: string; // the open view of /network, to mark it
+  tab: string;
 };
 
-// the left card of /network, like LinkedIn's "Network overview": three big counts on top,
-// then the other sections (we have none of them yet, so they show 0). "Show less" folds the rows away
 export function NetworkOverview({ invitesSent, connections, following, tab }: Props) {
   const t = useT();
   const [open, setOpen] = useState(true);

@@ -10,13 +10,10 @@ import { useT } from "@/shared/lib/i18n-client";
 
 type Props = {
   userId: number;
-  requestId?: number | null; // a request I already sent them: start on "Pending"
+  requestId?: number | null;
   className?: string;
 };
 
-// "+ Connect" for anyone I have no connection with (profile, network, search, feed sidebar).
-// Like LinkedIn, a click only sends a request: the button says "Pending" until they accept.
-// Clicking "Pending" asks to withdraw the request
 export function ConnectButton({ userId, requestId = null, className }: Props) {
   const t = useT();
   const [sentId, setSentId] = useState<number | null>(requestId);

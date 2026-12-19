@@ -6,8 +6,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { setLanguage } from "../actions";
 import { cn } from "@/shared/lib/utils";
 
-// LinkedIn's language box: picking one saves it at once
-// compact: the small box in the landing page footer
 export function LanguageForm({ lang, compact = false }: { lang: Lang; compact?: boolean }) {
   const [pending, startTransition] = useTransition();
 

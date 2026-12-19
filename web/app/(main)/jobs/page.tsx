@@ -5,7 +5,6 @@ import type { Job, Profile } from "@/shared/api/types";
 
 export const metadata = { title: "Jobs" };
 
-// /jobs: the Jobs home page. /jobs?q=react&type=remote…: the results, with the first job open next to them
 export default async function JobsPage({ searchParams }: { searchParams: Promise<JobSearch> }) {
   const search = await searchParams;
   const me = await requireUser();

@@ -10,7 +10,6 @@ import { PictureInput } from "@/shared/ui/picture-input";
 import { updateProfile } from "../actions";
 import { useT } from "@/shared/lib/i18n-client";
 
-// the pencil on my own top card; opens the form with name, headline, location, about and the two pictures (picked on the computer)
 export function EditProfileButton({ profile }: { profile: Profile }) {
   const [open, setOpen] = useState(false);
 
@@ -26,14 +25,12 @@ export function EditProfileButton({ profile }: { profile: Profile }) {
 
 function EditProfileModal({ profile, onClose }: { profile: Profile; onClose: () => void }) {
   const t = useT();
-  // the action answers null when the API saved it: then the modal can close
   const [state, formAction, pending] = useActionState(async (prev: FormState, formData: FormData) => {
     const result = await updateProfile(prev, formData);
     if (!result) onClose();
     return result;
   }, null);
   const errors = state?.errors ?? {};
-  // after an error show what was typed, otherwise what is saved now
   const value = (name: keyof Profile) => state?.values?.[name] ?? String(profile[name] ?? "");
 
   return (

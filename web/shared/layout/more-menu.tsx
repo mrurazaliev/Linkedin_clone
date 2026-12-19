@@ -5,7 +5,6 @@ import { useT } from "@/shared/lib/i18n-client";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/shared/ui/dropdown-menu";
 import { CalendarIcon, CaretDownIcon, GroupIcon, MailIcon, MenuIcon, SearchIcon, UserIcon } from "@/shared/ui/icons";
 
-// LinkedIn's "More ▾" after Notifications: shortcuts to the pages that don't fit in the bar
 const ITEMS = [
   { href: "/search", label: "Search people", Icon: SearchIcon },
   { href: "/network?tab=invitations", label: "Invitations", Icon: MailIcon },

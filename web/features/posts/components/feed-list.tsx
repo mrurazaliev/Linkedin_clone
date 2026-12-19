@@ -10,18 +10,14 @@ import { PostCard } from "./post-card";
 
 type Props = { first: Post[]; hasMore: boolean; me: UserCard };
 
-// The feed with infinite scroll ("lazy" loading). The page (server) gives the first 10 posts;
-// when the empty line under the last post comes into view, we ask for the next 10, like LinkedIn.
 export function FeedList({ first, hasMore: firstHasMore, me }: Props) {
   const t = useT();
-  const [more, setMore] = useState<Post[]>([]); // the posts loaded while scrolling
+  const [more, setMore] = useState<Post[]>([]);
   const [hasMore, setHasMore] = useState(firstHasMore);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(false);
   const endRef = useRef<HTMLDivElement>(null);
 
-  // A like, comment or new post reloads the page's first 10 (revalidatePath).
-  // Then the posts we loaded ourselves are loaded again too, so their counts are fresh as well.
   const loadedCount = useRef(0);
   useEffect(() => {
     loadedCount.current = more.length;
@@ -31,14 +27,12 @@ export function FeedList({ first, hasMore: firstHasMore, me }: Props) {
     loadPosts(first.length, loadedCount.current).then((page) => setMore(page.posts)).catch(() => {});
   }, [first]);
 
-  // the next page, once at a time
   async function loadMore() {
     if (loading) return;
     setLoading(true);
     setError(false);
     try {
       const page = await loadPosts(first.length + more.length);
-      // a new post by someone moves everything down by one, so the same post can come twice: keep one
       setMore((list) => {
         const seen = new Set([...first, ...list].map((post) => post.id));
         return [...list, ...page.posts.filter((post) => !seen.has(post.id))];
@@ -51,7 +45,6 @@ export function FeedList({ first, hasMore: firstHasMore, me }: Props) {
     }
   }
 
-  // IntersectionObserver tells us when the line under the last post is 600 px from the screen
   useEffect(() => {
     const end = endRef.current;
     if (!end || !hasMore || error) return;

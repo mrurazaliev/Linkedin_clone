@@ -3,7 +3,6 @@ import { Card } from "@/shared/ui/card";
 import { PeopleYouMayKnow } from "@/features/network";
 import { getT } from "@/shared/lib/i18n-server";
 
-// right column of the feed: Fotima's "People you may know" list (task 21) in a card
 export async function PeopleAside({ people }: { people: UserCard[] }) {
   const t = await getT();
   return (

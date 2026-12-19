@@ -20,7 +20,6 @@ const COMMENTS: Option<CommentsSetting>[] = [
   { value: "off", label: "Off", Icon: CommentOffIcon },
 ];
 
-// a grey pill that opens a small card with round choices (shadcn/ui Popover), like LinkedIn's post window
 function Picker<T extends string>({ title, pill, PillIcon, options, value, onChange }: {
   title: string; pill: string; PillIcon: React.ComponentType<{ className?: string }>;
   options: Option<T>[]; value: T; onChange: (value: T) => void;
@@ -38,7 +37,6 @@ function Picker<T extends string>({ title, pill, PillIcon, options, value, onCha
               className="flex w-full items-center gap-3 px-5 py-2.5 text-left hover:bg-black/5">
               <Icon className="size-6" />
               <span className="flex-1 font-semibold text-muted-foreground">{label}</span>
-              {/* LinkedIn's radio: an empty ring, green with a white dot when chosen */}
               <span className={cn("flex size-6 items-center justify-center rounded-full ring-1 ring-black/60", v === value && "bg-[#01754f] ring-[#01754f]")}>
                 {v === value && <span className="size-2 rounded-full bg-white" />}
               </span>

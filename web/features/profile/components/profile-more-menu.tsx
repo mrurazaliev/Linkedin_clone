@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useTransition } from "react";
-// straight from the file: the network index also exports server views, which a client file must not pull in
 import { removeConnection } from "@/features/network/actions";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/shared/ui/dropdown-menu";
 import { buttonVariants } from "@/shared/ui/button";
@@ -9,7 +8,6 @@ import { cn } from "@/shared/lib/utils";
 import { CopyIcon, CloseIcon } from "@/shared/ui/icons";
 import { useT } from "@/shared/lib/i18n-client";
 
-// LinkedIn's "More" pill on a profile (shadcn/ui DropdownMenu): copy the profile link, remove the connection
 export function ProfileMoreMenu({ connectionId }: { connectionId?: number }) {
   const t = useT();
   const [copied, setCopied] = useState(false);

@@ -4,8 +4,6 @@ import { UnreadBadge } from "@/features/notifications";
 import { MessagingDock } from "@/features/messages";
 import { Header } from "@/shared/layout/header";
 
-// every page after login: header on top, content in the 1128 px column, room for the phone nav bar at the bottom,
-// and the Messaging box in the corner
 export default async function MainLayout({ children }: { children: React.ReactNode }) {
   const user = await requireUser();
 

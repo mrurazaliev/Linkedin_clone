@@ -12,16 +12,12 @@ import { FollowButton } from "@/features/network/components/follow-button";
 import { Degree } from "./degree";
 import { TimeAgo } from "@/shared/ui/time-ago";
 
-// one post in the feed: author • 1st, headline, "2h • globe", text, picture, then the reactions row.
-// A repost without words shows "X reposted this" on top and the original as the post; with words, the original sits inside
 export function PostCard({ post, me }: { post: Post; me: UserCard }) {
   const edited = post.updatedAt !== post.createdAt;
   const plainRepost = post.repostOf && !post.text;
-  // the post whose author, text and picture fill the card
   const shown = plainRepost && post.repostOf ? post.repostOf : post;
 
   return (
-    // id: the link that "Send" puts in a message, /feed#post-12, scrolls here
     <Card id={`post-${post.id}`} className="scroll-mt-20 pt-3">
       {plainRepost && (
         <div className="-mt-1 mb-2 flex items-center gap-2 border-b px-4 pb-2 text-xs text-muted-foreground">
@@ -40,7 +36,6 @@ export function PostCard({ post, me }: { post: Post; me: UserCard }) {
           </p>
           <p className="truncate text-xs text-muted-foreground">{shown.author.headline}</p>
           <p className="flex items-center gap-1 text-xs text-muted-foreground">
-            {/* "2h", with the full date on hover */}
             <TimeAgo iso={shown.createdAt} />
             {!plainRepost && edited && " • Edited"} •{" "}
             {post.visibility === "connections" ? <NetworkIcon className="size-3.5" /> : <GlobeIcon className="size-3.5" />}
@@ -53,10 +48,8 @@ export function PostCard({ post, me }: { post: Post; me: UserCard }) {
 
       {shown.text && <p className="px-4 pt-3 pb-2 break-words whitespace-pre-line">{shown.text}</p>}
       {shown.imageUrl && <PostImage src={shown.imageUrl} />}
-      {/* an event, job, poll or document; a poll's votes go to the post that has it (the original of a repost) */}
       <PostExtras postId={shown.id} extras={shown} />
 
-      {/* a repost with my words: the original as a small card inside mine */}
       {post.repostOf && !plainRepost && (
         <Link href={`/feed#post-${post.repostOf.id}`} className="mx-4 mt-1 mb-1 block overflow-hidden rounded-lg ring-1 ring-border hover:bg-black/[0.02]">
           <div className="flex items-center gap-2 px-3 pt-3">

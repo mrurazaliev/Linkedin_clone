@@ -8,7 +8,6 @@ import { Input } from "@/shared/ui/input";
 import { addSkill, deleteSkill } from "../actions";
 import { useT } from "@/shared/lib/i18n-client";
 
-// skills as rows with a line between them, like LinkedIn; on my own profile each row has an × and there is a field to add one
 export function SkillsSection({ skills, isMe }: { skills: string[]; isMe: boolean }) {
   const t = useT();
   const [state, formAction, pending] = useActionState(addSkill, null);
@@ -38,7 +37,6 @@ export function SkillsSection({ skills, isMe }: { skills: string[]; isMe: boolea
       )}
 
       {isMe && (
-        // key: a new form after each save, so the field is empty again
         <form action={formAction} key={skills.length} className="mt-4">
           <div className="flex gap-2">
             <Input name="skill" placeholder="Add a skill, e.g. React" required maxLength={40} defaultValue={state?.values?.skill} aria-invalid={Boolean(state?.message)} className="h-8 max-w-xs" />

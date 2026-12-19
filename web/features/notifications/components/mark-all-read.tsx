@@ -4,7 +4,6 @@ import { useTransition } from "react";
 import { Button } from "@/shared/ui/button";
 import { readAll } from "../actions";
 
-// tells the header badge to drop to 0 at once instead of waiting for its next 10-second check
 export const READ_ALL_EVENT = "notifications:read-all";
 
 export function MarkAllRead() {

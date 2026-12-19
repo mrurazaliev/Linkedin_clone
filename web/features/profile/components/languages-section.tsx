@@ -10,10 +10,8 @@ import { Input } from "@/shared/ui/input";
 import { addLanguage, deleteLanguage } from "../actions";
 import { useT } from "@/shared/lib/i18n-client";
 
-// the same levels as LinkedIn (and as LANGUAGE_LEVELS on the server)
 const LEVELS = ["Elementary", "Limited working", "Professional working", "Full professional", "Native or bilingual"];
 
-// "Languages": name in bold, the level in grey under it. On my profile each row has an ×, and a form adds one
 export function LanguagesSection({ languages, isMe }: { languages: Language[]; isMe: boolean }) {
   const t = useT();
   const [state, formAction, pending] = useActionState(addLanguage, null);
@@ -47,7 +45,6 @@ export function LanguagesSection({ languages, isMe }: { languages: Language[]; i
       )}
 
       {isMe && (
-        // key: a new form after each save, so the fields are empty again
         <form action={formAction} key={languages.length} className="mt-4 space-y-1">
           <div className="flex flex-wrap gap-2">
             <Input name="name" placeholder="Language, e.g. English" required maxLength={40} defaultValue={state?.values?.name}

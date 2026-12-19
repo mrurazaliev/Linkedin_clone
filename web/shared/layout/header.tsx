@@ -9,12 +9,10 @@ import { BusinessMenu } from "./business-menu";
 
 type Props = {
   user: Me;
-  // two slots, so neither developer edits the rest of the header:
-  search?: React.ReactNode; // Dev 1 (task 22): <SearchBox />
-  badge?: React.ReactNode; //  Dev 2 (task 12): <UnreadBadge />
+  search?: React.ReactNode;
+  badge?: React.ReactNode;
 };
 
-// LinkedIn header: logo + search on the left, nav on the right. On phones the nav moves to a bar at the bottom
 export function Header({ user, search, badge }: Props) {
   return (
     <>
@@ -33,7 +31,6 @@ export function Header({ user, search, badge }: Props) {
   );
 }
 
-// until task 22 puts the real search box in the slot
 function SearchPlaceholder() {
   return (
     <div className="flex h-[34px] items-center gap-2 rounded-full border border-muted-foreground/60 bg-card px-3 text-muted-foreground">

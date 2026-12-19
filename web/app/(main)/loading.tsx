@@ -1,7 +1,6 @@
 import { Card } from "@/shared/ui/card";
 import { Skeleton } from "@/shared/ui/skeleton";
 
-// shown while a page loads its data: grey cards in the page's shape
 export default function Loading() {
   return (
     <div className="mx-auto max-w-[555px] space-y-2">

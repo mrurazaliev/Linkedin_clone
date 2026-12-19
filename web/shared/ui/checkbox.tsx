@@ -1,4 +1,3 @@
-// shadcn/ui Checkbox (new-york-v4) on radix-ui, with a label next to it; sends "on" under `name` when ticked
 "use client";
 
 import { useId } from "react";

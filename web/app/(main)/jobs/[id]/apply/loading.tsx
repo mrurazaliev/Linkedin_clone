@@ -1,7 +1,6 @@
 import { Card } from "@/shared/ui/card";
 import { Skeleton } from "@/shared/ui/skeleton";
 
-// the job page while it loads: the top card, then the description and the facts card
 export default function JobApplyLoading() {
   return (
     <div className="space-y-4 px-3 sm:px-0">

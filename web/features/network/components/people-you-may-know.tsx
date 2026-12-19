@@ -13,8 +13,7 @@ import { countText, type Lang } from "@/shared/lib/i18n";
 import { useLang } from "@/shared/lib/i18n-client";
 
 type Props = {
-  people: Suggestion[]; // from GET /api/users/suggestions
-  // grid: big cards on /network; list: a narrow column (profile and feed sidebars)
+  people: Suggestion[];
   layout?: "grid" | "list";
 };
 
@@ -23,7 +22,6 @@ function mutualText(lang: Lang, count = 0) {
   return countText(lang, count, "mutual connection", "mutual connections");
 }
 
-// people with no connection with me yet, each with a Connect button. × hides a card until the page loads again
 export function PeopleYouMayKnow({ people, layout = "grid" }: Props) {
   const lang = useLang();
   const [hidden, setHidden] = useState<number[]>([]);

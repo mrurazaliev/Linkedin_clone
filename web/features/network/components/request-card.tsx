@@ -7,7 +7,6 @@ import { acceptRequest, declineRequest } from "../actions";
 import { getT } from "@/shared/lib/i18n-server";
 import { TimeAgo } from "@/shared/ui/time-ago";
 
-// Ignore / Accept for a request sent to me. Plain forms: the server action runs without any client code
 export async function RequestButtons({ connectionId }: { connectionId: number }) {
   const t = await getT();
   return (
@@ -22,7 +21,6 @@ export async function RequestButtons({ connectionId }: { connectionId: number })
   );
 }
 
-// one incoming invitation: who, their headline, when, and the two buttons
 export function RequestCard({ request }: { request: Connection }) {
 
   return (

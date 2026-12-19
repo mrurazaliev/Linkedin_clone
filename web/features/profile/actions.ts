@@ -8,19 +8,16 @@ import {
 } from "@/shared/lib/schemas";
 import type { z } from "zod";
 
-// the form's text fields as a plain object: what we send and what we show again on an error
 function formValues(formData: FormData) {
   const values: Record<string, string> = {};
   for (const [key, value] of formData) if (typeof value === "string") values[key] = value;
   return values;
 }
 
-// the header shows my name and photo too, so refresh every page, not only the profile
 function refreshPages() {
   revalidatePath("/", "layout");
 }
 
-// check the form with its Zod schema, then send it to the API: null when it worked, or the errors to show under the fields
 async function sendForm(path: string, method: string, formData: FormData, schema: z.ZodType): Promise<FormState> {
   const values = formValues(formData);
   const invalid = checkForm(schema, values, values);
@@ -39,7 +36,6 @@ export async function updateProfile(_: FormState, formData: FormData) {
   return sendForm("/api/users/me", "PUT", formData, profileSchema);
 }
 
-// one action for both forms: no id = add a new position, an id = edit that one
 export async function saveExperience(expId: number | null, _: FormState, formData: FormData) {
   if (expId) return sendForm(`/api/users/me/experience/${expId}`, "PUT", formData, experienceSchema);
   return sendForm("/api/users/me/experience", "POST", formData, experienceSchema);

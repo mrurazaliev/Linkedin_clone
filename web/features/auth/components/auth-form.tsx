@@ -12,13 +12,11 @@ type Props = {
   mode: "login" | "register";
 };
 
-// one form for both pages; register adds name and headline. Errors come back from the API per field
 export function AuthForm({ action, mode }: Props) {
   const t = useT();
   const [state, formAction, pending] = useActionState(action, null);
   const errors = state?.errors ?? {};
   const values = state?.values ?? {};
-  // the top message only when no field explains it already
   const topMessage = state?.message && !Object.keys(errors).length ? state.message : "";
 
   const input = (name: string, props: React.ComponentProps<"input"> = {}) => (

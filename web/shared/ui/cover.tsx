@@ -1,6 +1,5 @@
 import { cn } from "@/shared/lib/utils";
 
-// Soft colour pairs for the default cover; the user's id picks one, so each person keeps the same cover
 const THEMES = [
   ["#dbe7f3", "#a8c8e8", "#0a66c2"],
   ["#e3ecdf", "#b5d1a6", "#4f8a3a"],
@@ -9,11 +8,8 @@ const THEMES = [
   ["#dfeceb", "#a9d0cc", "#2f7f78"],
 ];
 
-// The banner at the top of a profile card. With a picture: that picture.
-// Without: our own soft wave drawing (LinkedIn shows a plain grey-blue banner there)
 export function Cover({ url, seed, className }: { url?: string; seed: number; className?: string }) {
   if (url) {
-    // the light blue shows while the picture loads, or if its link is broken
     return <div className={cn("bg-[#dbe7f3] bg-cover bg-center", className)} style={{ backgroundImage: `url(${JSON.stringify(url)})` }} />;
   }
   const [light, mid, dark] = THEMES[Math.abs(seed) % THEMES.length];

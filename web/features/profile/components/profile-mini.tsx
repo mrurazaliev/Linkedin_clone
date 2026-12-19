@@ -6,7 +6,6 @@ import { Card } from "@/shared/ui/card";
 import { getT } from "@/shared/lib/i18n-server";
 import { Cover } from "@/shared/ui/cover";
 
-// left column of the feed: cover strip, my photo over it, name, headline, connections
 export async function ProfileMini({ me }: { me: Profile }) {
   const t = await getT();
   return (

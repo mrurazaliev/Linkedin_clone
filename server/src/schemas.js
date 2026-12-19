@@ -1,24 +1,15 @@
 import { z } from 'zod';
 
-// Every form the API takes, checked with Zod. The same rules live in web/shared/lib/schemas.ts,
-// so the page shows the error before it even calls us; this side is the one that really counts.
-// The messages are the ones the page shows under each field, so they are written for the user.
-
-// a text field: missing becomes '', spaces around it are cut off
 const text = (max, message) => z.preprocess((value) => String(value ?? '').trim(), z.string().max(max, message));
 const required = (message, max = 200, tooLong = `Keep it under ${max} characters`) => text(max, tooLong).pipe(z.string().min(1, message));
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const email = (message) => text(200, message).pipe(z.string().toLowerCase().regex(EMAIL, message));
 
-// a picture: a link, one picked on the computer (data:image/..., about 2 MB of picture at most),
-// or one of the sample pictures that come with the site (/seed/avatar-12.jpg)
 export const MAX_FILE_LENGTH = 3_000_000;
 const PICTURE = /^(https?:\/\/|data:image\/(png|jpeg|webp|gif);base64,|\/seed\/[\w.-]+$)/;
 const picture = (message) => text(MAX_FILE_LENGTH, 'This picture is too big. Choose one under 2 MB')
   .refine((value) => !value || PICTURE.test(value), message);
-
-// ---------- auth ----------
 
 export const registerSchema = z.object({
   firstName: required('First name is required', 50),
@@ -36,21 +27,16 @@ export const loginSchema = z.object({
 export const passwordSchema = z.object({
   currentPassword: z.preprocess((value) => String(value ?? ''), z.string().min(1, 'Enter your current password')),
   newPassword: z.preprocess((value) => String(value ?? ''), z.string().min(6, 'Use at least 6 characters').max(100, 'Keep it under 100 characters')),
-  // the browser's own refresh token: that one session stays logged in, every other one is signed out
   refreshToken: text(2000),
 });
-
-// ---------- posts ----------
 
 export const postSchema = z.object({
   text: text(3000, 'Keep it under 3000 characters'),
   imageUrl: picture('Image link must start with http:// or https://'),
-  // missing = the defaults, so the edit form keeps working
   visibility: text(20).pipe(z.enum(['', 'anyone', 'connections'], 'Choose Anyone or Connections only')).transform((v) => v || 'anyone'),
   commentsSetting: text(20).pipe(z.enum(['', 'anyone', 'connections', 'off'], 'Choose Anyone, Connections only or Off')).transform((v) => v || 'anyone'),
 });
 
-// what the post window adds besides text and picture. kind = '' means nothing extra
 export const eventSchema = z.object({
   eventTitle: required('Give the event a name', 100, 'Keep the name under 100 characters'),
   eventStartsAt: text(40).pipe(z.coerce.date('Choose the date and time')),
@@ -69,7 +55,6 @@ export const jobPostSchema = z.object({
 
 export const pollSchema = z.object({
   pollQuestion: required('Write your question', 140, 'Keep the question under 140 characters'),
-  // pollOption1 ... pollOption4: the empty ones are left out
   pollOption1: text(30, 'Keep each option under 30 characters'),
   pollOption2: text(30, 'Keep each option under 30 characters'),
   pollOption3: text(30, 'Keep each option under 30 characters'),
@@ -93,21 +78,16 @@ export const repostSchema = z.object({
   text: text(3000, 'Keep it under 3000 characters'),
 });
 
-// ---------- messages ----------
-
 export const messageSchema = z.object({
   text: text(2000, 'Keep it under 2000 characters'),
   imageUrl: text(MAX_FILE_LENGTH, 'This picture is too big. Choose one under 2 MB')
     .refine((value) => !value || /^data:image\/(png|jpeg|webp|gif);base64,/.test(value), 'Choose a PNG, JPEG, WebP or GIF picture'),
-  // any file as a data URL with its name
   fileUrl: text(MAX_FILE_LENGTH, 'This file is too big. Choose one under 2 MB')
     .refine((value) => !value || /^data:[\w.+-]*\/?[\w.+-]*;base64,/.test(value), 'This file could not be read. Choose it again'),
   fileName: z.preprocess((value) => String(value ?? '').trim().slice(0, 200), z.string()),
 })
   .refine((m) => m.text || m.imageUrl || m.fileUrl, { message: 'Write a message first', path: ['text'] })
   .refine((m) => !m.fileUrl || m.fileName, { message: 'The file needs a name', path: ['fileName'] });
-
-// ---------- profile ----------
 
 export const profileSchema = z.object({
   firstName: required('First name is required', 50),
@@ -119,7 +99,6 @@ export const profileSchema = z.object({
   coverUrl: picture('Choose a picture from your computer'),
 });
 
-// "2024-09" months, to = '' means "Present"
 const MONTH = /^\d{4}-\d{2}$/;
 export const experienceSchema = z.object({
   title: required('Title is required', 100),
@@ -136,8 +115,6 @@ export const educationSchema = z.object({
   to: z.coerce.number('End year must be after the start year').int('End year must be after the start year').max(2100, 'End year must be after the start year'),
 }).refine((e) => e.to >= e.from, { message: 'End year must be after the start year', path: ['to'] });
 
-// "What kind of jobs are you interested in?": up to 5 job titles and 5 cities, and "Open to remote".
-// Empty lists are fine: that means "not looking"
 const shortList = z.array(text(60, 'Keep each one under 60 characters')).max(5, 'Choose up to 5').default([])
   .transform((list) => [...new Set(list.filter(Boolean))]);
 export const jobPreferencesSchema = z.object({
@@ -155,8 +132,6 @@ export const languageSchema = z.object({
   name: required('Language is required', 40, 'Keep it under 40 characters'),
   level: text(40).pipe(z.enum(LANGUAGE_LEVELS, 'Choose a level')),
 });
-
-// ---------- jobs ----------
 
 export const applySchema = z.object({
   fullName: text(100, 'Keep it under 100 characters').pipe(z.string().min(3, 'Enter your full name')),

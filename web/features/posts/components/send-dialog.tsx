@@ -11,7 +11,6 @@ import { Modal } from "@/shared/ui/modal";
 import { loadConnections, sendPost } from "../actions";
 import { useT } from "@/shared/lib/i18n-client";
 
-// LinkedIn's "Send": pick connections, add a note, and the post's link goes to each of them in Messaging
 export function SendButton({ postId, className }: { postId: number; className: string }) {
   const t = useT();
   const [open, setOpen] = useState(false);

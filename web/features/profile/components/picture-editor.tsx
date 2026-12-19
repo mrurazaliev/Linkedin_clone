@@ -14,14 +14,11 @@ import { updateProfile } from "../actions";
 
 type Kind = "avatar" | "cover";
 
-// What each picture needs: the form field, how small we make it before sending, and the modal title
 const KINDS = {
   avatar: { field: "avatarUrl", maxSide: 400, title: "Profile photo" },
   cover: { field: "coverUrl", maxSide: 1600, title: "Background photo" },
 } as const;
 
-// On my own profile the photo and the cover are buttons, like LinkedIn: a click opens a window
-// with the picture big, "Upload photo" and "Delete". Someone else's profile shows plain pictures.
 export function PictureEditor({ profile, kind, className }: { profile: Profile; kind: Kind; className?: string }) {
   const t = useT();
   const [open, setOpen] = useState(false);
@@ -34,7 +31,6 @@ export function PictureEditor({ profile, kind, className }: { profile: Profile; 
         {kind === "avatar"
           ? <Avatar user={profile} className="size-full border-4 border-white text-3xl sm:text-5xl" />
           : <Cover url={profile.coverUrl} seed={profile.id} className="h-24 sm:h-50" />}
-        {/* a dark veil with a camera on hover, so it is clear the picture can be changed */}
         <span className={cn("absolute inset-0 flex items-center justify-center bg-black/0 text-white opacity-0 transition-opacity group-hover:bg-black/30 group-hover:opacity-100 group-focus-visible:opacity-100",
           kind === "avatar" && "rounded-full border-4 border-transparent")}>
           <CameraIcon className="size-8" />
@@ -51,7 +47,6 @@ function PictureModal({ profile, kind, onClose }: { profile: Profile; kind: Kind
   const [picture, setPicture] = useState(profile[field] ?? "");
   const [readError, setReadError] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
-  // the same action as "Edit intro": it needs the whole intro, so the other fields go along unchanged
   const [state, formAction, pending] = useActionState(async (prev: FormState, formData: FormData) => {
     const result = await updateProfile(prev, formData);
     if (!result) onClose();
@@ -60,7 +55,7 @@ function PictureModal({ profile, kind, onClose }: { profile: Profile; kind: Kind
 
   async function onFile(event: React.ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
-    event.target.value = ""; // the same file can be picked again
+    event.target.value = "";
     if (!file) return;
     setReadError("");
     try {

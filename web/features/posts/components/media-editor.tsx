@@ -8,11 +8,8 @@ import { CloseIcon, CopyIcon, PencilIcon, PlusIcon, TrashIcon, UserIcon } from "
 import { shrinkImage } from "@/shared/lib/image";
 import { useT } from "@/shared/lib/i18n-client";
 
-
 type Props = { imageUrl: string; onDone: (url: string) => void; onBack: () => void };
 
-// LinkedIn's "Editor": empty it asks to choose a file; with a picture it shows it big, "1 of 1" and the
-// small tools on the right. "Next" puts the picture into the post
 export function MediaEditor({ imageUrl, onDone, onBack }: Props) {
   const t = useT();
   const [picture, setPicture] = useState(imageUrl);
@@ -22,7 +19,7 @@ export function MediaEditor({ imageUrl, onDone, onBack }: Props) {
 
   async function onFile(event: React.ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
-    event.target.value = ""; // the same file can be chosen again after "delete"
+    event.target.value = "";
     if (!file) return;
     if (!file.type.startsWith("image/")) {
       setError("Choose a picture: JPG, PNG, GIF or WebP.");
@@ -54,7 +51,6 @@ export function MediaEditor({ imageUrl, onDone, onBack }: Props) {
       {picture ? (
         <div className="flex min-h-0 flex-1 flex-col overflow-y-auto md:flex-row">
           <div className="flex flex-1 flex-col items-center gap-4 bg-[#f4f6f9] p-6">
-            {/* eslint-disable-next-line @next/next/no-img-element -- a data URL or any host */}
             <img src={picture} alt="" className="max-h-[360px] max-w-full object-contain" />
             <div className="flex gap-6 text-foreground">
               <TooltipButton label="Edit (coming soon)" className="p-1"><PencilIcon className="size-6" /></TooltipButton>
@@ -66,7 +62,6 @@ export function MediaEditor({ imageUrl, onDone, onBack }: Props) {
           </div>
           <div className="flex flex-col gap-4 p-6 md:w-[280px]">
             <p className="text-lg text-muted-foreground">1 of 1</p>
-            {/* eslint-disable-next-line @next/next/no-img-element -- a data URL or any host */}
             <img src={picture} alt="" className="h-24 w-36 rounded-lg object-cover ring-2 ring-foreground" />
             <div className="flex items-center gap-4">
               <TooltipButton label="Duplicate (one picture per post)" className="p-2 text-muted-foreground"><CopyIcon className="size-6" /></TooltipButton>
@@ -95,7 +90,6 @@ export function MediaEditor({ imageUrl, onDone, onBack }: Props) {
   );
 }
 
-// our own small drawing for the empty editor: a desk with a screen and a plant
 function EmptyPicture() {
   return (
     <svg viewBox="0 0 200 140" className="w-40 shrink-0 sm:w-48" aria-hidden>

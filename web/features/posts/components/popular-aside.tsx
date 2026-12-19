@@ -4,8 +4,6 @@ import { countText } from "@/shared/lib/i18n";
 import { getLang, getT } from "@/shared/lib/i18n-server";
 import { Card } from "@/shared/ui/card";
 
-// "Popular on Linkup" in the feed's right column, in the spot of LinkedIn News:
-// the posts from the first page that got the most reactions and comments, each a link to it in the feed
 export async function PopularAside({ posts }: { posts: Post[] }) {
   const t = await getT();
   const lang = await getLang();

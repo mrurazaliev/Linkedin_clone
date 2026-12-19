@@ -7,8 +7,6 @@ import { applySchema } from '../schemas.js';
 export const jobs = Router();
 jobs.use(requireAuth);
 
-// for me ($1): applied (shows "Applied"), saved (the Save button), viewed ("Viewed" in the list),
-// and how many people applied ("16 people clicked apply")
 const JOB = `SELECT id, title, company, location, type, employment_type AS "employmentType", level,
     description, requirements, created_at AS "createdAt",
     EXISTS (SELECT 1 FROM applications a WHERE a.job_id = jobs.id AND a.user_id = $1) AS applied,
@@ -24,19 +22,16 @@ async function findJob(id, meId) {
   return job;
 }
 
-// newest first
 jobs.get('/', async (req, res) => {
   res.json(await q(`${JOB} ORDER BY created_at DESC`, [req.userId]));
 });
 
-// opening a job marks it "Viewed" for me (the answer still says viewed: false the first time)
 jobs.get('/:id', async (req, res) => {
   const job = await findJob(req.params.id, req.userId);
   await q('INSERT INTO job_views (job_id, user_id) VALUES ($1, $2) ON CONFLICT DO NOTHING', [job.id, req.userId]);
   res.json(job);
 });
 
-// "Save" / "Saved": one button, a second click takes it back
 jobs.post('/:id/save', async (req, res) => {
   const job = await findJob(req.params.id, req.userId);
   const removed = await q('DELETE FROM saved_jobs WHERE job_id = $1 AND user_id = $2 RETURNING job_id', [job.id, req.userId]);
@@ -44,7 +39,6 @@ jobs.post('/:id/save', async (req, res) => {
   res.json({ saved: !removed.length });
 });
 
-// my application to this job, for the job page after I applied ("You applied on …", my resume). 404 when I didn't
 jobs.get('/:id/application', async (req, res) => {
   const job = await findJob(req.params.id, req.userId);
   const application = await one(
@@ -55,11 +49,8 @@ jobs.get('/:id/application', async (req, res) => {
   res.json(application);
 });
 
-// one application per job and user (the table has UNIQUE (job_id, user_id) too):
-// name, e-mail, phone, a cover letter and the resume file
 jobs.post('/:id/apply', async (req, res) => {
   const job = await findJob(req.params.id, req.userId);
-  // name, e-mail, phone, cover letter and a pdf/doc/docx resume: the rules are in schemas.js
   const form = validate(applySchema, req.body);
   if (job.applied) throw new HttpError(400, 'You already applied');
 

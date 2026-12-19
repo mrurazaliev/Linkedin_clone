@@ -9,14 +9,10 @@ import { Field, Input, Textarea } from "@/shared/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/shared/ui/select";
 import { CalendarIcon, CloseIcon, DocumentIcon, JobsIcon, PencilIcon, PollIcon } from "@/shared/ui/icons";
 
-// What a tool gives back to the post window: its kind and its fields, with the names the API reads
-// (eventTitle, jobTitle, pollOption1, documentUrl, ...). The window sends them as hidden inputs
 export type Extra = { kind: "event" | "job" | "poll" | "document"; fields: Record<string, string> };
 
 type StepProps = { initial: Extra | null; onDone: (extra: Extra) => void; onBack: () => void };
 
-
-// the top and bottom of every tool screen: title and ×, then the fields, then Back and Done
 function Screen({ title, onBack, done, children }: { title: string; onBack: () => void; done: { disabled: boolean; onClick: () => void }; children: React.ReactNode }) {
   const t = useT();
   return (
@@ -36,12 +32,10 @@ function Screen({ title, onBack, done, children }: { title: string; onBack: () =
   );
 }
 
-// "Create an event": name, date and time, place (or Online)
 export function EventStep({ initial, onDone, onBack }: StepProps) {
   const t = useT();
   const start = initial?.kind === "event" ? initial.fields : {};
   const [title, setTitle] = useState(start.eventTitle ?? "");
-  // datetime-local is the reader's own time; the API gets it as an ISO time, so every time zone sees the same moment
   const [when, setWhen] = useState(start.eventStartsAt ? toLocalInput(start.eventStartsAt) : "");
   const [online, setOnline] = useState(start.eventPlace === "Online");
   const [place, setPlace] = useState(start.eventPlace && start.eventPlace !== "Online" ? start.eventPlace : "");
@@ -60,14 +54,12 @@ export function EventStep({ initial, onDone, onBack }: StepProps) {
   );
 }
 
-// "2026-12-28T13:00:00.000Z" → "2026-12-28T18:00" in the browser's time zone, for the datetime-local box
 function toLocalInput(iso: string) {
   const date = new Date(iso);
   const pad = (n: number) => String(n).padStart(2, "0");
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
 
-// "Share that you're hiring": the job goes to the Jobs page too, and the post links to it
 export function JobStep({ initial, onDone, onBack }: StepProps) {
   const t = useT();
   const start = initial?.kind === "job" ? initial.fields : {};
@@ -78,7 +70,6 @@ export function JobStep({ initial, onDone, onBack }: StepProps) {
   });
   const set = (name: keyof typeof job) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
     setJob({ ...job, [name]: e.target.value });
-  // the same for the three lists (a Select gives the value itself, not an event)
   const pick = (name: keyof typeof job) => (value: string) => setJob({ ...job, [name]: value });
   const ready = job.jobTitle.trim() && job.jobCompany.trim() && job.jobLocation.trim();
 
@@ -120,12 +111,10 @@ export function JobStep({ initial, onDone, onBack }: StepProps) {
   );
 }
 
-// "Create a poll": a question, 2 to 4 answers, and how long it runs
 export function PollStep({ initial, onDone, onBack }: StepProps) {
   const t = useT();
   const start = initial?.kind === "poll" ? initial.fields : {};
   const [question, setQuestion] = useState(start.pollQuestion ?? "");
-  // the answers typed before (when ✎ opens the poll again), or two empty boxes
   const saved = [start.pollOption1, start.pollOption2, start.pollOption3, start.pollOption4].filter((option) => option) as string[];
   const [options, setOptions] = useState<string[]>(saved.length >= 2 ? saved : ["", ""]);
   const [days, setDays] = useState(start.pollDays ?? "7");
@@ -171,7 +160,6 @@ export function PollStep({ initial, onDone, onBack }: StepProps) {
   );
 }
 
-// "Add a document": a PDF from the computer and the title people see
 export function DocumentStep({ initial, onDone, onBack }: StepProps) {
   const t = useT();
   const start = initial?.kind === "document" ? initial.fields : {};
@@ -218,7 +206,6 @@ export function DocumentStep({ initial, onDone, onBack }: StepProps) {
   );
 }
 
-// the chosen tool as a small card in the post window, with ✎ to change it and × to take it away
 export function ExtraPreview({ extra, onEdit, onRemove }: { extra: Extra; onEdit: () => void; onRemove: () => void }) {
   const t = useT();
   const f = extra.fields;

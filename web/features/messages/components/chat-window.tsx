@@ -15,26 +15,21 @@ import { DayLine, MessageRow } from "./message-row";
 import { EmojiPicker } from "./emoji-picker";
 import { useT } from "@/shared/lib/i18n-client";
 
-const POLL_MS = 4000; // docs/tz.md §3.10: the chat refreshes every 4 seconds
+const POLL_MS = 4000;
 
-// a message I typed that the server hasn't saved yet
 type Sending = { key: number; text: string; imageUrl: string; fileUrl: string; fileName: string; createdAt: string };
-// a file picked for the next message
 type Attachment = { url: string; name: string };
 
-// a new run starts when the author changes or 10 minutes pass; a new day gets a "SEP 24" line
 const RUN_GAP_MS = 10 * 60_000;
 function sameDay(a: string, b: string) {
   return new Date(a).toDateString() === new Date(b).toDateString();
 }
 
-// The open chat. The first messages come from the page (server); then every 4 s we ask the server
-// only for messages newer than the last one we show, and add the ones we don't have yet.
 export function ChatWindow({ user, me, initial }: { user: UserCard; me: UserCard; initial: Chat }) {
   const t = useT();
   const [messages, setMessages] = useState<Message[]>(initial.messages);
   const [starred, setStarred] = useState(initial.starred);
-  const [photo, setPhoto] = useState(""); // a picture picked for the next message
+  const [photo, setPhoto] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
   const [attachment, setAttachment] = useState<Attachment | null>(null);
   const attachRef = useRef<HTMLInputElement>(null);
@@ -42,31 +37,26 @@ export function ChatWindow({ user, me, initial }: { user: UserCard; me: UserCard
   const [sending, setSending] = useState<Sending[]>([]);
   const [text, setText] = useState("");
   const [error, setError] = useState("");
-  // times are shown in the reader's time zone, which only the browser knows: so only after the page starts
   const [inBrowser, setInBrowser] = useState(false);
   useEffect(() => setInBrowser(true), []);
 
   const listRef = useRef<HTMLDivElement>(null);
-  const atBottom = useRef(true); // was the user at the bottom before the list changed?
-  const busy = useRef(false); // a poll is still waiting for the server: skip the next tick
-  const version = useRef(0); // goes up after each send; a poll that started before it is out of date
-  const lastId = useRef(0); // the newest message id we show: the poll asks only for newer ones
+  const atBottom = useRef(true);
+  const busy = useRef(false);
+  const version = useRef(0);
+  const lastId = useRef(0);
   useEffect(() => {
     lastId.current = messages.length ? Math.max(...messages.map((m) => m.id)) : 0;
   }, [messages]);
 
-  // ---------- polling ----------
   useEffect(() => {
     async function poll() {
-      // hidden tab: no requests. A slow answer: don't stack a second request on it
       if (document.visibilityState === "hidden" || busy.current) return;
       busy.current = true;
       const startedAt = version.current;
       try {
         const chat = await loadMessages(user.id, lastId.current);
-        // a message was sent while we waited: this answer may not have it, so wait for the next one
         if (startedAt === version.current) {
-          // add only the ones we don't have (my own sent message may be there already)
           setMessages((list) => {
             const fresh = chat.messages.filter((m) => !list.some((old) => old.id === m.id));
             return fresh.length ? [...list, ...fresh] : list;
@@ -74,37 +64,30 @@ export function ChatWindow({ user, me, initial }: { user: UserCard; me: UserCard
           setCanSend(chat.canSend);
         }
       } catch {
-        // the API is down for a moment: keep what we show, try again on the next tick
       } finally {
         busy.current = false;
       }
     }
 
     const timer = setInterval(poll, POLL_MS);
-    // back to the tab: catch up at once instead of waiting up to 4 s
     const onVisible = () => document.visibilityState === "visible" && poll();
     document.addEventListener("visibilitychange", onVisible);
-    // leaving the page stops the requests
     return () => {
       clearInterval(timer);
       document.removeEventListener("visibilitychange", onVisible);
     };
   }, [user.id]);
 
-  // ---------- scrolling ----------
   function onScroll() {
     const box = listRef.current!;
     atBottom.current = box.scrollHeight - box.scrollTop - box.clientHeight < 40;
   }
 
-  // after the list changes: follow new messages only if the user was already at the bottom,
-  // so reading old messages isn't interrupted. useLayoutEffect: before paint, so it doesn't jump
   useLayoutEffect(() => {
     const box = listRef.current;
     if (box && atBottom.current) box.scrollTop = box.scrollHeight;
   }, [messages, sending]);
 
-  // ---------- sending ----------
   async function send() {
     const body = text.trim();
     if (!body && !photo && !attachment) return;
@@ -115,18 +98,17 @@ export function ChatWindow({ user, me, initial }: { user: UserCard; me: UserCard
     setAttachment(null);
     setError("");
     const item = { key: Date.now(), text: body, imageUrl: image, fileUrl: file?.url ?? "", fileName: file?.name ?? "", createdAt: new Date().toISOString() };
-    atBottom.current = true; // my own message: always scroll down to it
+    atBottom.current = true;
     setSending((list) => [...list, item]);
 
     const result = await sendMessage(user.id, body, image, file);
     version.current += 1;
     if (result.message) {
       const saved = result.message;
-      // a poll may have brought it already: add it only if it isn't there
       setMessages((list) => (list.some((m) => m.id === saved.id) ? list : [...list, saved]));
     } else {
       setError(result.error ?? "Couldn't send the message");
-      setText(body); // give the text and the photo back so they aren't lost
+      setText(body);
       setPhoto(image);
       setAttachment(file);
       if (result.error === "You can only message your connections") setCanSend(false);
@@ -145,7 +127,6 @@ export function ChatWindow({ user, me, initial }: { user: UserCard; me: UserCard
     }
   }
 
-  // the paperclip: any file up to 2 MB, sent as it is
   async function onAttach(event: React.ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
     event.target.value = "";
@@ -161,11 +142,9 @@ export function ChatWindow({ user, me, initial }: { user: UserCard; me: UserCard
     setStarred(await toggleStar(user.id));
   }
 
-  // all messages in order, with the ones still sending at the end
   const rows = [...messages, ...sending.map((item) => ({ ...item, id: -item.key, mine: true, read: true, sending: true }))];
 
   function onKeyDown(event: React.KeyboardEvent<HTMLTextAreaElement>) {
-    // Enter sends, Shift+Enter makes a new line
     if (event.key === "Enter" && !event.shiftKey) {
       event.preventDefault();
       send();
@@ -201,7 +180,6 @@ export function ChatWindow({ user, me, initial }: { user: UserCard; me: UserCard
       </header>
 
       <div ref={listRef} onScroll={onScroll} className="min-h-0 flex-1 overflow-y-auto pb-3">
-        {/* LinkedIn starts a chat with the person's card */}
         <Link href={`/profile/${user.id}`} className="block border-b px-4 py-4 hover:bg-black/5">
           <Avatar user={user} className="size-16" />
           <p className="mt-2 text-base font-semibold">{fullName(user)}</p>
@@ -234,7 +212,6 @@ export function ChatWindow({ user, me, initial }: { user: UserCard; me: UserCard
           {error && <p className="mb-2 text-sm font-semibold text-danger" role="alert">{error}</p>}
           {photo && (
             <div className="relative mb-2 inline-block">
-              {/* eslint-disable-next-line @next/next/no-img-element -- a picture from the computer as a data URL */}
               <img src={photo} alt="Photo to send" className="max-h-32 rounded-lg border" />
               <TooltipButton label="Remove photo" onClick={() => setPhoto("")} className="absolute top-1 right-1 bg-black/60 p-1 text-white hover:bg-black/80">
                 <CloseIcon className="size-4" />
@@ -275,7 +252,6 @@ export function ChatWindow({ user, me, initial }: { user: UserCard; me: UserCard
           </div>
         </form>
       ) : (
-        // not a connection: no form (ТЗ 3.7). Old messages stay readable after a connection is removed
         <p className="border-t p-4 text-center text-muted-foreground">
           {messages.length ? "You are no longer connected, so you can't send messages." : "You can only message your connections."}
         </p>

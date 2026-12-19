@@ -6,14 +6,12 @@ import type { FormState, Profile } from "@/shared/api/types";
 import { checkForm, educationSchema, jobPreferencesSchema, recentJobSchema } from "@/shared/lib/schemas";
 import { requireUser } from "@/features/auth";
 
-// the form's text fields as a plain object: what we send and what we show again on an error
 function formValues(formData: FormData) {
   const values: Record<string, string> = {};
   for (const [key, value] of formData) if (typeof value === "string") values[key] = value;
   return values;
 }
 
-// "Frontend developer · Alif Tech" becomes the profile's headline, like LinkedIn fills it in after sign-up
 async function setHeadline(headline: string) {
   const me = await requireUser();
   const profile = await api<Profile>(`/api/users/${me.id}`);
@@ -26,8 +24,6 @@ async function setHeadline(headline: string) {
   });
 }
 
-// step 1, "What's your most recent job title?". A worker's answer becomes an experience that starts this month;
-// a student's ("I'm a student") becomes an education. Both also set the headline.
 export async function saveRecentRole(_: FormState, formData: FormData): Promise<FormState> {
   const values = formValues(formData);
   const student = values.student === "on";
@@ -52,8 +48,6 @@ export async function saveRecentRole(_: FormState, formData: FormData): Promise<
   return null;
 }
 
-// step 2, "What kind of jobs are you interested in?" (and the profile's "Open to" window).
-// The chips come as several fields with the same name. null = saved
 export async function saveJobPreferences(_: FormState, formData: FormData): Promise<FormState> {
   const body = {
     titles: formData.getAll("titles").map(String),

@@ -8,8 +8,6 @@ import { Avatar } from "@/shared/ui/avatar";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/shared/ui/dropdown-menu";
 import { ChevronDownIcon, ChevronRightIcon, GlobeIcon, SettingsIcon } from "@/shared/ui/icons";
 
-// "Me ▾" like LinkedIn's: my card (opens my profile), Job tracker, Settings & Privacy, Language, Sign out.
-// shadcn/ui DropdownMenu: Esc, click outside and arrow keys come with it
 export function MeMenu({ user }: { user: Me }) {
   const t = useT();
   const row = "gap-3 rounded-none px-2 py-2.5 text-base font-semibold text-muted-foreground";
@@ -44,7 +42,6 @@ export function MeMenu({ user }: { user: Me }) {
           </DropdownMenuItem>
         </div>
         <DropdownMenuSeparator className="my-2" />
-        {/* a plain link: /logout clears the cookies and goes to /login */}
         <DropdownMenuItem asChild className="rounded-none px-2 py-2 text-base text-muted-foreground">
           <a href="/logout">{t("Sign out")}</a>
         </DropdownMenuItem>

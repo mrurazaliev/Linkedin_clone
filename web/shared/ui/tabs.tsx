@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { cn } from "@/shared/lib/utils";
 
-// LinkedIn's green-underlined tabs under a card title ("Received / Sent", "Following / Followers"). Each tab is a link
 export function Tabs({ tabs }: { tabs: { href: string; label: string; active: boolean }[] }) {
   return (
     <nav className="mt-2 flex border-b px-2">

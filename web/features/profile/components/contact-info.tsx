@@ -6,7 +6,6 @@ import { fullName } from "@/shared/lib/format";
 import { Modal } from "@/shared/ui/modal";
 import { useT } from "@/shared/lib/i18n-client";
 
-// the blue "Contact info" link after the location; opens a small window like LinkedIn's
 export function ContactInfo({ profile }: { profile: Profile }) {
   const t = useT();
   const [open, setOpen] = useState(false);

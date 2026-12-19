@@ -1,7 +1,6 @@
 import { Card } from "@/shared/ui/card";
 import { Skeleton } from "@/shared/ui/skeleton";
 
-// the list and chat shapes in grey while they load
 export default function MessagesLoading() {
   return (
     <Card className="mx-auto flex h-[calc(100dvh-10rem)] max-w-[1128px] overflow-hidden md:h-[calc(100dvh-6.5rem)]">

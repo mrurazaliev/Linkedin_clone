@@ -13,9 +13,6 @@ import { RequestCard } from "./request-card";
 import { SentCard } from "./sent-card";
 import { getT } from "@/shared/lib/i18n-server";
 
-// the right side of /network, one view per ?tab=
-
-// default view: a short invitations card, then the suggestions grid
 export async function GrowView({ requests, suggestions }: { requests: Connection[]; suggestions: Suggestion[] }) {
   const t = await getT();
   return (
@@ -63,7 +60,6 @@ export async function ConnectionsView({ connections }: { connections: Connection
   );
 }
 
-// "Received" (Ignore / Accept) and "Sent" (Withdraw) tabs, like LinkedIn's Manage invitations
 export async function InvitationsView({ requests, sent, view }: { requests: Connection[]; sent: Connection[]; view?: string }) {
   const t = await getT();
   const showSent = view === "sent";
@@ -91,7 +87,6 @@ export async function InvitationsView({ requests, sent, view }: { requests: Conn
   );
 }
 
-// "Following" and "Followers": a follow is one way, so each person has a Follow / Following button
 export function FollowingView({ follows, view }: { follows: Follows; view?: string }) {
   const showFollowers = view === "followers";
   const people = showFollowers ? follows.followers : follows.following;
@@ -124,7 +119,6 @@ export function FollowingView({ follows, view }: { follows: Follows; view?: stri
   );
 }
 
-// sections LinkedIn has and we don't build (no data behind them): a friendly empty state
 export const EMPTY_SECTIONS: Record<string, { title: string; text: string; Icon: React.ComponentType<{ className?: string }> }> = {
   groups: { title: "Groups", text: "You haven’t joined any groups yet.", Icon: GroupIcon },
   events: { title: "Events", text: "No upcoming events.", Icon: CalendarIcon },

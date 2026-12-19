@@ -8,7 +8,6 @@ import { Button, buttonVariants } from "@/shared/ui/button";
 import { removeConnection } from "../actions";
 import { useT } from "@/shared/lib/i18n-client";
 
-// one of my connections: open the profile, write to them, or remove them (asks first)
 export function ConnectionCard({ connection }: { connection: Connection }) {
   const t = useT();
   const { user } = connection;

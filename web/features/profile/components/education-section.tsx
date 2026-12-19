@@ -12,7 +12,6 @@ import { DeleteButton } from "./delete-button";
 import { useT } from "@/shared/lib/i18n-client";
 import { OrgLogo } from "@/shared/ui/org-logo";
 
-// schools with years; on my own profile: + to add, a bin to delete (the ТЗ has no edit here)
 export function EducationSection({ items, isMe }: { items: Education[]; isMe: boolean }) {
   const t = useT();
   const [adding, setAdding] = useState(false);

@@ -7,7 +7,6 @@ import { PasswordInput } from "@/shared/ui/password-input";
 import { Field } from "@/shared/ui/input";
 import { changePassword } from "../actions";
 
-// current password + new one; a green line when it worked
 export function PasswordForm() {
   const t = useT();
   const [state, formAction, pending] = useActionState(changePassword, null);
@@ -15,7 +14,6 @@ export function PasswordForm() {
   const done = state?.message === "Password changed";
 
   return (
-    // key: an empty form again after a change
     <form action={formAction} key={done ? "done" : "form"} className="max-w-md space-y-3">
       <Field label={t("Current password")} error={errors.currentPassword}>
         <PasswordInput name="currentPassword" autoComplete="current-password" required aria-invalid={Boolean(errors.currentPassword)} />
