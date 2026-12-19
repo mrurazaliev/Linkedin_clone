@@ -1,13 +1,16 @@
 import { notFound } from "next/navigation";
-import { JobBoard } from "@/features/jobs";
+import { JobBoard, filterJobs, type JobSearch } from "@/features/jobs";
 import { api, apiOrNull } from "@/shared/api/server";
 import type { Job } from "@/shared/api/types";
 
-// /jobs/3: this job with its description and requirements; wide screens keep the list on the left
-export default async function JobPage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
-  const [job, jobs] = await Promise.all([apiOrNull<Job>(`/api/jobs/${id}`), api<Job[]>("/api/jobs")]);
+type Props = { params: Promise<{ id: string }>; searchParams: Promise<JobSearch> };
+
+// /jobs/3?q=react…: this job on the right; wide screens keep the same search results on the left
+export default async function JobPage({ params, searchParams }: Props) {
+  const [{ id }, search] = await Promise.all([params, searchParams]);
+  const [job, allJobs] = await Promise.all([apiOrNull<Job>(`/api/jobs/${id}`), api<Job[]>("/api/jobs")]);
   if (!job) notFound();
 
-  return <JobBoard jobs={jobs} selected={job} view="details" />;
+  const companies = [...new Set(allJobs.map((item) => item.company))].sort();
+  return <JobBoard jobs={filterJobs(allJobs, search)} selected={job} view="details" search={search} companies={companies} />;
 }

@@ -8,9 +8,14 @@ jobs.use(requireAuth);
 
 const text = (value) => String(value ?? '').trim();
 
-// "applied": did I ($1) already apply? the page shows "Applied" instead of the button
-const JOB = `SELECT id, title, company, location, type, description, requirements, created_at AS "createdAt",
-    EXISTS (SELECT 1 FROM applications a WHERE a.job_id = jobs.id AND a.user_id = $1) AS applied
+// for me ($1): applied (shows "Applied"), saved (the Save button), viewed ("Viewed" in the list),
+// and how many people applied ("16 people clicked apply")
+const JOB = `SELECT id, title, company, location, type, employment_type AS "employmentType", level,
+    description, requirements, created_at AS "createdAt",
+    EXISTS (SELECT 1 FROM applications a WHERE a.job_id = jobs.id AND a.user_id = $1) AS applied,
+    EXISTS (SELECT 1 FROM saved_jobs s WHERE s.job_id = jobs.id AND s.user_id = $1) AS saved,
+    EXISTS (SELECT 1 FROM job_views v WHERE v.job_id = jobs.id AND v.user_id = $1) AS viewed,
+    (SELECT count(*)::int FROM applications a WHERE a.job_id = jobs.id) AS "applicantsCount"
   FROM jobs`;
 
 async function findJob(id, meId) {
@@ -24,8 +29,19 @@ jobs.get('/', async (req, res) => {
   res.json(await q(`${JOB} ORDER BY created_at DESC`, [req.userId]));
 });
 
+// opening a job marks it "Viewed" for me (the answer still says viewed: false the first time)
 jobs.get('/:id', async (req, res) => {
-  res.json(await findJob(req.params.id, req.userId));
+  const job = await findJob(req.params.id, req.userId);
+  await q('INSERT INTO job_views (job_id, user_id) VALUES ($1, $2) ON CONFLICT DO NOTHING', [job.id, req.userId]);
+  res.json(job);
+});
+
+// "Save" / "Saved": one button, a second click takes it back
+jobs.post('/:id/save', async (req, res) => {
+  const job = await findJob(req.params.id, req.userId);
+  const removed = await q('DELETE FROM saved_jobs WHERE job_id = $1 AND user_id = $2 RETURNING job_id', [job.id, req.userId]);
+  if (!removed.length) await q('INSERT INTO saved_jobs (job_id, user_id) VALUES ($1, $2)', [job.id, req.userId]);
+  res.json({ saved: !removed.length });
 });
 
 // one application per job and user (the table has UNIQUE (job_id, user_id) too)

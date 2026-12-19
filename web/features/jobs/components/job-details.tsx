@@ -1,23 +1,36 @@
 import type { Job } from "@/shared/api/types";
 import { Tag } from "@/shared/ui/badge";
+import { EMPLOYMENT_LABELS, JOB_TYPE_LABELS, LEVEL_LABELS } from "../filters";
 import { ApplyButton } from "./apply-modal";
-import { CompanyLogo, JOB_TYPE_LABELS, postedAgo } from "./job-card";
+import { CompanyLogo, postedAgo } from "./job-card";
+import { JobMenu } from "./job-menu";
+import { SaveButton } from "./save-button";
 
-// the right side of /jobs (or the whole page on a phone): title, company, Apply, description, requirements
+// the right side of /jobs (or the whole page on a phone), like LinkedIn: company with "…", title,
+// "Dushanbe · 4d ago · 16 people clicked apply", the pills, Apply and Save, then the description
 export function JobDetails({ job }: { job: Job }) {
   return (
     <article className="p-4 sm:p-6">
       <div className="flex items-center gap-2">
-        <CompanyLogo company={job.company} className="size-8 text-base" />
-        <span className="font-semibold">{job.company}</span>
+        <CompanyLogo company={job.company} className="size-10 text-base" />
+        <span className="flex-1 font-semibold">{job.company}</span>
+        <JobMenu jobId={job.id} />
       </div>
       <h1 className="mt-3 text-2xl font-semibold">{job.title}</h1>
-      <p className="mt-1 text-muted-foreground">{job.location} · {postedAgo(job.createdAt)}</p>
+      <p className="mt-1 text-muted-foreground">
+        {job.location} · {postedAgo(job.createdAt)}
+        {job.applicantsCount > 0 && (
+          <> · <span className="font-semibold text-success">{job.applicantsCount} {job.applicantsCount === 1 ? "person" : "people"} clicked apply</span></>
+        )}
+      </p>
       <div className="mt-3 flex flex-wrap gap-2">
-        <Tag>{JOB_TYPE_LABELS[job.type]}</Tag>
+        <Tag className="bg-transparent text-foreground ring-1 ring-black/60">{JOB_TYPE_LABELS[job.type]}</Tag>
+        <Tag className="bg-transparent text-foreground ring-1 ring-black/60">{EMPLOYMENT_LABELS[job.employmentType]}</Tag>
+        <Tag className="bg-transparent text-foreground ring-1 ring-black/60">{LEVEL_LABELS[job.level]}</Tag>
       </div>
-      <div className="mt-4">
+      <div className="mt-4 flex gap-2">
         <ApplyButton jobId={job.id} jobTitle={job.title} applied={job.applied} />
+        <SaveButton key={job.id} jobId={job.id} saved={job.saved} />
       </div>
 
       <h2 className="mt-6 text-xl font-semibold">About the job</h2>

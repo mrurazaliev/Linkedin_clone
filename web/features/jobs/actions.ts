@@ -17,3 +17,10 @@ export async function applyToJob(jobId: number, _: FormState, formData: FormData
   revalidatePath("/jobs", "layout");
   return null;
 }
+
+// "Save" / "Saved": answers whether the job is saved now
+export async function toggleSaveJob(jobId: number) {
+  const result = await api<{ saved: boolean }>(`/api/jobs/${jobId}/save`, { method: "POST" });
+  revalidatePath("/jobs", "layout");
+  return result.saved;
+}
