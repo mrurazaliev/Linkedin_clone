@@ -3,6 +3,10 @@
 import { revalidatePath } from "next/cache";
 import { api, ApiError } from "@/shared/api/server";
 import type { FormState } from "@/shared/api/types";
+import {
+  checkForm, educationSchema, experienceSchema, languageSchema, profileSchema, skillSchema,
+} from "@/shared/lib/schemas";
+import type { z } from "zod";
 
 // the form's text fields as a plain object: what we send and what we show again on an error
 function formValues(formData: FormData) {
@@ -16,9 +20,11 @@ function refreshPages() {
   revalidatePath("/", "layout");
 }
 
-// send a form to the API: null when it worked, or the errors to show under the fields
-async function sendForm(path: string, method: string, formData: FormData): Promise<FormState> {
+// check the form with its Zod schema, then send it to the API: null when it worked, or the errors to show under the fields
+async function sendForm(path: string, method: string, formData: FormData, schema: z.ZodType): Promise<FormState> {
   const values = formValues(formData);
+  const invalid = checkForm(schema, values, values);
+  if (invalid) return invalid;
   try {
     await api(path, { method, body: values });
   } catch (error) {
@@ -30,13 +36,13 @@ async function sendForm(path: string, method: string, formData: FormData): Promi
 }
 
 export async function updateProfile(_: FormState, formData: FormData) {
-  return sendForm("/api/users/me", "PUT", formData);
+  return sendForm("/api/users/me", "PUT", formData, profileSchema);
 }
 
 // one action for both forms: no id = add a new position, an id = edit that one
 export async function saveExperience(expId: number | null, _: FormState, formData: FormData) {
-  if (expId) return sendForm(`/api/users/me/experience/${expId}`, "PUT", formData);
-  return sendForm("/api/users/me/experience", "POST", formData);
+  if (expId) return sendForm(`/api/users/me/experience/${expId}`, "PUT", formData, experienceSchema);
+  return sendForm("/api/users/me/experience", "POST", formData, experienceSchema);
 }
 
 export async function deleteExperience(expId: number) {
@@ -45,7 +51,7 @@ export async function deleteExperience(expId: number) {
 }
 
 export async function addEducation(_: FormState, formData: FormData) {
-  return sendForm("/api/users/me/education", "POST", formData);
+  return sendForm("/api/users/me/education", "POST", formData, educationSchema);
 }
 
 export async function deleteEducation(eduId: number) {
@@ -54,7 +60,7 @@ export async function deleteEducation(eduId: number) {
 }
 
 export async function addSkill(_: FormState, formData: FormData) {
-  return sendForm("/api/users/me/skills", "POST", formData);
+  return sendForm("/api/users/me/skills", "POST", formData, skillSchema);
 }
 
 export async function deleteSkill(skill: string) {
@@ -63,7 +69,7 @@ export async function deleteSkill(skill: string) {
 }
 
 export async function addLanguage(_: FormState, formData: FormData) {
-  return sendForm("/api/users/me/languages", "POST", formData);
+  return sendForm("/api/users/me/languages", "POST", formData, languageSchema);
 }
 
 export async function deleteLanguage(langId: number) {

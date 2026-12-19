@@ -11,9 +11,10 @@ const required = (message, max = 200, tooLong = `Keep it under ${max} characters
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const email = (message) => text(200, message).pipe(z.string().toLowerCase().regex(EMAIL, message));
 
-// a picture: a link, or one picked on the computer (data:image/..., about 2 MB of picture at most)
+// a picture: a link, one picked on the computer (data:image/..., about 2 MB of picture at most),
+// or one of the sample pictures that come with the site (/seed/avatar-12.jpg)
 export const MAX_FILE_LENGTH = 3_000_000;
-const PICTURE = /^(https?:\/\/|data:image\/(png|jpeg|webp|gif);base64,)/;
+const PICTURE = /^(https?:\/\/|data:image\/(png|jpeg|webp|gif);base64,|\/seed\/[\w.-]+$)/;
 const picture = (message) => text(MAX_FILE_LENGTH, 'This picture is too big. Choose one under 2 MB')
   .refine((value) => !value || PICTURE.test(value), message);
 

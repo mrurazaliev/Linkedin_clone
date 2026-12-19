@@ -2,7 +2,10 @@
 
 import { revalidatePath } from "next/cache";
 import { api, ApiError } from "@/shared/api/server";
-import type { Comment, Connection, FormState, Poll, Post, Reaction } from "@/shared/api/types";
+import type { Comment, Connection, FeedPage, FormState, Poll, Post, Reaction } from "@/shared/api/types";
+import {
+  checkForm, commentSchema, documentSchema, eventSchema, jobPostSchema, pollSchema, postSchema, repostSchema,
+} from "@/shared/lib/schemas";
 
 // the form's text fields as a plain object: what we send and what we show again on an error
 function formValues(formData: FormData) {
@@ -11,9 +14,29 @@ function formValues(formData: FormData) {
   return values;
 }
 
+// the Zod schema of what the post window adds: an event, a job, a poll or a PDF (kind), or nothing
+const EXTRA_SCHEMAS: Record<string, typeof eventSchema | typeof jobPostSchema | typeof pollSchema | typeof documentSchema> = {
+  event: eventSchema, job: jobPostSchema, poll: pollSchema, document: documentSchema,
+};
+
+// The rules of a post (shared/lib/schemas.ts): null when it's fine, or the errors to show
+function checkPost(values: Record<string, string>, { isNew }: { isNew: boolean }): FormState {
+  const extra = EXTRA_SCHEMAS[values.kind ?? ""];
+  const invalid = checkForm(postSchema, values, values) ?? (extra ? checkForm(extra, values, values) : null);
+  if (invalid) return invalid;
+  // a new post needs text or a picture, unless it carries an event, job, poll or document.
+  // (An edited post may be a repost with no text of its own: the API knows that, so it checks it there)
+  if (isNew && !extra && !values.text?.trim() && !values.imageUrl?.trim()) {
+    return { message: "Write some text or add an image", errors: { text: "Write some text or add an image" }, values };
+  }
+  return null;
+}
+
 // send a form to the API: null when it worked, or the errors to show under the fields
-async function sendForm(path: string, method: string, formData: FormData): Promise<FormState> {
+async function sendForm(path: string, method: string, formData: FormData, check: (values: Record<string, string>) => FormState): Promise<FormState> {
   const values = formValues(formData);
+  const invalid = check(values);
+  if (invalid) return invalid;
   try {
     await api(path, { method, body: values });
   } catch (error) {
@@ -25,12 +48,17 @@ async function sendForm(path: string, method: string, formData: FormData): Promi
   return null;
 }
 
+// the next posts of the feed while you scroll: offset = how many the page already shows
+export async function loadPosts(offset: number, limit = 10) {
+  return api<FeedPage>(`/api/posts?offset=${offset}&limit=${limit}`);
+}
+
 export async function createPost(_: FormState, formData: FormData) {
-  return sendForm("/api/posts", "POST", formData);
+  return sendForm("/api/posts", "POST", formData, (values) => checkPost(values, { isNew: true }));
 }
 
 export async function updatePost(postId: number, _: FormState, formData: FormData) {
-  return sendForm(`/api/posts/${postId}`, "PUT", formData);
+  return sendForm(`/api/posts/${postId}`, "PUT", formData, (values) => checkPost(values, { isNew: false }));
 }
 
 export async function deletePost(postId: number) {
@@ -50,7 +78,7 @@ export async function loadComments(postId: number) {
 }
 
 export async function addComment(postId: number, _: FormState, formData: FormData) {
-  return sendForm(`/api/posts/${postId}/comments`, "POST", formData);
+  return sendForm(`/api/posts/${postId}/comments`, "POST", formData, (values) => checkForm(commentSchema, values, values));
 }
 
 export async function deleteComment(postId: number, commentId: number) {
@@ -65,6 +93,8 @@ export async function likeComment(postId: number, commentId: number) {
 
 // "Repost": a new post of mine with the original inside it
 export async function repostPost(postId: number, text: string) {
+  const invalid = checkForm(repostSchema, { text });
+  if (invalid) return invalid.message ?? "Check the text";
   try {
     await api(`/api/posts/${postId}/repost`, { method: "POST", body: { text } });
   } catch (error) {
