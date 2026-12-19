@@ -54,3 +54,19 @@ export const CaretDownIcon = (p: IconProps) => <svg viewBox="0 0 16 16" fill="cu
 export const CheckIcon = (p: IconProps) => <Icon {...p}><path d="m5 12.5 4.5 4.5L19 7.5" /></Icon>;
 export const DotIcon = (p: IconProps) => <Icon {...p}><circle cx="12" cy="12" r="4" fill="currentColor" /></Icon>;
 export const CommentOffIcon = (p: IconProps) => <Icon {...p}><path d="M4 5h16v11h-7l-5 4v-4H4z" /><path d="M3 3l18 18" /></Icon>;
+
+// filled versions of the header icons: LinkedIn shows the active page's icon solid
+function Solid({ children, ...props }: IconProps) {
+  return <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden {...props}>{children}</svg>;
+}
+export const HomeSolidIcon = (p: IconProps) => <Solid {...p}><path d="M12 3.2 2.4 10.7l1.2 1.6L5 11.2V21h5.5v-6h3v6H19v-9.8l1.4 1.1 1.2-1.6z" /></Solid>;
+export const NetworkSolidIcon = (p: IconProps) => <Solid {...p}><circle cx="9" cy="7.5" r="4" /><path d="M1.5 21a7.5 7.5 0 0 1 15 0z" /><circle cx="17.5" cy="8.5" r="3" /><path d="M17.8 13.3A6 6 0 0 1 22.5 19v1h-4.6a9 9 0 0 0-2.6-6.2 6 6 0 0 1 2.5-.5" /></Solid>;
+export const JobsSolidIcon = (p: IconProps) => <Solid {...p}><path d="M9 3h6a2 2 0 0 1 2 2v1h3a2 2 0 0 1 2 2v3H2V8a2 2 0 0 1 2-2h3V5a2 2 0 0 1 2-2m0 3h6V5H9z" /><path d="M2 13h8v2h4v-2h8v5a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z" /></Solid>;
+export const MessageSolidIcon = (p: IconProps) => <Solid {...p}><path d="M4 3h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H9l-6 4V5a2 2 0 0 1 1-2m4 5v2h8V8zm0 4v2h5v-2z" /></Solid>;
+export const BellSolidIcon = (p: IconProps) => <Solid {...p}><path d="M12 2a7 7 0 0 1 7 7v6l2.5 3H2.5L5 15V9a7 7 0 0 1 7-7m-3 18h6a3 3 0 0 1-6 0" /></Solid>;
+export const PremiumIcon = (p: IconProps) => (
+  <svg viewBox="0 0 24 24" aria-hidden {...p}>
+    <rect x="1" y="1" width="22" height="22" rx="4" fill="#f8c77e" />
+    <rect x="5" y="5" width="14" height="14" rx="2" fill="#e7a33e" />
+  </svg>
+);
