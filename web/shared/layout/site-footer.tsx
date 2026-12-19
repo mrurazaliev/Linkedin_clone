@@ -1,5 +1,6 @@
 import { Logo } from "@/shared/ui/logo";
 import { ChevronDownIcon } from "@/shared/ui/icons";
+import { APP_NAME } from "@/shared/lib/brand";
 
 // LinkedIn's small grey links under the right column. Our pages for them don't exist, so they are plain text
 const LINKS = ["About", "Accessibility", "Help Center", "Privacy & Terms", "Ad Choices", "Advertising", "Business Services", "Get the app", "More"];
@@ -17,7 +18,7 @@ export function SiteFooter() {
         ))}
       </ul>
       <p className="mt-3 flex items-center justify-center gap-1.5 text-foreground">
-        <Logo className="size-4 rounded-sm text-[8px]" /> Linkedin_clone © {new Date().getFullYear()}
+        <Logo className="size-4 rounded-sm text-[8px]" /> {APP_NAME} © {new Date().getFullYear()}
       </p>
     </footer>
   );

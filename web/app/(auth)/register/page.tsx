@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { AuthForm, register } from "@/features/auth";
+import { APP_NAME } from "@/shared/lib/brand";
 
 export default function RegisterPage() {
   return (
@@ -9,7 +10,7 @@ export default function RegisterPage() {
         <AuthForm action={register} mode="register" />
       </div>
       <p className="text-center">
-        Already on Linkedin_clone?{" "}
+        Already on {APP_NAME}?{" "}
         <Link href="/login" className="font-semibold text-primary hover:underline">Sign in</Link>
       </p>
     </div>

@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { TooltipProvider } from "@/shared/ui/tooltip";
+import { APP_NAME } from "@/shared/lib/brand";
 
 export const metadata: Metadata = {
-  title: "Linkedin_clone",
+  title: APP_NAME,
   description: "Professional network: profiles, feed, connections, jobs, messages.",
 };
 

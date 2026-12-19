@@ -41,7 +41,7 @@ function BusinessLinks() {
         <GridIcon className="size-6" />
         <span className="flex items-center">For Business <CaretDownIcon className="size-3" /></span>
       </span>
-      <span className="flex w-28 items-center gap-1.5 text-xs leading-tight text-[#915907]">
+      <span className="flex items-center gap-1.5 px-2 text-xs whitespace-nowrap text-[#915907]">
         <PremiumIcon className="size-5 shrink-0" />
         Try Premium for $0
       </span>

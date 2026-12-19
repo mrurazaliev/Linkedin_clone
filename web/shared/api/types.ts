@@ -38,10 +38,14 @@ export type Profile = UserCard & {
   experience: Experience[];
   education: Education[];
   skills: string[];
+  languages: Language[]; // "English · Professional working"
   connectionsCount: number;
   connection: ConnectionState | null;
   createdAt: string;
 };
+
+// one row of the profile's Languages section
+export type Language = { id: number; name: string; level: string };
 
 // /api/jobs and /api/jobs/:id; applied = I already sent an application
 export type Job = {
@@ -50,10 +54,15 @@ export type Job = {
   company: string;
   location: string;
   type: "remote" | "office" | "hybrid";
+  employmentType: "full-time" | "part-time" | "contract" | "internship";
+  level: "internship" | "entry" | "associate" | "mid-senior";
   description: string;
   requirements: string[];
   createdAt: string;
   applied: boolean;
+  saved: boolean;  // "Save" / "Saved"
+  viewed: boolean; // I opened it before: "Viewed" in the list
+  applicantsCount: number; // "16 people clicked apply"
 };
 
 // what a form's server action returns: a message on top, one per field,
@@ -117,7 +126,9 @@ export type Notification = {
 };
 
 // /api/conversations (task 11). mine = I sent it: right side, blue
-export type Conversation = { user: UserCard; lastMessage: { text: string; createdAt: string; mine: boolean }; unread: number };
-export type Message = { id: number; text: string; createdAt: string; mine: boolean; read: boolean };
+// starred: ☆ in the chat header (the Starred filter); connected: for the Connections filter
+export type Conversation = { user: UserCard; lastMessage: { text: string; createdAt: string; mine: boolean }; unread: number; starred: boolean; connected: boolean };
+// imageUrl: a photo sent from the computer (data:image/…), "" for none
+export type Message = { id: number; text: string; imageUrl: string; createdAt: string; mine: boolean; read: boolean };
 // one chat: canSend is false when we are not (or no longer) connected
-export type Chat = { messages: Message[]; canSend: boolean };
+export type Chat = { messages: Message[]; canSend: boolean; starred: boolean };

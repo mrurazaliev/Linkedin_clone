@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/shared/ui/dropdown-menu";
-import { CalendarIcon, CaretDownIcon, DotsIcon, GroupIcon, MailIcon, SearchIcon, UserIcon } from "@/shared/ui/icons";
+import { CalendarIcon, CaretDownIcon, GroupIcon, MailIcon, MenuIcon, SearchIcon, UserIcon } from "@/shared/ui/icons";
 
 // LinkedIn's "More ▾" after Notifications: shortcuts to the pages that don't fit in the bar
 const ITEMS = [
@@ -17,7 +17,7 @@ export function MoreMenu() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger className="hidden h-[52px] w-20 flex-col items-center justify-center text-muted-foreground outline-none hover:text-foreground data-[state=open]:text-foreground lg:flex">
-        <DotsIcon className="size-6" />
+        <MenuIcon className="size-6" />
         <span className="flex items-center text-xs">More <CaretDownIcon className="size-3" /></span>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-64 rounded-lg py-2 shadow-[0_0_0_1px_rgba(0,0,0,0.08),0_4px_12px_rgba(0,0,0,0.15)]">

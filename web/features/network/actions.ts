@@ -38,3 +38,10 @@ export async function removeConnection(connectionId: number) {
   refreshPages();
 }
 
+
+// "+ Follow" / "Following" (one way, no approval): answers whether I follow them now
+export async function toggleFollow(userId: number) {
+  const result = await api<{ following: boolean }>(`/api/follows/${userId}`, { method: "POST" });
+  revalidatePath("/network");
+  return result.following;
+}

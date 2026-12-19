@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireUser } from "@/features/auth";
 import { ConnectButton, PeopleYouMayKnow, RequestButtons } from "@/features/network";
-import { EducationSection, ExperienceSection, ProfileHeader, ProfileMoreMenu, SkillsSection } from "@/features/profile";
+import { EducationSection, ExperienceSection, LanguagesSection, ProfileHeader, ProfileMoreMenu, SkillsSection } from "@/features/profile";
 import { api, apiOrNull } from "@/shared/api/server";
 import type { Profile, UserCard } from "@/shared/api/types";
 import { buttonVariants } from "@/shared/ui/button";
@@ -38,6 +38,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
         <ExperienceSection items={profile.experience} isMe={isMe} />
         <EducationSection items={profile.education} isMe={isMe} />
         <SkillsSection skills={profile.skills} isMe={isMe} />
+        <LanguagesSection languages={profile.languages} isMe={isMe} />
       </div>
 
       <aside className="hidden lg:block">

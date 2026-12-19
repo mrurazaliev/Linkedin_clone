@@ -12,7 +12,7 @@ export function MeMenu({ user }: { user: Me }) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger className="flex h-[52px] flex-col items-center justify-center text-muted-foreground outline-none hover:text-foreground data-[state=open]:text-foreground md:w-20 md:border-l md:border-border">
-        <Avatar user={user} className="size-6 text-[10px]" />
+        <Avatar user={user} className="size-7 text-[10px]" />
         <span className="hidden items-center text-xs md:flex">Me <ChevronDownIcon className="size-4" /></span>
       </DropdownMenuTrigger>
 

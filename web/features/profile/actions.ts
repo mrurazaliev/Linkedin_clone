@@ -61,3 +61,12 @@ export async function deleteSkill(skill: string) {
   await api("/api/users/me/skills", { method: "DELETE", body: { skill } });
   refreshPages();
 }
+
+export async function addLanguage(_: FormState, formData: FormData) {
+  return sendForm("/api/users/me/languages", "POST", formData);
+}
+
+export async function deleteLanguage(langId: number) {
+  await api(`/api/users/me/languages/${langId}`, { method: "DELETE" });
+  refreshPages();
+}

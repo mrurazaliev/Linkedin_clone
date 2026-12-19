@@ -11,7 +11,7 @@ import {
 // each link has a line icon and a solid one: LinkedIn fills the icon of the page you are on
 const LINKS = [
   { href: "/feed", label: "Home", Icon: HomeIcon, ActiveIcon: HomeSolidIcon },
-  { href: "/network", label: "My Network", Icon: NetworkIcon, ActiveIcon: NetworkSolidIcon },
+  { href: "/network", label: "Network", Icon: NetworkIcon, ActiveIcon: NetworkSolidIcon },
   { href: "/jobs", label: "Jobs", Icon: JobsIcon, ActiveIcon: JobsSolidIcon },
   { href: "/messages", label: "Messaging", Icon: MessageIcon, ActiveIcon: MessageSolidIcon },
   { href: "/notifications", label: "Notifications", Icon: BellIcon, ActiveIcon: BellSolidIcon },

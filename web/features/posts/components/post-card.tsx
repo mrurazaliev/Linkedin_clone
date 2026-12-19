@@ -7,7 +7,7 @@ import { GlobeIcon, NetworkIcon, RepostIcon } from "@/shared/ui/icons";
 import { PostImage } from "./post-image";
 import { PostFooter } from "./post-footer";
 import { PostMenu } from "./edit-post-modal";
-import { FollowButton } from "./follow-button";
+import { FollowButton } from "@/features/network";
 
 // one post in the feed: author • 1st, headline, "2h • globe", text, picture, then the reactions row.
 // A repost without words shows "X reposted this" on top and the original as the post; with words, the original sits inside

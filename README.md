@@ -1,6 +1,6 @@
-# Linkedin_clone
+# Linkup
 
-LinkedIn clone for the course: Next.js (web) + Express API (server), data in PostgreSQL. Two developers, two days.
+Linkup, a LinkedIn-style network for the course: Next.js (web) + Express API (server), data in PostgreSQL. Two developers, two days.
 
 **Status:** setup, auth, layout and the Dev 1 API are in, data in PostgreSQL, access + refresh tokens (task 04). Next: Zod (task 03), module pages.
 

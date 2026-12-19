@@ -70,7 +70,7 @@ function OwnActions() {
           <Button variant="outline" size="md">Add profile section</Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start" className="w-56 rounded-lg p-0 py-1">
-          {[["Experience", "#experience"], ["Education", "#education"], ["Skills", "#skills"]].map(([label, href]) => (
+          {[["Experience", "#experience"], ["Education", "#education"], ["Skills", "#skills"], ["Languages", "#languages"]].map(([label, href]) => (
             <DropdownMenuItem key={href} asChild className="rounded-none px-4 py-2.5 text-sm font-semibold">
               <a href={href}>{label}</a>
             </DropdownMenuItem>

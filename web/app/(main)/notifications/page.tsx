@@ -1,13 +1,14 @@
 import Link from "next/link";
 import { requireUser } from "@/features/auth";
 import { MarkAllRead, NotificationItem } from "@/features/notifications";
-import { ProfileMini } from "@/features/posts";
+import { ProfileMini } from "@/features/profile";
 import { api } from "@/shared/api/server";
 import type { Notification, Profile } from "@/shared/api/types";
 import { SiteFooter } from "@/shared/layout/site-footer";
 import { cn } from "@/shared/lib/utils";
 import { Card } from "@/shared/ui/card";
 import { ChevronRightIcon } from "@/shared/ui/icons";
+import { APP_NAME } from "@/shared/lib/brand";
 
 // LinkedIn's filter pills. We have no job alerts or @mentions yet, so those two are always empty
 const FILTERS = [
@@ -74,8 +75,8 @@ export default async function NotificationsPage({ searchParams }: { searchParams
 
       <aside className="hidden lg:sticky lg:top-[68px] lg:block">
         <Link href="/jobs" className="block overflow-hidden rounded-lg bg-primary p-5 text-white hover:bg-primary-hover">
-          <p className="text-sm font-semibold">Linkedin_clone</p>
-          <p className="mt-3 text-[28px] leading-tight font-semibold">See who&apos;s <span className="text-[#f8c77e]">hiring</span> on Linkedin_clone</p>
+          <p className="text-sm font-semibold">{APP_NAME}</p>
+          <p className="mt-3 text-[28px] leading-tight font-semibold">See who&apos;s <span className="text-[#f8c77e]">hiring</span> on {APP_NAME}</p>
           <p className="mt-3 text-sm">Open Jobs →</p>
         </Link>
         <SiteFooter />
