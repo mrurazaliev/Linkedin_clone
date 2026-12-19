@@ -9,6 +9,7 @@ import { cn } from "@/shared/lib/utils";
 import { Card } from "@/shared/ui/card";
 import { ChevronRightIcon } from "@/shared/ui/icons";
 import { APP_NAME } from "@/shared/lib/brand";
+import { getT } from "@/shared/lib/i18n-server";
 
 // LinkedIn's filter pills. We have no job alerts or @mentions yet, so those two are always empty
 const FILTERS = [
@@ -26,6 +27,7 @@ function filterItems(items: Notification[], filter: string) {
 
 // LinkedIn notifications: my card · filters and the list · an ad and the footer. One column on phones
 export default async function NotificationsPage({ searchParams }: { searchParams: Promise<{ filter?: string }> }) {
+  const t = await getT();
   const { filter = "all" } = await searchParams;
   const me = await requireUser();
   const [{ items, unread }, profile] = await Promise.all([
@@ -39,7 +41,7 @@ export default async function NotificationsPage({ searchParams }: { searchParams
       <aside className="hidden space-y-2 lg:sticky lg:top-[68px] lg:block">
         <ProfileMini me={profile} />
         <Card className="flex items-center justify-between px-4 py-4 text-base font-semibold">
-          Manage notifications <ChevronRightIcon className="size-5" />
+          {t("Manage notifications")} <ChevronRightIcon className="size-5" />
         </Card>
       </aside>
 

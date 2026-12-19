@@ -5,28 +5,30 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { CaretDownIcon, CheckIcon } from "@/shared/ui/icons";
 import { cn } from "@/shared/lib/utils";
 import { EMPLOYMENT_LABELS, JOB_TYPE_LABELS, LEVEL_LABELS, POSTED_LABELS, searchHref, type JobSearch } from "../filters";
+import { useT } from "@/shared/lib/i18n-client";
 
 type Props = { search: JobSearch; companies: string[] };
 
 // LinkedIn's row of round filter pills over the results. Each choice is a link to the same search with that filter
 // changed, so the page (a Server Component) filters again; a green pill = that filter is on
 export function JobFilters({ search, companies }: Props) {
+  const t = useT();
   const companyOptions = Object.fromEntries(companies.map((name) => [name, name]));
 
   return (
     <nav aria-label="Job filters" className="-mx-3 flex items-center gap-2 overflow-x-auto px-3 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
-      <Pill label="Date posted" name="posted" options={POSTED_LABELS} search={search} />
-      <Pill label="Company" name="company" options={companyOptions} search={search} />
-      <Pill label="Workplace type" name="type" options={JOB_TYPE_LABELS} search={search} />
-      <Pill label="Experience level" name="level" options={LEVEL_LABELS} search={search} />
-      <Pill label="Employment type" name="employment" options={EMPLOYMENT_LABELS} search={search} />
+      <Pill label={t("Date posted")} name="posted" options={POSTED_LABELS} search={search} />
+      <Pill label={t("Company")} name="company" options={companyOptions} search={search} />
+      <Pill label={t("Workplace type")} name="type" options={JOB_TYPE_LABELS} search={search} />
+      <Pill label={t("Experience level")} name="level" options={LEVEL_LABELS} search={search} />
+      <Pill label={t("Employment type")} name="employment" options={EMPLOYMENT_LABELS} search={search} />
       <Link href={searchHref(search, { few: search.few ? undefined : "1" })} aria-pressed={Boolean(search.few)}
         className={pillClass(Boolean(search.few))}>
-        Under 10 applicants
+        {t("Under 10 applicants")}
       </Link>
       {(search.posted || search.company || search.type || search.level || search.employment || search.few) && (
         <Link href={searchHref({ q: search.q, tracker: search.tracker })} className="px-2 font-semibold text-muted-foreground hover:underline">
-          Clear all
+          {t("Clear all")}
         </Link>
       )}
     </nav>

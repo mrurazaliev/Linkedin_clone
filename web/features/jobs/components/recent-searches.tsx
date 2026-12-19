@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Card } from "@/shared/ui/card";
 import { ClockIcon } from "@/shared/ui/icons";
+import { useT } from "@/shared/lib/i18n-client";
 
 // LinkedIn's "Recent job searches". Kept in this browser only (localStorage): they are just shortcuts
 const KEY = "linkup.recentJobSearches";
@@ -28,6 +29,7 @@ export function RememberSearch({ q }: { q: string }) {
 }
 
 export function RecentSearches() {
+  const t = useT();
   const [list, setList] = useState<string[]>([]);
   useEffect(() => setList(read()), []);
   if (!list.length) return null;
@@ -40,8 +42,8 @@ export function RecentSearches() {
   return (
     <Card className="p-6">
       <div className="flex items-center justify-between">
-        <h2 className="text-xl font-semibold">Recent job searches</h2>
-        <button type="button" onClick={clear} className="rounded px-2 py-1 font-semibold text-muted-foreground hover:bg-black/5">Clear</button>
+        <h2 className="text-xl font-semibold">{t("Recent job searches")}</h2>
+        <button type="button" onClick={clear} className="rounded px-2 py-1 font-semibold text-muted-foreground hover:bg-black/5">{t("Clear")}</button>
       </div>
       <ul className="mt-3">
         {list.map((words) => (

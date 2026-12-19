@@ -4,16 +4,18 @@ import { fullName, timeAgo } from "@/shared/lib/format";
 import { Avatar } from "@/shared/ui/avatar";
 import { Button } from "@/shared/ui/button";
 import { acceptRequest, declineRequest } from "../actions";
+import { getT } from "@/shared/lib/i18n-server";
 
 // Ignore / Accept for a request sent to me. Plain forms: the server action runs without any client code
-export function RequestButtons({ connectionId }: { connectionId: number }) {
+export async function RequestButtons({ connectionId }: { connectionId: number }) {
+  const t = await getT();
   return (
     <div className="flex gap-2">
       <form action={declineRequest.bind(null, connectionId)}>
-        <Button type="submit" variant="ghost">Ignore</Button>
+        <Button type="submit" variant="ghost">{t("Ignore")}</Button>
       </form>
       <form action={acceptRequest.bind(null, connectionId)}>
-        <Button type="submit" variant="outline">Accept</Button>
+        <Button type="submit" variant="outline">{t("Accept")}</Button>
       </form>
     </div>
   );

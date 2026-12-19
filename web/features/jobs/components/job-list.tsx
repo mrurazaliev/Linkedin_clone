@@ -5,7 +5,9 @@ import type { Job } from "@/shared/api/types";
 import { CloseIcon } from "@/shared/ui/icons";
 import { TooltipButton } from "@/shared/ui/tooltip-button";
 import { cn } from "@/shared/lib/utils";
-import { JobCard } from "./job-card";
+import Link from "next/link";
+import { useT } from "@/shared/lib/i18n-client";
+import { CompanyLogo, placeText, postedAgo } from "./job-card";
 
 type Props = {
   jobs: Job[];
@@ -70,5 +72,30 @@ function AlertBar({ alertKey }: { alertKey: string }) {
         <span className={cn("absolute top-0.5 left-0.5 size-6 rounded-full bg-white transition-transform", on && "translate-x-5")} />
       </button>
     </div>
+  );
+}
+
+// one row of the jobs list. href keeps the search; `active` = the job open on the right (wide screens)
+function JobCard({ job, href, active = false }: { job: Job; href: string; active?: boolean }) {
+  const t = useT();
+  return (
+    <Link
+      href={href}
+      className={cn("flex gap-3 border-l-2 border-transparent py-3 pr-12 pl-4 hover:bg-black/5", active && "border-foreground bg-primary-soft hover:bg-primary-soft")}
+      aria-current={active ? "page" : undefined}
+    >
+      <CompanyLogo company={job.company} />
+      <span className="min-w-0 flex-1">
+        <span className="block text-base font-semibold text-primary hover:underline">{job.title}</span>
+        <span className="block">{job.company}</span>
+        <span className="block text-muted-foreground">{placeText(job)}</span>
+        <span className="mt-1 block text-xs text-muted-foreground">
+          {job.applied ? <span className="font-semibold text-success">{t("Applied")}</span>
+            : job.saved ? <span className="font-semibold text-success">{t("Saved")}</span>
+            : job.viewed ? <span className="font-semibold">{t("Viewed")}</span>
+            : postedAgo(job.createdAt)}
+        </span>
+      </span>
+    </Link>
   );
 }

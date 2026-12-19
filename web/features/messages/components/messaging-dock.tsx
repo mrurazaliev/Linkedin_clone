@@ -9,10 +9,12 @@ import { cn } from "@/shared/lib/utils";
 import { Avatar } from "@/shared/ui/avatar";
 import { ChevronUpIcon, ComposeIcon } from "@/shared/ui/icons";
 import { loadConversations } from "../actions";
+import { useT } from "@/shared/lib/i18n-client";
 
 // LinkedIn's "Messaging" box in the bottom-right corner of every page (wide screens, not on /messages itself).
 // Click the bar to open it: the chats load then, and a row opens that chat on /messages
 export function MessagingDock({ me }: { me: Me }) {
+  const t = useT();
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [list, setList] = useState<Conversation[] | null>(null);
@@ -39,7 +41,7 @@ export function MessagingDock({ me }: { me: Me }) {
             <Avatar user={me} className="size-8 text-xs" />
             <span className="absolute right-0 bottom-0 size-2.5 rounded-full border-2 border-white bg-success" aria-hidden />
           </span>
-          <span className="font-semibold">Messaging</span>
+          <span className="font-semibold">{t("Messaging")}</span>
         </button>
         <Link href="/network?tab=connections" aria-label="Compose a new message" className="rounded-full p-1.5 text-muted-foreground hover:bg-black/8">
           <ComposeIcon className="size-5" />

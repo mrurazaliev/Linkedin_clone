@@ -14,6 +14,7 @@ import {
 import { MediaEditor } from "./media-editor";
 import { CommentsPicker, VisibilityPicker, type CommentsSetting, type Visibility } from "./audience-pickers";
 import { OccasionPicker } from "./occasion-picker";
+import { useT } from "@/shared/lib/i18n-client";
 
 type Step = "post" | "media" | "occasion";
 
@@ -31,6 +32,7 @@ type Props = {
 // LinkedIn's post window: me on top, a big text box, the tools row, "Post" at the bottom right.
 // It has three screens: the post itself, the media editor and "Choose an occasion"
 export function Composer({ me, save, onClose, initial, startWith = "post", submitLabel = "Post" }: Props) {
+  const t = useT();
   const [step, setStep] = useState<Step>(startWith);
   const [text, setText] = useState(initial?.text ?? "");
   const [imageUrl, setImageUrl] = useState(initial?.imageUrl ?? "");
@@ -97,7 +99,7 @@ export function Composer({ me, save, onClose, initial, startWith = "post", submi
                 name="text"
                 value={text}
                 onChange={(event) => setText(event.target.value)}
-                placeholder="Share your thoughts…"
+                placeholder={t("Share your thoughts…")}
                 aria-label="Share your thoughts"
                 maxLength={3000}
                 autoFocus

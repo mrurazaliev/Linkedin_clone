@@ -1,3 +1,4 @@
+import { getT } from "@/shared/lib/i18n-server";
 import { Logo } from "@/shared/ui/logo";
 import { ChevronDownIcon } from "@/shared/ui/icons";
 import { APP_NAME } from "@/shared/lib/brand";
@@ -6,13 +7,14 @@ import { APP_NAME } from "@/shared/lib/brand";
 const LINKS = ["About", "Accessibility", "Help Center", "Privacy & Terms", "Ad Choices", "Advertising", "Business Services", "Get the app", "More"];
 const WITH_ARROW = ["Privacy & Terms", "Business Services"];
 
-export function SiteFooter() {
+export async function SiteFooter() {
+  const t = await getT();
   return (
     <footer className="px-4 py-4 text-center text-xs text-muted-foreground">
       <ul className="flex flex-wrap justify-center gap-x-4 gap-y-2">
         {LINKS.map((link) => (
           <li key={link} className="flex items-center gap-0.5">
-            {link}
+            {t(link)}
             {WITH_ARROW.includes(link) && <ChevronDownIcon className="size-3" />}
           </li>
         ))}

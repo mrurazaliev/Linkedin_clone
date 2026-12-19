@@ -9,6 +9,7 @@ import { Avatar } from "@/shared/ui/avatar";
 import { buttonVariants } from "@/shared/ui/button";
 import { Card, CardTitle } from "@/shared/ui/card";
 import { EmptyState } from "@/shared/ui/empty-state";
+import { getT } from "@/shared/lib/i18n-server";
 
 export const metadata = { title: "Search" };
 
@@ -66,6 +67,7 @@ export default async function SearchPage({ searchParams }: Props) {
 // people get the button LinkedIn shows: Message (connected), Accept on their profile (they asked me),
 // Pending (I asked them, click to withdraw) or + Connect
 async function PeopleResults({ query }: { query: string }) {
+  const t = await getT();
   const [people, connections, sent, requests] = await Promise.all([
     api<Person[]>(`/api/users/search?q=${encodeURIComponent(query)}`),
     api<Connection[]>("/api/connections"),
@@ -76,10 +78,10 @@ async function PeopleResults({ query }: { query: string }) {
 
   function action(person: Person) {
     if (connectedIds.includes(person.id)) {
-      return <Link href={`/messages?with=${person.id}`} className={buttonVariants({ variant: "outline" })}>Message</Link>;
+      return <Link href={`/messages?with=${person.id}`} className={buttonVariants({ variant: "outline" })}>{t("Message")}</Link>;
     }
     if (requests.some((request) => request.user.id === person.id)) {
-      return <Link href="/network?tab=invitations" className={buttonVariants({ variant: "outline" })}>Accept</Link>;
+      return <Link href="/network?tab=invitations" className={buttonVariants({ variant: "outline" })}>{t("Accept")}</Link>;
     }
     const mine = sent.find((request) => request.user.id === person.id);
     return <ConnectButton userId={person.id} requestId={mine?.id ?? null} className="w-32" />;

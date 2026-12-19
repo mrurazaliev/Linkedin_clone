@@ -9,13 +9,15 @@ import { Button } from "@/shared/ui/button";
 import { CheckIcon, SearchIcon, SendIcon } from "@/shared/ui/icons";
 import { Modal } from "@/shared/ui/modal";
 import { loadConnections, sendPost } from "../actions";
+import { useT } from "@/shared/lib/i18n-client";
 
 // LinkedIn's "Send": pick connections, add a note, and the post's link goes to each of them in Messaging
 export function SendButton({ postId, className }: { postId: number; className: string }) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} aria-label="Send" className={className}>
+      <button type="button" onClick={() => setOpen(true)} aria-label={t("Send")} className={className}>
         <SendIcon className="size-5" />
       </button>
       {open && <SendDialog postId={postId} onClose={() => setOpen(false)} />}
@@ -24,6 +26,7 @@ export function SendButton({ postId, className }: { postId: number; className: s
 }
 
 function SendDialog({ postId, onClose }: { postId: number; onClose: () => void }) {
+  const t = useT();
   const [connections, setConnections] = useState<Connection[] | null>(null);
   const [chosen, setChosen] = useState<number[]>([]);
   const [search, setSearch] = useState("");
@@ -50,7 +53,7 @@ function SendDialog({ postId, onClose }: { postId: number; onClose: () => void }
   const shown = (connections ?? []).filter((c) => fullName(c.user).toLowerCase().includes(query));
 
   return (
-    <Modal title="Send" onClose={onClose}>
+    <Modal title={t("Send")} onClose={onClose}>
       {sent ? (
         <div className="py-6 text-center">
           <p className="text-base font-semibold">Sent to {chosen.length} {chosen.length === 1 ? "person" : "people"}</p>
@@ -88,7 +91,7 @@ function SendDialog({ postId, onClose }: { postId: number; onClose: () => void }
 
           {chosen.length > 0 && (
             <textarea value={note} onChange={(event) => setNote(event.target.value)} placeholder="Write a message (optional)"
-              aria-label="Message" maxLength={1500} rows={2}
+              aria-label={t("Message")} maxLength={1500} rows={2}
               className="mt-3 w-full resize-none rounded-lg px-3 py-2 ring-1 ring-black/40 outline-none focus:ring-2 focus:ring-primary" />
           )}
           <div className="mt-4 flex justify-end">

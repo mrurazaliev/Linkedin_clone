@@ -10,6 +10,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { CaretDownIcon, ComposeIcon, SearchIcon, StarSolidIcon } from "@/shared/ui/icons";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/shared/ui/tooltip";
 import { loadConversations } from "../actions";
+import { useT } from "@/shared/lib/i18n-client";
 
 // the pills under the search, like LinkedIn's. "Other" and InMail are chats with people I'm not connected to;
 // Jobs are chats with recruiters (their headline says HR, recruiter or hiring)
@@ -32,6 +33,7 @@ type Props = {
 // left column like LinkedIn's: "Messaging", "Search messages" and compose in one row, the filter pills,
 // then one row per person, newest last message first. Refreshes every 5 seconds
 export function ConversationList({ initial, activeId }: Props) {
+  const t = useT();
   const [list, setList] = useState(initial);
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<FilterName>("focused");
@@ -62,11 +64,11 @@ export function ConversationList({ initial, activeId }: Props) {
       <div className="sticky top-0 z-10 bg-card">
         {/* LinkedIn: title, search and the two buttons in one row */}
         <div className="flex items-center gap-2 border-b px-3 py-2">
-          <h1 className="text-base font-semibold">Messaging</h1>
+          <h1 className="text-base font-semibold">{t("Messaging")}</h1>
           <label className="ml-1 flex h-[34px] min-w-0 flex-1 items-center gap-2 rounded bg-input px-3 text-muted-foreground">
             <SearchIcon className="size-4 shrink-0" />
-            <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search messages"
-              aria-label="Search messages" className="min-w-0 flex-1 bg-transparent text-foreground outline-none placeholder:text-muted-foreground" />
+            <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder={t("Search messages")}
+              aria-label={t("Search messages")} className="min-w-0 flex-1 bg-transparent text-foreground outline-none placeholder:text-muted-foreground" />
           </label>
           {/* a new message starts from a connection: My Network → Connections → Message */}
           <Tooltip>
@@ -84,8 +86,8 @@ export function ConversationList({ initial, activeId }: Props) {
               {filter === "other" ? "Other" : "Focused"} <CaretDownIcon className="size-4" />
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start" className="w-48 rounded-lg py-2 shadow-[0_0_0_1px_rgba(0,0,0,0.08),0_4px_12px_rgba(0,0,0,0.15)]">
-              <DropdownMenuItem onSelect={() => setFilter("focused")} className="rounded-none px-4 py-2 font-semibold">Focused</DropdownMenuItem>
-              <DropdownMenuItem onSelect={() => setFilter("other")} className="rounded-none px-4 py-2 font-semibold">Other</DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => setFilter("focused")} className="rounded-none px-4 py-2 font-semibold">{t("Focused")}</DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => setFilter("other")} className="rounded-none px-4 py-2 font-semibold">{t("Other")}</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
           <span className="w-px shrink-0 bg-border" aria-hidden />
@@ -118,7 +120,7 @@ export function ConversationList({ initial, activeId }: Props) {
                 <div className="min-w-0 flex-1">
                   <div className="flex items-baseline gap-2">
                     <span className={cn("truncate", count > 0 ? "font-bold" : "font-semibold")}>{fullName(user)}</span>
-                    {starred && <StarSolidIcon className="size-3.5 shrink-0 text-[#c37d16]" aria-label="Starred" />}
+                    {starred && <StarSolidIcon className="size-3.5 shrink-0 text-[#c37d16]" aria-label={t("Starred")} />}
                     <time dateTime={lastMessage.createdAt} className="ml-auto shrink-0 text-xs text-muted-foreground">{timeAgo(lastMessage.createdAt)}</time>
                   </div>
                   <div className="flex items-center gap-2">

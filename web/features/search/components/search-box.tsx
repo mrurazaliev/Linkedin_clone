@@ -2,6 +2,7 @@
 
 import Form from "next/form";
 import { usePathname, useSearchParams } from "next/navigation";
+import { useT } from "@/shared/lib/i18n-client";
 import { SearchIcon } from "@/shared/ui/icons";
 
 // the header search: a plain form that opens /search?q=…, so Enter works even before the page's JS loads.
@@ -9,6 +10,7 @@ import { SearchIcon } from "@/shared/ui/icons";
 // On a results page it shows what was searched
 export function SearchBox() {
   const pathname = usePathname();
+  const t = useT();
   const params = useSearchParams();
   const onJobs = pathname.startsWith("/jobs");
   const query = pathname === "/search" || onJobs ? params.get("q") ?? "" : "";
@@ -22,7 +24,7 @@ export function SearchBox() {
         name="q"
         type="search"
         defaultValue={query}
-        placeholder={onJobs ? "Describe the job you want" : "Search"}
+        placeholder={t(onJobs ? "Describe the job you want" : "Search")}
         aria-label={onJobs ? "Search jobs by title, company or city" : "Search people by name or headline"}
         className="min-w-0 flex-1 bg-transparent outline-none placeholder:text-muted-foreground"
       />

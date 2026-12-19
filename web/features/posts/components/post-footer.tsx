@@ -9,6 +9,7 @@ import { reactPost } from "../actions";
 import { LikeButton } from "./like-button";
 import { ReactionIcon } from "./reactions";
 import { CommentList } from "./comment-list";
+import { useT } from "@/shared/lib/i18n-client";
 
 type Likes = { reaction: Reaction | null; count: number; top: Reaction[] };
 
@@ -22,6 +23,7 @@ function nextLikes(now: Likes, type: Reaction): Likes {
 // bottom of a card, LinkedIn 2026 style: like, comment, repost and send icons with counts on the left, the reaction icons on the right,
 // and the comments under it once opened
 export function PostFooter({ post, me }: { post: Post; me: UserCard }) {
+  const t = useT();
   const [commentsOpen, setCommentsOpen] = useState(false);
   // useOptimistic: the icon and the number change at once; revalidatePath brings the real ones after
   const [likes, react] = useOptimistic<Likes, Reaction>(
@@ -42,7 +44,7 @@ export function PostFooter({ post, me }: { post: Post; me: UserCard }) {
     <>
       <div className="mt-1 flex items-center gap-1 px-2 py-1">
         <LikeButton reaction={likes.reaction} count={likes.count} onReact={onReact} />
-        <button type="button" onClick={() => setCommentsOpen(!commentsOpen)} className={action} aria-label="Comment">
+        <button type="button" onClick={() => setCommentsOpen(!commentsOpen)} className={action} aria-label={t("Comment")}>
           <CommentIcon className="size-5" />
           {post.commentsCount > 0 && <span>{post.commentsCount}</span>}
         </button>

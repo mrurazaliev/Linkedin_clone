@@ -5,10 +5,12 @@ import { ApplyButton } from "./apply-modal";
 import { CompanyLogo, postedAgo } from "./job-card";
 import { JobMenu } from "./job-menu";
 import { SaveButton } from "./save-button";
+import { getT } from "@/shared/lib/i18n-server";
 
 // the right side of /jobs (or the whole page on a phone), like LinkedIn: company with "…", title,
 // "Dushanbe · 4d ago · 16 people clicked apply", the pills, Apply and Save, then the description
-export function JobDetails({ job }: { job: Job }) {
+export async function JobDetails({ job }: { job: Job }) {
+  const t = await getT();
   return (
     <article className="p-4 sm:p-6">
       <div className="flex items-center gap-2">
@@ -33,12 +35,12 @@ export function JobDetails({ job }: { job: Job }) {
         <SaveButton key={job.id} jobId={job.id} saved={job.saved} />
       </div>
 
-      <h2 className="mt-6 text-xl font-semibold">About the job</h2>
+      <h2 className="mt-6 text-xl font-semibold">{t("About the job")}</h2>
       <p className="mt-2 whitespace-pre-line">{job.description}</p>
 
       {job.requirements.length > 0 && (
         <>
-          <h2 className="mt-6 text-xl font-semibold">Requirements</h2>
+          <h2 className="mt-6 text-xl font-semibold">{t("Requirements")}</h2>
           <ul className="mt-2 list-disc space-y-1 pl-5">
             {job.requirements.map((requirement) => <li key={requirement}>{requirement}</li>)}
           </ul>

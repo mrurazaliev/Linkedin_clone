@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Card } from "@/shared/ui/card";
 import { CalendarIcon, ChevronDownIcon, GroupIcon, NewsletterIcon, PageIcon } from "@/shared/ui/icons";
 import { cn } from "@/shared/lib/utils";
+import { useT } from "@/shared/lib/i18n-client";
 
 type Props = {
   invitesSent: number;
@@ -16,23 +17,24 @@ type Props = {
 // the left card of /network, like LinkedIn's "Network overview": three big counts on top,
 // then the other sections (we have none of them yet, so they show 0). "Show less" folds the rows away
 export function NetworkOverview({ invitesSent, connections, following, tab }: Props) {
+  const t = useT();
   const [open, setOpen] = useState(true);
 
   return (
     <Card className="overflow-hidden">
-      <h1 className="px-4 pt-3 pb-2 text-base font-semibold">Network overview</h1>
+      <h1 className="px-4 pt-3 pb-2 text-base font-semibold">{t("Network overview")}</h1>
       <div className="grid grid-cols-3 border-b pb-3 text-center">
-        <Count href="/network?tab=invitations&view=sent" value={invitesSent} label="Invites sent" active={tab === "invitations"} />
-        <Count href="/network?tab=connections" value={connections} label="Connections" active={tab === "connections"} />
-        <Count href="/network?tab=following" value={following} label="Following" active={tab === "following"} />
+        <Count href="/network?tab=invitations&view=sent" value={invitesSent} label={t("Invites sent")} active={tab === "invitations"} />
+        <Count href="/network?tab=connections" value={connections} label={t("Connections")} active={tab === "connections"} />
+        <Count href="/network?tab=following" value={following} label={t("Following")} active={tab === "following"} />
       </div>
 
       {open && (
         <ul className="py-1 text-muted-foreground">
-          <Row href="/network?tab=groups" Icon={GroupIcon} label="Groups" active={tab === "groups"} />
-          <Row href="/network?tab=events" Icon={CalendarIcon} label="Events" active={tab === "events"} />
-          <Row href="/network?tab=pages" Icon={PageIcon} label="Pages" active={tab === "pages"} />
-          <Row href="/network?tab=newsletters" Icon={NewsletterIcon} label="Newsletters" active={tab === "newsletters"} />
+          <Row href="/network?tab=groups" Icon={GroupIcon} label={t("Groups")} active={tab === "groups"} />
+          <Row href="/network?tab=events" Icon={CalendarIcon} label={t("Events")} active={tab === "events"} />
+          <Row href="/network?tab=pages" Icon={PageIcon} label={t("Pages")} active={tab === "pages"} />
+          <Row href="/network?tab=newsletters" Icon={NewsletterIcon} label={t("Newsletters")} active={tab === "newsletters"} />
         </ul>
       )}
       <button type="button" onClick={() => setOpen(!open)}

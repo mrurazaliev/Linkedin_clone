@@ -7,12 +7,14 @@ import { SiteFooter } from "@/shared/layout/site-footer";
 import { CompanyLogo, placeText, postedAgo } from "./job-card";
 import { FocusSearchButton } from "./focus-search-button";
 import { RecentSearches } from "./recent-searches";
+import { getT } from "@/shared/lib/i18n-server";
 
 type Props = { me: Profile; jobs: Job[] };
 
 // /jobs with no search, like LinkedIn's Jobs home: my card and the job menu on the left;
 // recent searches, "Search for jobs" and the newest jobs on the right
-export function JobsHome({ me, jobs }: Props) {
+export async function JobsHome({ me, jobs }: Props) {
+  const t = await getT();
   const trackerCount = jobs.filter((job) => job.saved || job.applied).length;
 
   return (
@@ -20,8 +22,8 @@ export function JobsHome({ me, jobs }: Props) {
       <aside className="space-y-2 lg:sticky lg:top-[68px]">
         <div className="hidden lg:block"><ProfileMini me={me} /></div>
         <Card className="py-2">
-          <MenuRow href="/jobs?all=1" Icon={ListIcon} label="All jobs" count={jobs.length} />
-          <MenuRow href="/jobs?tracker=1" Icon={BookmarkIcon} label="Job tracker" count={trackerCount} />
+          <MenuRow href="/jobs?all=1" Icon={ListIcon} label={t("All jobs")} count={jobs.length} />
+          <MenuRow href="/jobs?tracker=1" Icon={BookmarkIcon} label={t("Job tracker")} count={trackerCount} />
         </Card>
         <div className="hidden lg:block"><SiteFooter /></div>
       </aside>
@@ -31,13 +33,13 @@ export function JobsHome({ me, jobs }: Props) {
 
         <Card className="flex flex-col items-center px-6 py-10 text-center">
           <BriefcaseArt className="h-16 w-20" />
-          <h2 className="mt-4 text-2xl font-semibold">Search for jobs</h2>
-          <p className="mt-1 text-base">Start a search and we’ll share opportunities that meet your search criteria.</p>
+          <h2 className="mt-4 text-2xl font-semibold">{t("Search for jobs")}</h2>
+          <p className="mt-1 text-base">{t("Start a search and we’ll share opportunities that meet your search criteria.")}</p>
           <FocusSearchButton />
         </Card>
 
         <Card>
-          <h2 className="px-6 pt-5 text-xl font-semibold">Top job picks for you</h2>
+          <h2 className="px-6 pt-5 text-xl font-semibold">{t("Top job picks for you")}</h2>
           <p className="px-6 text-muted-foreground">Based on the newest jobs on the site</p>
           <ul className="mt-2 divide-y">
             {jobs.slice(0, 4).map((job) => (

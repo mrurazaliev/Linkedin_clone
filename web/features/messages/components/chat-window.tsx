@@ -12,6 +12,7 @@ import { CloseIcon, DotsIcon, ImageIcon, StarIcon, StarSolidIcon, UserIcon } fro
 import { TooltipButton } from "@/shared/ui/tooltip-button";
 import { loadMessages, sendMessage, toggleStar } from "../actions";
 import { DayLine, MessageRow } from "./message-row";
+import { useT } from "@/shared/lib/i18n-client";
 
 const POLL_MS = 4000; // docs/tz.md §3.10: the chat refreshes every 4 seconds
 
@@ -27,6 +28,7 @@ function sameDay(a: string, b: string) {
 // The open chat. The first messages come from the page (server); then every 4 s we ask the server
 // for the whole list again and replace ours with it, so nothing is ever shown twice.
 export function ChatWindow({ user, me, initial }: { user: UserCard; me: UserCard; initial: Chat }) {
+  const t = useT();
   const [messages, setMessages] = useState<Message[]>(initial.messages);
   const [starred, setStarred] = useState(initial.starred);
   const [photo, setPhoto] = useState(""); // a picture picked for the next message
@@ -158,7 +160,7 @@ export function ChatWindow({ user, me, initial }: { user: UserCard; me: UserCard
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-56 rounded-lg py-2 shadow-[0_0_0_1px_rgba(0,0,0,0.08),0_4px_12px_rgba(0,0,0,0.15)]">
             <DropdownMenuItem asChild className="gap-3 rounded-none px-4 py-2.5 font-semibold">
-              <Link href={`/profile/${user.id}`}><UserIcon className="size-5" /> View profile</Link>
+              <Link href={`/profile/${user.id}`}><UserIcon className="size-5" /> {t("View profile")}</Link>
             </DropdownMenuItem>
             <DropdownMenuItem onSelect={star} className="gap-3 rounded-none px-4 py-2.5 font-semibold">
               {starred ? <StarSolidIcon className="size-5" /> : <StarIcon className="size-5" />} {starred ? "Unstar" : "Star"}
@@ -215,7 +217,7 @@ export function ChatWindow({ user, me, initial }: { user: UserCard; me: UserCard
             value={text}
             onChange={(event) => setText(event.target.value)}
             onKeyDown={onKeyDown}
-            placeholder="Write a message…"
+            placeholder={t("Write a message…")}
             aria-label="Write a message"
             rows={3}
             maxLength={2000}
@@ -227,7 +229,7 @@ export function ChatWindow({ user, me, initial }: { user: UserCard; me: UserCard
             </TooltipButton>
             <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={onPhoto} className="hidden" />
             <span className="ml-auto hidden text-xs text-muted-foreground sm:inline">Enter to send · Shift+Enter for a new line</span>
-            <Button type="submit" disabled={!text.trim() && !photo} className="ml-2">Send</Button>
+            <Button type="submit" disabled={!text.trim() && !photo} className="ml-2">{t("Send")}</Button>
           </div>
         </form>
       ) : (

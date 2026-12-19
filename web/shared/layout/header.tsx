@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Me } from "@/shared/api/types";
+import { getT } from "@/shared/lib/i18n-server";
 import { Logo } from "@/shared/ui/logo";
 import { CaretDownIcon, GridIcon, PremiumIcon, SearchIcon } from "@/shared/ui/icons";
 import { NavLinks } from "./nav-links";
@@ -34,16 +35,17 @@ export function Header({ user, search, badge }: Props) {
 
 // "For Business ▾" and "Try Premium" on the right of LinkedIn's header (wide screens only).
 // We have no business or premium pages, so they are only shown
-function BusinessLinks() {
+async function BusinessLinks() {
+  const t = await getT();
   return (
     <div className="hidden h-[52px] items-center xl:flex">
       <span className="flex w-24 flex-col items-center justify-center border-l text-xs text-muted-foreground">
         <GridIcon className="size-6" />
-        <span className="flex items-center">For Business <CaretDownIcon className="size-3" /></span>
+        <span className="flex items-center">{t("For Business")} <CaretDownIcon className="size-3" /></span>
       </span>
       <span className="flex items-center gap-1.5 px-2 text-xs whitespace-nowrap text-[#915907]">
         <PremiumIcon className="size-5 shrink-0" />
-        Try Premium for $0
+        {t("Try Premium for $0")}
       </span>
     </div>
   );

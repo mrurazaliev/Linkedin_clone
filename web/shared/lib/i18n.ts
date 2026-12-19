@@ -1,0 +1,70 @@
+// The site's language: English (default) or Russian, picked in Settings → Language and kept in the "lang" cookie.
+// Texts are written in English in the code; t("Home") looks the Russian up here. A text with no entry stays English,
+// and what people write (posts, messages, names) is never translated.
+export type Lang = "en" | "ru";
+export const LANG_COOKIE = "lang";
+export const LANGS: { value: Lang; label: string }[] = [
+  { value: "en", label: "English (English)" },
+  { value: "ru", label: "Русский (Russian)" },
+];
+
+const RU: Record<string, string> = {
+  // header and menus
+  Home: "Главная", Network: "Сеть", Jobs: "Вакансии", Messaging: "Сообщения", Notifications: "Уведомления",
+  More: "Ещё", Me: "Я", Search: "Поиск", "For Business": "Для бизнеса", "Try Premium for $0": "Premium за 0 $",
+  "Describe the job you want": "Опишите работу, которую ищете", "View profile": "Посмотреть профиль",
+  "Settings & Privacy": "Настройки и конфиденциальность", Help: "Справка", Language: "Язык", "Sign out": "Выйти",
+  "Search people": "Поиск людей", Invitations: "Приглашения", "Following & followers": "Подписки и подписчики",
+  Groups: "Группы", Events: "Мероприятия", Pages: "Страницы", Newsletters: "Рассылки",
+  // footer
+  About: "О нас", Accessibility: "Специальные возможности", "Help Center": "Справочный центр",
+  "Privacy & Terms": "Конфиденциальность и условия", "Ad Choices": "Настройки рекламы", Advertising: "Реклама",
+  "Business Services": "Услуги для бизнеса", "Get the app": "Скачать приложение",
+  // feed
+  "Start a post": "Создать публикацию", Video: "Видео", Photo: "Фото", "Write article": "Написать статью",
+  Like: "Нравится", Comment: "Комментировать", Repost: "Репост", Send: "Отправить", Post: "Опубликовать",
+  "People you may know": "Возможно, вы знакомы", Connections: "Контакты", Connect: "Связаться",
+  Pending: "Ожидание", Follow: "Отслеживать", Following: "Вы отслеживаете", Message: "Сообщение",
+  "Add a comment…": "Добавить комментарий…", "Add a reply…": "Добавить ответ…", Reply: "Ответить",
+  "Most relevant": "Самые релевантные", "Most recent": "Самые новые", "Share your thoughts…": "Чем вы хотите поделиться?",
+  "Post to Anyone": "Видят все", "Post to Connections": "Видят контакты", "Comments: Anyone": "Комментарии: все",
+  "Repost with your thoughts": "Репост с вашими мыслями",
+  // network
+  "Network overview": "Обзор сети", "Invites sent": "Отправлено", "Show less": "Свернуть", "Show more": "Показать ещё",
+  "Manage invitations": "Управление приглашениями", Received: "Полученные", Sent: "Отправленные",
+  Ignore: "Пропустить", Accept: "Принять", Withdraw: "Отозвать", Manage: "Управлять", "Show all": "Показать все",
+  "No pending invitations": "Нет новых приглашений", "People you may know based on your recent activity": "Возможно, вы знакомы: на основе вашей недавней активности",
+  Followers: "Подписчики", Remove: "Удалить",
+  // jobs
+  "Recent job searches": "Недавние поиски вакансий", Clear: "Очистить", "Search for jobs": "Поиск вакансий",
+  "Start a search and we’ll share opportunities that meet your search criteria.": "Начните поиск, и мы покажем подходящие вакансии.",
+  "Search now": "Искать", "Top job picks for you": "Лучшие вакансии для вас", "All jobs": "Все вакансии",
+  "Job tracker": "Отслеживание вакансий", "Date posted": "Дата публикации", Company: "Компания",
+  "Workplace type": "Тип места работы", "Experience level": "Уровень опыта", "Employment type": "Тип занятости",
+  "Under 10 applicants": "Меньше 10 откликов", "Clear all": "Сбросить все", Apply: "Откликнуться", Applied: "Отклик отправлен",
+  Save: "Сохранить", Saved: "Сохранено", Viewed: "Просмотрено", "About the job": "О вакансии", Requirements: "Требования",
+  "Get job alerts for this search": "Получать уведомления о вакансиях", Any: "Любой",
+  // messaging
+  "Search messages": "Поиск сообщений", Focused: "Отсортированные", Other: "Другие", Unread: "Непрочитанные",
+  Starred: "Помеченные", "Write a message…": "Напишите сообщение…", "Choose a conversation to start messaging.": "Выберите беседу, чтобы начать переписку.",
+  TODAY: "СЕГОДНЯ", YESTERDAY: "ВЧЕРА",
+  // notifications
+  All: "Все", "My posts": "Мои публикации", Mentions: "Упоминания", "Mark all as read": "Отметить все как прочитанные",
+  "Manage notifications": "Управление уведомлениями",
+  // profile
+  "Open to": "Открыт к", "Add profile section": "Добавить раздел", Experience: "Опыт работы", Education: "Образование",
+  Skills: "Навыки", Languages: "Языки", "Contact info": "Контактные сведения", "Edit intro": "Изменить вступление",
+  // settings
+  Settings: "Настройки", "Account preferences": "Настройки аккаунта", "Sign in & security": "Вход и безопасность",
+  "Select the language you use on Linkup": "Выберите язык, который вы используете в Linkup",
+  "Account access": "Доступ к аккаунту", "Email address": "Адрес эл. почты", "Change password": "Сменить пароль",
+  "Where you’re signed in": "Где выполнен вход", "Sign out of all sessions": "Выйти из всех сеансов",
+  "Current password": "Текущий пароль", "New password": "Новый пароль", "Save password": "Сохранить пароль",
+  "Password changed": "Пароль изменён", Back: "Назад",
+  // sign in
+  "Sign in": "Вход", "Join now": "Присоединиться", Email: "Эл. почта", Password: "Пароль",
+};
+
+export function translate(lang: Lang, text: string) {
+  return lang === "ru" ? RU[text] ?? text : text;
+}

@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import jwt from 'jsonwebtoken';
-import { one, transaction } from '../db.js';
+import { one, q, transaction } from '../db.js';
 import {
   hashPassword, checkPassword, signAccessToken, signRefreshToken, verifyRefreshToken, hashToken, requireAuth, USER_CARD,
 } from '../auth.js';
@@ -104,5 +104,40 @@ auth.post('/refresh', async (req, res) => {
 auth.post('/logout', async (req, res) => {
   const token = String(req.body.refreshToken ?? '');
   if (token) await one('DELETE FROM refresh_tokens WHERE token_hash = $1', [hashToken(token)]);
+  res.status(204).end();
+});
+
+// ---------- Settings → Sign in & security ----------
+
+// "Change password": the current one first, so a stranger at an open laptop can't change it
+auth.put('/password', requireAuth, async (req, res) => {
+  const current = String(req.body.currentPassword ?? '');
+  const next = String(req.body.newPassword ?? '');
+  const errors = {};
+  if (!current) errors.currentPassword = 'Enter your current password';
+  if (next.length < 6) errors.newPassword = 'Use at least 6 characters';
+  if (Object.keys(errors).length) throw new HttpError(400, 'Check the form', errors);
+
+  const user = await one('SELECT password_hash AS "passwordHash" FROM users WHERE id = $1', [req.userId]);
+  if (!(await checkPassword(current, user.passwordHash))) {
+    throw new HttpError(400, 'Check the form', { currentPassword: 'This is not your current password' });
+  }
+  await one('UPDATE users SET password_hash = $2 WHERE id = $1', [req.userId, await hashPassword(next)]);
+  res.json({ ok: true });
+});
+
+// "Where you're signed in": one row per refresh token that still works (one per browser that logged in)
+auth.get('/sessions', requireAuth, async (req, res) => {
+  const rows = await q(
+    `SELECT id, created_at AS "createdAt", expires_at AS "expiresAt" FROM refresh_tokens
+     WHERE user_id = $1 AND revoked_at IS NULL AND expires_at > now() ORDER BY created_at DESC`,
+    [req.userId],
+  );
+  res.json(rows);
+});
+
+// "Sign out of all sessions": every refresh token goes, so no browser gets new tokens (access tokens run out in 15 min)
+auth.delete('/sessions', requireAuth, async (req, res) => {
+  await q('DELETE FROM refresh_tokens WHERE user_id = $1', [req.userId]);
   res.status(204).end();
 });

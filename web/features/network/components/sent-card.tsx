@@ -6,9 +6,11 @@ import { fullName, timeAgo } from "@/shared/lib/format";
 import { Avatar } from "@/shared/ui/avatar";
 import { Button } from "@/shared/ui/button";
 import { removeConnection } from "../actions";
+import { useT } from "@/shared/lib/i18n-client";
 
 // one request I sent that waits for an answer ("Invitations → Sent"). Withdraw deletes it
 export function SentCard({ request }: { request: Connection }) {
+  const t = useT();
   const sent = timeAgo(request.createdAt);
 
   return (
@@ -22,7 +24,7 @@ export function SentCard({ request }: { request: Connection }) {
         </span>
       </Link>
       <form action={removeConnection.bind(null, request.id)}>
-        <Button type="submit" variant="ghost">Withdraw</Button>
+        <Button type="submit" variant="ghost">{t("Withdraw")}</Button>
       </form>
     </li>
   );

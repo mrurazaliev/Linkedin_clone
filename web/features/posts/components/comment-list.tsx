@@ -12,6 +12,7 @@ import { Skeleton } from "@/shared/ui/skeleton";
 import { deleteComment, likeComment, loadComments } from "../actions";
 import { CommentForm } from "./comment-form";
 import { ReactionIcon } from "./reactions";
+import { useT } from "@/shared/lib/i18n-client";
 
 type Sort = "relevant" | "recent";
 
@@ -32,6 +33,7 @@ function sorted(list: Comment[], sort: Sort) {
 
 // opens under a card: my comment box, "Most relevant ▾", then the comments with their replies under them
 export function CommentList({ postId, commentsCount, me, canComment, commentsSetting }: Props) {
+  const t = useT();
   const [comments, setComments] = useState<Comment[] | null>(null);
   const [error, setError] = useState("");
   const [sort, setSort] = useState<Sort>("relevant");
@@ -92,11 +94,11 @@ export function CommentList({ postId, commentsCount, me, canComment, commentsSet
           </DropdownMenuTrigger>
           <DropdownMenuContent align="start" className="w-64 rounded-lg p-0 py-1">
             <DropdownMenuItem onSelect={() => setSort("relevant")} className="flex-col items-start gap-0 rounded-none px-4 py-2">
-              <span className="font-semibold">Most relevant</span>
+              <span className="font-semibold">{t("Most relevant")}</span>
               <span className="text-xs text-muted-foreground">See the most liked comments first</span>
             </DropdownMenuItem>
             <DropdownMenuItem onSelect={() => setSort("recent")} className="flex-col items-start gap-0 rounded-none px-4 py-2">
-              <span className="font-semibold">Most recent</span>
+              <span className="font-semibold">{t("Most recent")}</span>
               <span className="text-xs text-muted-foreground">See all comments, the newest first</span>
             </DropdownMenuItem>
           </DropdownMenuContent>
@@ -140,6 +142,7 @@ type ItemProps = {
 
 // one comment: photo, name, "19h · headline", "…" menu, the text, then 👍 count and reply, and the like icon on the right
 function CommentItem({ comment, small, onLike, onDelete, onReply }: ItemProps) {
+  const t = useT();
   return (
     <div className="flex gap-2">
       <Link href={`/profile/${comment.author.id}`} className="shrink-0">
@@ -185,7 +188,7 @@ function CommentItem({ comment, small, onLike, onDelete, onReply }: ItemProps) {
             {comment.likesCount > 0 && <span>{comment.likesCount}</span>}
           </button>
           {onReply && (
-            <button type="button" onClick={() => onReply(comment)} aria-label="Reply" className="flex h-8 items-center rounded px-1.5 hover:bg-black/8">
+            <button type="button" onClick={() => onReply(comment)} aria-label={t("Reply")} className="flex h-8 items-center rounded px-1.5 hover:bg-black/8">
               <CommentIcon className="size-5" />
             </button>
           )}

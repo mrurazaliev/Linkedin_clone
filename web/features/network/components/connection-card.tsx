@@ -6,9 +6,11 @@ import { fullName } from "@/shared/lib/format";
 import { Avatar } from "@/shared/ui/avatar";
 import { Button, buttonVariants } from "@/shared/ui/button";
 import { removeConnection } from "../actions";
+import { useT } from "@/shared/lib/i18n-client";
 
 // one of my connections: open the profile, write to them, or remove them (asks first)
 export function ConnectionCard({ connection }: { connection: Connection }) {
+  const t = useT();
   const { user } = connection;
 
   return (
@@ -25,9 +27,9 @@ export function ConnectionCard({ connection }: { connection: Connection }) {
           action={removeConnection.bind(null, connection.id)}
           onSubmit={(event) => !confirm(`Remove ${fullName(user)} from your connections?`) && event.preventDefault()}
         >
-          <Button type="submit" variant="ghost">Remove</Button>
+          <Button type="submit" variant="ghost">{t("Remove")}</Button>
         </form>
-        <Link href={`/messages?with=${user.id}`} className={buttonVariants({ variant: "outline" })}>Message</Link>
+        <Link href={`/messages?with=${user.id}`} className={buttonVariants({ variant: "outline" })}>{t("Message")}</Link>
       </div>
     </li>
   );

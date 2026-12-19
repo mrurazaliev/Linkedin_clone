@@ -8,8 +8,10 @@ import type { Profile, UserCard } from "@/shared/api/types";
 import { buttonVariants } from "@/shared/ui/button";
 import { Card, CardTitle } from "@/shared/ui/card";
 import { SiteFooter } from "@/shared/layout/site-footer";
+import { getT } from "@/shared/lib/i18n-server";
 
 export default async function ProfilePage({ params }: { params: Promise<{ id: string }> }) {
+  const t = await getT();
   const { id } = await params;
   const [me, profile, suggestions] = await Promise.all([
     requireUser(),
@@ -26,7 +28,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
 
         {(isMe || profile.about) && (
           <Card className="p-4 sm:p-6">
-            <CardTitle>About</CardTitle>
+            <CardTitle>{t("About")}</CardTitle>
             {profile.about ? (
               <p className="mt-2 whitespace-pre-line">{profile.about}</p>
             ) : (
@@ -43,7 +45,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
 
       <aside className="hidden lg:block">
         <Card className="p-4">
-          <CardTitle className="text-base">People you may know</CardTitle>
+          <CardTitle className="text-base">{t("People you may know")}</CardTitle>
           <PeopleYouMayKnow people={suggestions.filter((person) => person.id !== profile.id)} layout="list" />
         </Card>
         <SiteFooter />
@@ -54,12 +56,13 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
 
 // someone else's profile: the buttons depend on the connection between us
 // LinkedIn: "Message" + "More" when connected, otherwise Connect / Accept / Pending + "More"
-function ConnectionActions({ profile }: { profile: Profile }) {
+async function ConnectionActions({ profile }: { profile: Profile }) {
+  const t = await getT();
   const { connection } = profile;
   if (connection?.status === "accepted") {
     return (
       <>
-        <Link href={`/messages?with=${profile.id}`} className={buttonVariants({ size: "md" })}>Message</Link>
+        <Link href={`/messages?with=${profile.id}`} className={buttonVariants({ size: "md" })}>{t("Message")}</Link>
         <ProfileMoreMenu connectionId={connection.id} />
       </>
     );

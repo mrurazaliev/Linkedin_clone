@@ -74,6 +74,9 @@ await createNotification({ userId, type, fromUserId, postId }, db)
 | POST | /auth/refresh | `{ refreshToken }` | `{ accessToken, refreshToken }`, a new pair; the old refresh token stops working (10 s of grace); 401 if expired, revoked or already used |
 | POST | /auth/logout | `{ refreshToken }` | `204`; the refresh token is deleted from the database |
 | GET | /auth/me | | `user` (UserCard + email) |
+| PUT | /auth/password | `{ currentPassword, newPassword }` | `{ ok: true }`; 400 with `errors.currentPassword` ("This is not your current password") or `errors.newPassword` (under 6 characters) |
+| GET | /auth/sessions | | `{ id, createdAt, expiresAt }[]`: refresh tokens that still work ("Where you're signed in") |
+| DELETE | /auth/sessions | | `204`; every refresh token of mine is deleted ("Sign out of all sessions") |
 
 Tokens (docs/tz.md → «Токены»): `accessToken` is a JWT for 15 min (`JWT_ACCESS_TTL`) that goes in `Authorization: Bearer`. `refreshToken` is a JWT for 7 days (`JWT_REFRESH_TTL`), only for `/auth/refresh` and `/auth/logout`; the table `refresh_tokens` keeps its sha256 hash. A refresh token in `Authorization` gives 401.
 
@@ -84,7 +87,7 @@ Field errors: `400 { message, errors: { email: "..." } }` so the form can show e
 | Method | Path | Body | Answer |
 |---|---|---|---|
 | GET | /users/:id | | `Profile`; 404 |
-| PUT | /users/me | `{ firstName, lastName, headline, location, about, avatarUrl, coverUrl }` | `Profile` |
+| PUT | /users/me | `{ firstName, lastName, headline, location, about, avatarUrl, coverUrl }` | `Profile`. A picture is an http(s) link or one picked on the computer as `data:image/...;base64` (up to ~2 MB) |
 | GET | /users/search?q= | | `UserCard[]`, match in first + last name or headline, case-insensitive, without me; empty `q` → `[]` |
 | GET | /users/suggestions | | up to 8 `UserCard & { mutualCount, requestId }`, not me, no connection with me yet. A request I sent and they haven't answered keeps the person in the list with `requestId` = that request (the card says "Pending"); otherwise `requestId` is null. mutualCount = people connected to both of us |
 | POST | /users/me/experience | `Experience` without id | `Profile` |
@@ -94,6 +97,10 @@ Field errors: `400 { message, errors: { email: "..." } }` so the form can show e
 | DELETE | /users/me/education/:eduId | | `Profile` |
 | POST | /users/me/skills | `{ skill }` | `Profile`; 400 if already there |
 | DELETE | /users/me/skills | `{ skill }` | `Profile` |
+| POST | /users/me/languages | `{ name, level }` | `Profile`; level is one of Elementary, Limited working, Professional working, Full professional, Native or bilingual; 400 if already there |
+| DELETE | /users/me/languages/:langId | | `Profile` |
+
+`Profile` has `languages: { id, name, level }[]` too.
 
 `/users/search` and `/users/suggestions` are mounted before `/users/:id`.
 
@@ -166,28 +173,34 @@ One way, no approval (unlike a connection).
 
 ```ts
 type Job = { id: number; title: string; company: string; location: string; type: "remote" | "office" | "hybrid";
-  description: string; requirements: string[]; createdAt: string; applied: boolean };
+  employmentType: "full-time" | "part-time" | "contract" | "internship"; level: "internship" | "entry" | "associate" | "mid-senior";
+  description: string; requirements: string[]; createdAt: string;
+  applied: boolean; saved: boolean; viewed: boolean; applicantsCount: number }; // "16 people clicked apply"
+// The search and its filters (q, type, level, employment, posted, company, few, tracker) are applied on the web page (features/jobs/filters.ts)
 ```
 
 | Method | Path | Body | Answer |
 |---|---|---|---|
 | GET | /jobs | | `Job[]` newest first (without `description` is fine) |
-| GET | /jobs/:id | | `Job`; 404 |
+| GET | /jobs/:id | | `Job`; 404. Opening it marks the job "Viewed" for me |
+| POST | /jobs/:id/save | | `{ saved }`: saves the job, or takes it back ("Save" / "Saved", the Job tracker) |
 | POST | /jobs/:id/apply | `{ coverLetter, cvUrl }` | `201 { ok: true }`; 400 "You already applied" |
 
 ### Messages (D2, 11-messaging)
 
 ```ts
-type Conversation = { user: UserCard; lastMessage: { text: string; createdAt: string; mine: boolean }; unread: number };
-type Message = { id: number; text: string; createdAt: string; mine: boolean; read: boolean };
+type Conversation = { user: UserCard; lastMessage: { text: string; createdAt: string; mine: boolean }; unread: number;
+  starred: boolean; connected: boolean }; // for the Starred, Connections and InMail filters
+type Message = { id: number; text: string; imageUrl: string; createdAt: string; mine: boolean; read: boolean }; // imageUrl "" = no photo
 ```
 
 | Method | Path | Body | Answer |
 |---|---|---|---|
 | GET | /conversations | | `Conversation[]` newest last message first |
-| GET | /conversations/:userId/messages | | `{ messages: Message[], canSend: boolean }` oldest first; marks theirs as read. History stays readable after the connection is removed; `canSend` is false then |
+| GET | /conversations/:userId/messages | | `{ messages: Message[], canSend: boolean, starred: boolean }` oldest first; marks theirs as read. History stays readable after the connection is removed; `canSend` is false then |
 | GET | /conversations/unread | | `{ unread: number }` all unread messages to me, for the badge on the Messaging icon (bonus, not built yet) |
-| POST | /conversations/:userId/messages | `{ text }` | `201 Message`; 403 "You can only message your connections" |
+| POST | /conversations/:userId/messages | `{ text?, imageUrl? }` (one is needed; imageUrl = data:image up to ~2 MB) | `201 Message`; 403 "You can only message your connections" |
+| POST | /conversations/:userId/star | | `{ starred }`: stars the chat, or takes the star off |
 
 ### Notifications (D2, 12-notifications)
 

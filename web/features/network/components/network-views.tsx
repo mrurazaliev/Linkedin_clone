@@ -11,11 +11,13 @@ import { FollowButton } from "./follow-button";
 import { PeopleYouMayKnow } from "./people-you-may-know";
 import { RequestCard } from "./request-card";
 import { SentCard } from "./sent-card";
+import { getT } from "@/shared/lib/i18n-server";
 
 // the right side of /network, one view per ?tab=
 
 // default view: a short invitations card, then the suggestions grid
-export function GrowView({ requests, suggestions }: { requests: Connection[]; suggestions: Suggestion[] }) {
+export async function GrowView({ requests, suggestions }: { requests: Connection[]; suggestions: Suggestion[] }) {
+  const t = await getT();
   return (
     <>
       <Card className="p-4">
@@ -23,7 +25,7 @@ export function GrowView({ requests, suggestions }: { requests: Connection[]; su
           <>
             <div className="flex items-center justify-between">
               <CardTitle className="text-base">Invitations ({requests.length})</CardTitle>
-              <Link href="/network?tab=invitations" className="font-semibold text-muted-foreground hover:underline">Show all</Link>
+              <Link href="/network?tab=invitations" className="font-semibold text-muted-foreground hover:underline">{t("Show all")}</Link>
             </div>
             <ul className="mt-1 divide-y">
               {requests.slice(0, 3).map((request) => <RequestCard key={request.id} request={request} />)}
@@ -31,14 +33,14 @@ export function GrowView({ requests, suggestions }: { requests: Connection[]; su
           </>
         ) : (
           <div className="flex items-center justify-between">
-            <p className="text-muted-foreground">No pending invitations</p>
-            <Link href="/network?tab=invitations" className="font-semibold text-muted-foreground hover:underline">Manage</Link>
+            <p className="text-muted-foreground">{t("No pending invitations")}</p>
+            <Link href="/network?tab=invitations" className="font-semibold text-muted-foreground hover:underline">{t("Manage")}</Link>
           </div>
         )}
       </Card>
 
       <Card className="p-4">
-        <CardTitle className="mb-3 text-base font-normal">People you may know based on your recent activity</CardTitle>
+        <CardTitle className="mb-3 text-base font-normal">{t("People you may know based on your recent activity")}</CardTitle>
         <PeopleYouMayKnow people={suggestions} />
       </Card>
     </>
@@ -61,11 +63,12 @@ export function ConnectionsView({ connections }: { connections: Connection[] }) 
 }
 
 // "Received" (Ignore / Accept) and "Sent" (Withdraw) tabs, like LinkedIn's Manage invitations
-export function InvitationsView({ requests, sent, view }: { requests: Connection[]; sent: Connection[]; view?: string }) {
+export async function InvitationsView({ requests, sent, view }: { requests: Connection[]; sent: Connection[]; view?: string }) {
+  const t = await getT();
   const showSent = view === "sent";
   return (
     <Card>
-      <CardTitle className="p-4 pb-0 text-base">Manage invitations</CardTitle>
+      <CardTitle className="p-4 pb-0 text-base">{t("Manage invitations")}</CardTitle>
       <Tabs
         tabs={[
           { href: "/network?tab=invitations", label: `Received (${requests.length})`, active: !showSent },

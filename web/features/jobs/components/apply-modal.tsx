@@ -7,17 +7,19 @@ import { CheckIcon } from "@/shared/ui/icons";
 import { Field, Input, Textarea } from "@/shared/ui/input";
 import { Modal } from "@/shared/ui/modal";
 import { applyToJob } from "../actions";
+import { useT } from "@/shared/lib/i18n-client";
 
 // "Apply" opens the form; once applied (now or before) it is a disabled "Applied" with a check icon for good
 export function ApplyButton({ jobId, jobTitle, applied }: { jobId: number; jobTitle: string; applied: boolean }) {
+  const t = useT();
   const [open, setOpen] = useState(false);
 
   if (applied) {
-    return <Button size="md" variant="outline" disabled>Applied <CheckIcon className="size-4" /></Button>;
+    return <Button size="md" variant="outline" disabled>{t("Applied")} <CheckIcon className="size-4" /></Button>;
   }
   return (
     <>
-      <Button size="md" onClick={() => setOpen(true)}>Apply</Button>
+      <Button size="md" onClick={() => setOpen(true)}>{t("Apply")}</Button>
       {open && <ApplyModal jobId={jobId} jobTitle={jobTitle} onClose={() => setOpen(false)} />}
     </>
   );

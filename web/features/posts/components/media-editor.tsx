@@ -6,6 +6,7 @@ import { DialogClose, DialogTitle } from "@/shared/ui/dialog";
 import { TooltipButton } from "@/shared/ui/tooltip-button";
 import { CloseIcon, CopyIcon, PencilIcon, PlusIcon, TrashIcon, UserIcon } from "@/shared/ui/icons";
 import { shrinkImage } from "@/shared/lib/image";
+import { useT } from "@/shared/lib/i18n-client";
 
 
 type Props = { imageUrl: string; onDone: (url: string) => void; onBack: () => void };
@@ -13,6 +14,7 @@ type Props = { imageUrl: string; onDone: (url: string) => void; onBack: () => vo
 // LinkedIn's "Editor": empty it asks to choose a file; with a picture it shows it big, "1 of 1" and the
 // small tools on the right. "Next" puts the picture into the post
 export function MediaEditor({ imageUrl, onDone, onBack }: Props) {
+  const t = useT();
   const [picture, setPicture] = useState(imageUrl);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -86,7 +88,7 @@ export function MediaEditor({ imageUrl, onDone, onBack }: Props) {
       {error && <p className="px-6 pb-2 text-sm font-semibold text-danger" role="alert">{error}</p>}
 
       <div className="flex shrink-0 justify-end gap-2 border-t px-6 py-3">
-        <Button variant="outline" size="md" onClick={onBack} className="text-muted-foreground ring-black/60 hover:bg-black/5">Back</Button>
+        <Button variant="outline" size="md" onClick={onBack} className="text-muted-foreground ring-black/60 hover:bg-black/5">{t("Back")}</Button>
         <Button size="md" onClick={() => onDone(picture)} disabled={!picture}>Next</Button>
       </div>
     </>
