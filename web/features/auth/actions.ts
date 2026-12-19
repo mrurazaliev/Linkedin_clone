@@ -57,7 +57,7 @@ export async function register(_: FormState, formData: FormData): Promise<FormSt
   } catch (error) {
     return formError(error, formData);
   }
-  redirect("/feed");
+  redirect("/onboarding");
 }
 
 export async function logout() {

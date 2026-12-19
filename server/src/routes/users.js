@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { one, q } from '../db.js';
 import { requireAuth, USER_CARD } from '../auth.js';
 import { HttpError, validate } from '../http.js';
-import { educationSchema, experienceSchema, languageSchema, profileSchema, skillSchema } from '../schemas.js';
+import { educationSchema, experienceSchema, jobPreferencesSchema, languageSchema, profileSchema, skillSchema } from '../schemas.js';
 
 export const users = Router();
 users.use(requireAuth);
@@ -22,7 +22,9 @@ const EDUCATION = `id, school, field, from_year AS "from", to_year AS "to"`;
 // and the connection between me and this user (for the Connect / Pending / Message button)
 async function profileView(userId, meId) {
   const user = await one(
-    `SELECT ${USER_CARD}, location, about, cover_url AS "coverUrl", skills, created_at AS "createdAt" FROM users WHERE id = $1`,
+    `SELECT ${USER_CARD}, location, about, cover_url AS "coverUrl", skills, created_at AS "createdAt",
+       json_build_object('titles', open_to_titles, 'locations', open_to_locations, 'remote', open_to_remote) AS "openTo"
+     FROM users WHERE id = $1`,
     [userId],
   );
   if (!user) throw new HttpError(404, 'User not found');
@@ -107,6 +109,15 @@ users.put('/me', async (req, res) => {
      WHERE id = $1`,
     [req.userId, form.firstName, form.lastName, form.headline, form.location, form.about, form.avatarUrl, form.coverUrl],
   );
+  res.json(await profileView(req.userId, req.userId));
+});
+
+// "Open to work": the onboarding's "What kind of jobs are you interested in?" and the profile's "Open to" button.
+// { titles: [], locations: [], remote: false } turns it off
+users.put('/me/job-preferences', async (req, res) => {
+  const form = validate(jobPreferencesSchema, req.body);
+  await q('UPDATE users SET open_to_titles = $2, open_to_locations = $3, open_to_remote = $4 WHERE id = $1',
+    [req.userId, form.titles, form.locations, form.remote]);
   res.json(await profileView(req.userId, req.userId));
 });
 

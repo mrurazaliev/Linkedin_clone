@@ -42,7 +42,11 @@ export type Profile = UserCard & {
   connectionsCount: number;
   connection: ConnectionState | null;
   createdAt: string;
+  openTo: JobPreferences; // "Open to work"; empty lists = not looking
 };
+
+// the onboarding's "What kind of jobs are you interested in?"
+export type JobPreferences = { titles: string[]; locations: string[]; remote: boolean };
 
 // one row of the profile's Languages section
 export type Language = { id: number; name: string; level: string };

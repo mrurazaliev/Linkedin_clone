@@ -1,13 +1,13 @@
 import Link from "next/link";
-import type { Profile } from "@/shared/api/types";
+import type { JobPreferences, Profile } from "@/shared/api/types";
 import { fullName } from "@/shared/lib/format";
 import { Avatar } from "@/shared/ui/avatar";
 import { Card } from "@/shared/ui/card";
 import { Button } from "@/shared/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/shared/ui/dropdown-menu";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/shared/ui/tooltip";
 import { EditProfileButton } from "./edit-profile-modal";
 import { PictureEditor } from "./picture-editor";
+import { OpenToButton, OpenToWorkCard } from "./open-to-work";
 import { ContactInfo } from "./contact-info";
 import { ProfileMoreMenu } from "./profile-more-menu";
 import { getLang, getT } from "@/shared/lib/i18n-server";
@@ -52,23 +52,19 @@ export async function ProfileHeader({ profile, isMe, actions }: Props) {
           <p className="mt-1 font-semibold text-primary">{count}</p>
         )}
 
-        <div className="mt-4 flex flex-wrap gap-2">{isMe ? <OwnActions /> : actions}</div>
+        <div className="mt-4 flex flex-wrap gap-2">{isMe ? <OwnActions openTo={profile.openTo} /> : actions}</div>
+        <OpenToWorkCard openTo={profile.openTo} isMe={isMe} />
       </div>
     </Card>
   );
 }
 
-// my own profile, like LinkedIn: "Open to" (shown only), "Add profile section" that jumps to a section, "More"
-async function OwnActions() {
+// my own profile, like LinkedIn: "Open to" (the jobs I want), "Add profile section" that jumps to a section, "More"
+async function OwnActions({ openTo }: { openTo: JobPreferences }) {
   const t = await getT();
   return (
     <>
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <Button size="md" aria-disabled className="cursor-not-allowed">{t("Open to")}</Button>
-        </TooltipTrigger>
-        <TooltipContent>Open to work: coming soon</TooltipContent>
-      </Tooltip>
+      <OpenToButton openTo={openTo} />
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button variant="outline" size="md">{t("Add profile section")}</Button>

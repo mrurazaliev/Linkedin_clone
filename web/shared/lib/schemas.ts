@@ -141,6 +141,22 @@ export const skillSchema = z.object({
   skill: required("Skill is required", 50),
 });
 
+// "What kind of jobs are you interested in?": up to 5 job titles and 5 cities, and "Open to remote"
+const shortList = z.array(text(60, "Keep each one under 60 characters")).max(5, "Choose up to 5").default([])
+  .transform((list) => [...new Set(list.filter(Boolean))]);
+export const jobPreferencesSchema = z.object({
+  titles: shortList,
+  locations: shortList,
+  remote: z.boolean().default(false),
+});
+
+// the onboarding's first step for someone who works: "Most recent job title" and "Most recent company".
+// Saved as an experience that starts this month (web only: the API gets an experienceSchema form)
+export const recentJobSchema = z.object({
+  title: required("Enter your job title", 100),
+  company: required("Enter your company", 100),
+});
+
 export const LANGUAGE_LEVELS = ["Elementary", "Limited working", "Professional working", "Full professional", "Native or bilingual"] as const;
 export const languageSchema = z.object({
   name: required("Language is required", 40, "Keep it under 40 characters"),

@@ -136,6 +136,16 @@ export const educationSchema = z.object({
   to: z.coerce.number('End year must be after the start year').int('End year must be after the start year').max(2100, 'End year must be after the start year'),
 }).refine((e) => e.to >= e.from, { message: 'End year must be after the start year', path: ['to'] });
 
+// "What kind of jobs are you interested in?": up to 5 job titles and 5 cities, and "Open to remote".
+// Empty lists are fine: that means "not looking"
+const shortList = z.array(text(60, 'Keep each one under 60 characters')).max(5, 'Choose up to 5').default([])
+  .transform((list) => [...new Set(list.filter(Boolean))]);
+export const jobPreferencesSchema = z.object({
+  titles: shortList,
+  locations: shortList,
+  remote: z.boolean().default(false),
+});
+
 export const skillSchema = z.object({
   skill: required('Skill is required', 50),
 });
