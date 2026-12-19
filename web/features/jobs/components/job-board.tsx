@@ -6,6 +6,7 @@ import { searchHref, type JobSearch } from "../filters";
 import { JobDetails } from "./job-details";
 import { JobFilters } from "./job-filters";
 import { JobList } from "./job-list";
+import { JobSearchForm } from "./job-search-form";
 import { RememberSearch } from "./recent-searches";
 
 type Props = {
@@ -17,15 +18,16 @@ type Props = {
   companies: string[]; // for the Company filter
 };
 
-// LinkedIn's job search: filter pills on top, "N results", then the list on the left and the chosen job on the right
+// LinkedIn's job search: the search bar and filter pills on top, "N results", then the list on the left and the chosen job on the right
 export function JobBoard({ jobs, selected, view, search, companies }: Props) {
   const hrefs = Object.fromEntries(jobs.map((job) => [job.id, searchHref(search, {}, `/jobs/${job.id}`)]));
-  const title = search.tracker ? "Job tracker: saved and applied" : search.q ? `“${search.q}”` : "All jobs";
+  const title = search.tracker ? "Job tracker: saved and applied" : search.q || search.where ? `“${[search.q, search.where].filter(Boolean).join(", ")}”` : "All jobs";
 
   return (
     <div className="space-y-3">
       <RememberSearch q={search.q ?? ""} />
       <div className={cn("px-3 sm:px-0", view === "details" && "hidden lg:block")}>
+        <JobSearchForm q={search.q} where={search.where} className="mb-3" />
         <JobFilters search={search} companies={companies} />
         <p className="mt-3 text-muted-foreground">
           <span className="font-semibold text-foreground">{title}</span> · {jobs.length} result{jobs.length === 1 ? "" : "s"}
@@ -47,7 +49,7 @@ export function JobBoard({ jobs, selected, view, search, companies }: Props) {
           {view === "details" && (
             <Link href={searchHref(search)} className="block border-b px-4 py-3 font-semibold text-primary hover:underline lg:hidden">← Back to jobs</Link>
           )}
-          {selected ? <JobDetails job={selected} /> : <p className="p-6 text-muted-foreground">Choose a job on the left to see it here.</p>}
+          {selected ? <JobDetails job={selected} pageHref={searchHref(search, {}, `/jobs/${selected.id}/apply`)} /> : <p className="p-6 text-muted-foreground">Choose a job on the left to see it here.</p>}
         </div>
       </Card>
     </div>

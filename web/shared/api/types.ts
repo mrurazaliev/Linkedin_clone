@@ -65,6 +65,9 @@ export type Job = {
   applicantsCount: number; // "16 people clicked apply"
 };
 
+// my application to a job (GET /api/jobs/:id/application), shown on the job page after I applied
+export type JobApplication = { fullName: string; email: string; phone: string; coverLetter: string; resumeName: string; createdAt: string };
+
 // what a form's server action returns: a message on top, one per field,
 // and what was typed (React clears the form after an action, so it is filled back from here)
 export type FormState = { message?: string; errors?: Record<string, string>; values?: Record<string, string> } | null;
