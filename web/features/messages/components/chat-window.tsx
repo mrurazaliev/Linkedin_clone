@@ -4,20 +4,23 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import type { Chat, Message, UserCard } from "@/shared/api/types";
 import { fullName } from "@/shared/lib/format";
-import { shrinkImage } from "@/shared/lib/image";
+import { readFile, shrinkImage } from "@/shared/lib/image";
 import { Avatar } from "@/shared/ui/avatar";
 import { Button } from "@/shared/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/shared/ui/dropdown-menu";
-import { CloseIcon, DotsIcon, ImageIcon, StarIcon, StarSolidIcon, UserIcon } from "@/shared/ui/icons";
+import { CloseIcon, DocumentIcon, DotsIcon, ImageIcon, PaperclipIcon, StarIcon, StarSolidIcon, UserIcon } from "@/shared/ui/icons";
 import { TooltipButton } from "@/shared/ui/tooltip-button";
 import { loadMessages, sendMessage, toggleStar } from "../actions";
 import { DayLine, MessageRow } from "./message-row";
+import { EmojiPicker } from "./emoji-picker";
 import { useT } from "@/shared/lib/i18n-client";
 
 const POLL_MS = 4000; // docs/tz.md §3.10: the chat refreshes every 4 seconds
 
 // a message I typed that the server hasn't saved yet
-type Sending = { key: number; text: string; imageUrl: string; createdAt: string };
+type Sending = { key: number; text: string; imageUrl: string; fileUrl: string; fileName: string; createdAt: string };
+// a file picked for the next message
+type Attachment = { url: string; name: string };
 
 // a new run starts when the author changes or 10 minutes pass; a new day gets a "SEP 24" line
 const RUN_GAP_MS = 10 * 60_000;
@@ -33,6 +36,8 @@ export function ChatWindow({ user, me, initial }: { user: UserCard; me: UserCard
   const [starred, setStarred] = useState(initial.starred);
   const [photo, setPhoto] = useState(""); // a picture picked for the next message
   const fileRef = useRef<HTMLInputElement>(null);
+  const [attachment, setAttachment] = useState<Attachment | null>(null);
+  const attachRef = useRef<HTMLInputElement>(null);
   const [canSend, setCanSend] = useState(initial.canSend);
   const [sending, setSending] = useState<Sending[]>([]);
   const [text, setText] = useState("");
@@ -94,16 +99,18 @@ export function ChatWindow({ user, me, initial }: { user: UserCard; me: UserCard
   // ---------- sending ----------
   async function send() {
     const body = text.trim();
-    if (!body && !photo) return;
+    if (!body && !photo && !attachment) return;
     const image = photo;
+    const file = attachment;
     setText("");
     setPhoto("");
+    setAttachment(null);
     setError("");
-    const item = { key: Date.now(), text: body, imageUrl: image, createdAt: new Date().toISOString() };
+    const item = { key: Date.now(), text: body, imageUrl: image, fileUrl: file?.url ?? "", fileName: file?.name ?? "", createdAt: new Date().toISOString() };
     atBottom.current = true; // my own message: always scroll down to it
     setSending((list) => [...list, item]);
 
-    const result = await sendMessage(user.id, body, image);
+    const result = await sendMessage(user.id, body, image, file);
     version.current += 1;
     if (result.message) {
       const saved = result.message;
@@ -113,6 +120,7 @@ export function ChatWindow({ user, me, initial }: { user: UserCard; me: UserCard
       setError(result.error ?? "Couldn't send the message");
       setText(body); // give the text and the photo back so they aren't lost
       setPhoto(image);
+      setAttachment(file);
       if (result.error === "You can only message your connections") setCanSend(false);
     }
     setSending((list) => list.filter((s) => s.key !== item.key));
@@ -126,6 +134,18 @@ export function ChatWindow({ user, me, initial }: { user: UserCard; me: UserCard
       setPhoto(await shrinkImage(file));
     } catch (problem) {
       setError(problem instanceof Error ? problem.message : "Couldn't read this picture");
+    }
+  }
+
+  // the paperclip: any file up to 2 MB, sent as it is
+  async function onAttach(event: React.ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    try {
+      setAttachment({ url: await readFile(file), name: file.name });
+    } catch (problem) {
+      setError(problem instanceof Error ? problem.message : "Couldn't read this file");
     }
   }
 
@@ -213,6 +233,15 @@ export function ChatWindow({ user, me, initial }: { user: UserCard; me: UserCard
               </TooltipButton>
             </div>
           )}
+          {attachment && (
+            <div className="mb-2 flex items-center gap-2 rounded-lg border px-3 py-2">
+              <DocumentIcon className="size-5 shrink-0 text-muted-foreground" />
+              <span className="min-w-0 flex-1 truncate font-semibold">{attachment.name}</span>
+              <TooltipButton label="Remove file" onClick={() => setAttachment(null)} className="p-1 text-muted-foreground">
+                <CloseIcon className="size-4" />
+              </TooltipButton>
+            </div>
+          )}
           <textarea
             value={text}
             onChange={(event) => setText(event.target.value)}
@@ -228,8 +257,13 @@ export function ChatWindow({ user, me, initial }: { user: UserCard; me: UserCard
               <ImageIcon className="size-5" />
             </TooltipButton>
             <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={onPhoto} className="hidden" />
+            <TooltipButton label="Attach a file" onClick={() => attachRef.current?.click()} className="p-2 text-muted-foreground">
+              <PaperclipIcon className="size-5" />
+            </TooltipButton>
+            <input ref={attachRef} type="file" onChange={onAttach} className="hidden" />
+            <EmojiPicker onPick={(emoji) => setText((now) => now + emoji)} />
             <span className="ml-auto hidden text-xs text-muted-foreground sm:inline">Enter to send · Shift+Enter for a new line</span>
-            <Button type="submit" disabled={!text.trim() && !photo} className="ml-2">{t("Send")}</Button>
+            <Button type="submit" disabled={!text.trim() && !photo && !attachment} className="ml-2">{t("Send")}</Button>
           </div>
         </form>
       ) : (

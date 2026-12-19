@@ -13,7 +13,7 @@ const MAX_IMAGE_LENGTH = 3_000_000; // about 2 MB of picture, same as posts
 
 // a row from the messages table as the chat shows it: mine = I sent it (right side, blue)
 function messageView(row, meId) {
-  return { id: row.id, text: row.text, imageUrl: row.image_url, createdAt: row.created_at, mine: row.sender_id === meId, read: row.read };
+  return { id: row.id, text: row.text, imageUrl: row.image_url, fileUrl: row.file_url, fileName: row.file_name, createdAt: row.created_at, mine: row.sender_id === meId, read: row.read };
 }
 
 // the other person of a chat, or 404
@@ -34,7 +34,7 @@ conversations.get('/', async (req, res) => {
   for (const row of rows) {
     const otherId = row.sender_id === req.userId ? row.receiver_id : row.sender_id;
     if (!byUser.has(otherId)) {
-      byUser.set(otherId, { userId: otherId, lastMessage: { text: row.text || (row.image_url ? 'Sent a photo' : ''), createdAt: row.created_at, mine: row.sender_id === req.userId }, unread: 0 });
+      byUser.set(otherId, { userId: otherId, lastMessage: { text: row.text || (row.image_url ? 'Sent a photo' : row.file_name ? `Sent ${row.file_name}` : ''), createdAt: row.created_at, mine: row.sender_id === req.userId }, unread: 0 });
     }
     // their messages to me that I haven't opened yet
     if (row.receiver_id === req.userId && !row.read) byUser.get(otherId).unread += 1;
@@ -80,12 +80,18 @@ conversations.post('/:userId/messages', async (req, res) => {
   if (!(await areConnected(req.userId, other.id))) throw new HttpError(403, 'You can only message your connections');
   const body = text(req.body.text);
   const imageUrl = text(req.body.imageUrl);
-  // text, a photo from the computer, or both
-  if (!body && !imageUrl) throw new HttpError(400, 'Write a message first', { text: 'Write a message first' });
+  // text, a photo, a file (any type, as a data URL with its name), or text with one of them
+  const fileUrl = text(req.body.fileUrl);
+  const fileName = text(req.body.fileName).slice(0, 200);
+  if (!body && !imageUrl && !fileUrl) throw new HttpError(400, 'Write a message first', { text: 'Write a message first' });
+  if (fileUrl && !/^data:[\w.+-]*\/?[\w.+-]*;base64,/.test(fileUrl)) throw new HttpError(400, 'This file could not be read. Choose it again');
+  if (fileUrl.length > MAX_IMAGE_LENGTH) throw new HttpError(400, 'This file is too big. Choose one under 2 MB');
+  if (fileUrl && !fileName) throw new HttpError(400, 'The file needs a name');
   if (body.length > 2000) throw new HttpError(400, 'Keep it under 2000 characters', { text: 'Keep it under 2000 characters' });
   if (imageUrl && !/^data:image\/(png|jpeg|webp|gif);base64,/.test(imageUrl)) throw new HttpError(400, 'Choose a PNG, JPEG, WebP or GIF picture');
   if (imageUrl.length > MAX_IMAGE_LENGTH) throw new HttpError(400, 'This picture is too big. Choose one under 2 MB');
 
-  const row = await one('INSERT INTO messages (sender_id, receiver_id, text, image_url) VALUES ($1, $2, $3, $4) RETURNING *', [req.userId, other.id, body, imageUrl]);
+  const row = await one('INSERT INTO messages (sender_id, receiver_id, text, image_url, file_url, file_name) VALUES ($1, $2, $3, $4, $5, $6) RETURNING *',
+    [req.userId, other.id, body, imageUrl, fileUrl, fileName]);
   res.status(201).json(messageView(row, req.userId));
 });

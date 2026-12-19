@@ -3,9 +3,11 @@ import type { Message, UserCard } from "@/shared/api/types";
 import { fullName } from "@/shared/lib/format";
 import { cn } from "@/shared/lib/utils";
 import { Avatar } from "@/shared/ui/avatar";
+import { DocumentIcon } from "@/shared/ui/icons";
+import { dataUrlSize } from "@/shared/lib/image";
 
 type Props = {
-  message: Pick<Message, "text" | "imageUrl" | "createdAt" | "mine">;
+  message: Pick<Message, "text" | "imageUrl" | "fileUrl" | "fileName" | "createdAt" | "mine">;
   author: UserCard; // me or the other person
   first: boolean; // the first of a run of messages by the same person: shows photo, name and time
   sending?: boolean; // still on its way to the server
@@ -46,6 +48,17 @@ export function MessageRow({ message, author, first, sending, showTime }: Props)
         {message.imageUrl && (
           // eslint-disable-next-line @next/next/no-img-element -- a picture from the user's computer as a data URL
           <img src={message.imageUrl} alt="Photo in the message" className="mt-1 max-h-72 max-w-full rounded-lg border" />
+        )}
+        {message.fileUrl && (
+          // a file in the chat: its name and size; the link downloads it with its own name
+          <a href={message.fileUrl} download={message.fileName}
+            className="mt-1 flex max-w-sm items-center gap-3 rounded-lg border px-3 py-2 hover:bg-black/5">
+            <DocumentIcon className="size-8 shrink-0 text-muted-foreground" />
+            <span className="min-w-0">
+              <span className="block truncate font-semibold">{message.fileName}</span>
+              <span className="block text-xs text-muted-foreground">{dataUrlSize(message.fileUrl)} · Download</span>
+            </span>
+          </a>
         )}
       </div>
     </div>
