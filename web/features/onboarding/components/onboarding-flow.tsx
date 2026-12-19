@@ -6,6 +6,9 @@ import { useRouter } from "next/navigation";
 import type { FormState } from "@/shared/api/types";
 import { Button } from "@/shared/ui/button";
 import { Field, Input } from "@/shared/ui/input";
+import { Combobox } from "@/shared/ui/combobox";
+import { Switch } from "@/shared/ui/switch";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/shared/ui/select";
 import { ChevronLeftIcon } from "@/shared/ui/icons";
 import { cn } from "@/shared/lib/utils";
 import { useT } from "@/shared/lib/i18n-client";
@@ -73,19 +76,18 @@ function RoleStep({ firstName, saved, onDone }: { firstName: string; saved: bool
       </div>
 
       {/* "I'm a student": a switch, like LinkedIn's */}
-      <label className="flex cursor-pointer items-center justify-between gap-3 py-1">
-        <span className="font-semibold">{t("I’m a student")}</span>
-        <input type="checkbox" name="student" checked={student} onChange={(event) => setStudent(event.target.checked)} className="peer sr-only" />
-        <span aria-hidden className="relative h-6 w-11 shrink-0 rounded-full bg-black/40 transition-colors peer-checked:bg-success peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring after:absolute after:top-0.5 after:left-0.5 after:size-5 after:rounded-full after:bg-white after:transition-transform peer-checked:after:translate-x-5" />
-      </label>
+      <div className="flex items-center justify-between gap-3 rounded-lg border border-black/10 bg-muted/60 px-4 py-3">
+        <label htmlFor="onboarding-student" className="cursor-pointer font-semibold">{t("I’m a student")}</label>
+        <Switch id="onboarding-student" name="student" checked={student} onCheckedChange={setStudent} />
+      </div>
 
       {student ? (
         <>
           <Field label={t("School or college/university*")} error={errors.school}>
-            <Input name="school" list="onboarding-schools" defaultValue={values.school} autoComplete="off" aria-invalid={Boolean(errors.school)} />
+            <SuggestInput key="school" name="school" items={SCHOOLS} defaultValue={values.school} placeholder={t("Ex: Tajik National University")} invalid={Boolean(errors.school)} />
           </Field>
           <Field label={t("Field of study*")} error={errors.field}>
-            <Input name="field" list="onboarding-fields" defaultValue={values.field} autoComplete="off" placeholder={t("Ex: Computer Science")} aria-invalid={Boolean(errors.field)} />
+            <SuggestInput key="field" name="field" items={FIELDS_OF_STUDY} defaultValue={values.field} placeholder={t("Ex: Computer Science")} invalid={Boolean(errors.field)} />
           </Field>
           <div className="grid grid-cols-2 gap-3">
             <Field label={t("Start year*")} error={errors.from}>
@@ -95,18 +97,15 @@ function RoleStep({ firstName, saved, onDone }: { firstName: string; saved: bool
               <YearSelect name="to" from={year - 10} to={year + 7} value={values.to ?? String(year + 3)} />
             </Field>
           </div>
-          <Suggestions id="onboarding-schools" items={SCHOOLS} />
-          <Suggestions id="onboarding-fields" items={FIELDS_OF_STUDY} />
         </>
       ) : (
         <>
           <Field label={t("Most recent job title*")} error={errors.title}>
-            <Input name="title" list="onboarding-titles" defaultValue={values.title} autoComplete="off" placeholder={t("Ex: Frontend developer")} aria-invalid={Boolean(errors.title)} />
+            <SuggestInput key="title" name="title" items={JOB_TITLES} defaultValue={values.title} placeholder={t("Ex: Frontend developer")} invalid={Boolean(errors.title)} />
           </Field>
           <Field label={t("Most recent company*")} error={errors.company}>
-            <Input name="company" defaultValue={values.company} autoComplete="organization" aria-invalid={Boolean(errors.company)} />
+            <Input name="company" defaultValue={values.company} autoComplete="organization" placeholder={t("Ex: Somon Digital")} aria-invalid={Boolean(errors.company)} />
           </Field>
-          <Suggestions id="onboarding-titles" items={JOB_TITLES} />
         </>
       )}
 
@@ -116,19 +115,24 @@ function RoleStep({ firstName, saved, onDone }: { firstName: string; saved: bool
   );
 }
 
+// a year from a list (shadcn Select); it sends its value with the form under `name`
 function YearSelect({ name, from, to, value }: { name: string; from: number; to: number; value: string }) {
   const years = [];
-  for (let y = to; y >= from; y--) years.push(y);
+  for (let y = to; y >= from; y--) years.push(String(y));
   return (
-    <select name={name} defaultValue={value} className="h-10 w-full rounded-md border border-black/60 bg-white px-2 text-base hover:border-black focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
-      {years.map((y) => <option key={y} value={y}>{y}</option>)}
-    </select>
+    <Select name={name} defaultValue={value}>
+      <SelectTrigger><SelectValue /></SelectTrigger>
+      <SelectContent>
+        {years.map((y) => <SelectItem key={y} value={y}>{y}</SelectItem>)}
+      </SelectContent>
+    </Select>
   );
 }
 
-// the list the browser shows under an input while you type (autocomplete)
-function Suggestions({ id, items }: { id: string; items: string[] }) {
-  return <datalist id={id}>{items.map((item) => <option key={item} value={item} />)}</datalist>;
+// a text box with suggestions (school, field, job title); keeps its own text and sends it under `name`
+function SuggestInput({ name, items, defaultValue, placeholder, invalid }: { name: string; items: string[]; defaultValue?: string; placeholder?: string; invalid: boolean }) {
+  const [value, setValue] = useState(defaultValue ?? "");
+  return <Combobox name={name} value={value} onValueChange={setValue} items={items} placeholder={placeholder} aria-invalid={invalid} />;
 }
 
 // ---------- step 2 ----------

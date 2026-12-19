@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { JobPreferences } from "@/shared/api/types";
 import { ChipInput } from "@/shared/ui/chip-input";
+import { Checkbox } from "@/shared/ui/checkbox";
 import { useT } from "@/shared/lib/i18n-client";
 import { CITIES, JOB_TITLES } from "../suggestions";
 
@@ -25,14 +26,9 @@ export function JobPreferencesFields({ initial, onChange }: { initial?: JobPrefe
 
   return (
     <div className="space-y-5">
-      <ChipInput label={t("Job titles")} name="titles" chips={titles} setChips={changeTitles} listId="preferences-titles" placeholder={t("Ex: Frontend developer")} />
-      <datalist id="preferences-titles">{JOB_TITLES.map((item) => <option key={item} value={item} />)}</datalist>
-      <ChipInput label={t("Locations")} name="locations" chips={locations} setChips={changeLocations} listId="preferences-cities" placeholder={t("Ex: Dushanbe")} />
-      <datalist id="preferences-cities">{CITIES.map((item) => <option key={item} value={item} />)}</datalist>
-      <label className="flex cursor-pointer items-center gap-2">
-        <input type="checkbox" name="remote" defaultChecked={initial?.remote} className="size-5 accent-primary" />
-        {t("I’m open to remote work")}
-      </label>
+      <ChipInput label={t("Job titles")} name="titles" chips={titles} setChips={changeTitles} items={JOB_TITLES} placeholder={t("Ex: Frontend developer")} />
+      <ChipInput label={t("Locations")} name="locations" chips={locations} setChips={changeLocations} items={CITIES} placeholder={t("Ex: Dushanbe")} />
+      <Checkbox name="remote" defaultChecked={initial?.remote} label={t("I’m open to remote work")} />
     </div>
   );
 }
