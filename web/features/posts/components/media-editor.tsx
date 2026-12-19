@@ -2,6 +2,8 @@
 
 import { useRef, useState } from "react";
 import { Button } from "@/shared/ui/button";
+import { DialogClose, DialogTitle } from "@/shared/ui/dialog";
+import { TooltipButton } from "@/shared/ui/tooltip-button";
 import { CloseIcon, CopyIcon, PencilIcon, PlusIcon, TrashIcon, UserIcon } from "@/shared/ui/icons";
 
 // a phone photo can be 5+ MB; we draw it again at most 1600 px wide as a JPEG, so it fits in the post (well under 2 MB)
@@ -28,11 +30,11 @@ function shrinkImage(file: File): Promise<string> {
   });
 }
 
-type Props = { imageUrl: string; onDone: (url: string) => void; onBack: () => void; onClose: () => void };
+type Props = { imageUrl: string; onDone: (url: string) => void; onBack: () => void };
 
 // LinkedIn's "Editor": empty it asks to choose a file; with a picture it shows it big, "1 of 1" and the
 // small tools on the right. "Next" puts the picture into the post
-export function MediaEditor({ imageUrl, onDone, onBack, onClose }: Props) {
+export function MediaEditor({ imageUrl, onDone, onBack }: Props) {
   const [picture, setPicture] = useState(imageUrl);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -62,10 +64,10 @@ export function MediaEditor({ imageUrl, onDone, onBack, onClose }: Props) {
   return (
     <>
       <div className="flex items-center justify-between border-b px-6 py-4">
-        <h2 className="text-xl font-semibold">Editor</h2>
-        <button type="button" onClick={onClose} aria-label="Close" className="rounded-full p-2 text-muted-foreground hover:bg-black/8">
+        <DialogTitle className="text-xl font-semibold">Editor</DialogTitle>
+        <DialogClose aria-label="Close" className="rounded-full p-2 text-muted-foreground hover:bg-black/8">
           <CloseIcon className="size-6" />
-        </button>
+        </DialogClose>
       </div>
       <input ref={fileInput} type="file" accept="image/*" onChange={onFile} className="hidden" />
 
@@ -75,10 +77,11 @@ export function MediaEditor({ imageUrl, onDone, onBack, onClose }: Props) {
             {/* eslint-disable-next-line @next/next/no-img-element -- a data URL or any host */}
             <img src={picture} alt="" className="max-h-[360px] max-w-full object-contain" />
             <div className="flex gap-6 text-foreground">
-              <button type="button" disabled title="Edit (coming soon)" aria-label="Edit"><PencilIcon className="size-6" /></button>
-              <button type="button" disabled title="Tag people (coming soon)" aria-label="Tag people"><UserIcon className="size-6" /></button>
-              <button type="button" disabled title="Alternative text (coming soon)" aria-label="Alternative text"
-                className="rounded border-2 border-current px-1 text-[11px] leading-4 font-bold">ALT</button>
+              <TooltipButton label="Edit (coming soon)" className="p-1"><PencilIcon className="size-6" /></TooltipButton>
+              <TooltipButton label="Tag people (coming soon)" className="p-1"><UserIcon className="size-6" /></TooltipButton>
+              <TooltipButton label="Alternative text (coming soon)" className="p-1">
+                <span className="block rounded border-2 border-current px-1 text-[11px] leading-4 font-bold">ALT</span>
+              </TooltipButton>
             </div>
           </div>
           <div className="flex flex-col gap-4 p-6 md:w-[280px]">
@@ -86,10 +89,10 @@ export function MediaEditor({ imageUrl, onDone, onBack, onClose }: Props) {
             {/* eslint-disable-next-line @next/next/no-img-element -- a data URL or any host */}
             <img src={picture} alt="" className="h-24 w-36 rounded-lg object-cover ring-2 ring-foreground" />
             <div className="flex items-center gap-4">
-              <button type="button" disabled title="Duplicate (one picture per post)" aria-label="Duplicate" className="p-2 text-muted-foreground"><CopyIcon className="size-6" /></button>
-              <button type="button" onClick={() => setPicture("")} title="Delete" aria-label="Delete picture" className="rounded-full p-2 hover:bg-black/8"><TrashIcon className="size-6" /></button>
-              <button type="button" onClick={choose} title="Choose another picture" aria-label="Choose another picture"
-                className="flex size-14 items-center justify-center rounded-full ring-1 ring-black/60 hover:bg-black/8"><PlusIcon className="size-7" /></button>
+              <TooltipButton label="Duplicate (one picture per post)" className="p-2 text-muted-foreground"><CopyIcon className="size-6" /></TooltipButton>
+              <TooltipButton label="Delete picture" onClick={() => setPicture("")} className="p-2"><TrashIcon className="size-6" /></TooltipButton>
+              <TooltipButton label="Choose another picture" onClick={choose}
+                className="flex size-14 items-center justify-center ring-1 ring-black/60"><PlusIcon className="size-7" /></TooltipButton>
             </div>
           </div>
         </div>

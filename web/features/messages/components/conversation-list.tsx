@@ -7,6 +7,8 @@ import { fullName, timeAgo } from "@/shared/lib/format";
 import { cn } from "@/shared/lib/utils";
 import { Avatar } from "@/shared/ui/avatar";
 import { ComposeIcon, DotsIcon, SearchIcon } from "@/shared/ui/icons";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/shared/ui/tooltip";
+import { TooltipButton } from "@/shared/ui/tooltip-button";
 import { loadConversations } from "../actions";
 
 type Props = {
@@ -48,13 +50,16 @@ export function ConversationList({ initial, activeId }: Props) {
       <div className="sticky top-0 z-10 bg-card">
         <div className="flex items-center gap-1 border-b px-4 py-2">
           <h1 className="flex-1 text-base font-semibold">Messaging</h1>
-          <button type="button" disabled title="More options (coming soon)" aria-label="More options" className="rounded-full p-2 text-muted-foreground">
-            <DotsIcon className="size-5" />
-          </button>
+          <TooltipButton label="More options (coming soon)" className="p-2 text-muted-foreground"><DotsIcon className="size-5" /></TooltipButton>
           {/* a new message starts from a connection's card or profile */}
-          <Link href="/network" title="Compose a new message" aria-label="Compose a new message" className="rounded-full p-2 text-muted-foreground hover:bg-black/8">
-            <ComposeIcon className="size-5" />
-          </Link>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Link href="/network" aria-label="Compose a new message" className="rounded-full p-2 text-muted-foreground hover:bg-black/8">
+                <ComposeIcon className="size-5" />
+              </Link>
+            </TooltipTrigger>
+            <TooltipContent>Compose a new message</TooltipContent>
+          </Tooltip>
         </div>
         <div className="space-y-2 border-b px-3 py-2">
           <label className="flex h-[34px] items-center gap-2 rounded bg-input px-3 text-muted-foreground">

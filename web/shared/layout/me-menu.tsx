@@ -1,54 +1,38 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
 import type { Me } from "@/shared/api/types";
 import { fullName } from "@/shared/lib/format";
 import { Avatar } from "@/shared/ui/avatar";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/shared/ui/dropdown-menu";
 import { ChevronDownIcon } from "@/shared/ui/icons";
 
-// "Me ▾": my card, View profile, Sign out. Closes on a click outside or Esc
+// "Me ▾" (shadcn/ui DropdownMenu): my card, View profile, Sign out. Esc, click outside and arrow keys come with it
 export function MeMenu({ user }: { user: Me }) {
-  const [open, setOpen] = useState(false);
-  const box = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!open) return;
-    const onClick = (event: MouseEvent) => !box.current?.contains(event.target as Node) && setOpen(false);
-    const onKey = (event: KeyboardEvent) => event.key === "Escape" && setOpen(false);
-    document.addEventListener("mousedown", onClick);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("mousedown", onClick);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [open]);
-
   return (
-    <div ref={box} className="relative">
-      <button type="button" onClick={() => setOpen(!open)} className="flex h-[52px] flex-col items-center justify-center text-muted-foreground hover:text-foreground md:w-20 md:border-l md:border-border" aria-expanded={open}>
+    <DropdownMenu>
+      <DropdownMenuTrigger className="flex h-[52px] flex-col items-center justify-center text-muted-foreground outline-none hover:text-foreground data-[state=open]:text-foreground md:w-20 md:border-l md:border-border">
         <Avatar user={user} className="size-6 text-[10px]" />
         <span className="hidden items-center text-xs md:flex">Me <ChevronDownIcon className="size-4" /></span>
-      </button>
+      </DropdownMenuTrigger>
 
-      {open && (
-        <div className="absolute right-0 top-[50px] z-40 w-72 rounded-lg bg-card p-3 shadow-[0_0_0_1px_rgba(0,0,0,0.08),0_4px_12px_rgba(0,0,0,0.15)]">
-          <div className="flex gap-3">
-            <Avatar user={user} className="size-14" />
-            <div className="min-w-0">
-              <p className="font-semibold">{fullName(user)}</p>
-              <p className="text-sm text-muted-foreground">{user.headline}</p>
-            </div>
-          </div>
-          <Link href={`/profile/${user.id}`} onClick={() => setOpen(false)} className="mt-3 block rounded-full py-1 text-center font-semibold text-primary ring-1 ring-primary hover:bg-primary-soft">
-            View profile
-          </Link>
-          <div className="mt-3 border-t pt-2">
-            {/* a plain link: /logout clears the cookie and goes to /login */}
-            <a href="/logout" className="block rounded px-1 py-1 text-muted-foreground hover:underline">Sign out</a>
+      <DropdownMenuContent align="end" className="w-72 rounded-lg p-3 shadow-[0_0_0_1px_rgba(0,0,0,0.08),0_4px_12px_rgba(0,0,0,0.15)]">
+        <div className="flex gap-3">
+          <Avatar user={user} className="size-14" />
+          <div className="min-w-0">
+            <p className="font-semibold">{fullName(user)}</p>
+            <p className="text-sm text-muted-foreground">{user.headline}</p>
           </div>
         </div>
-      )}
-    </div>
+        <DropdownMenuItem asChild className="mt-3 justify-center rounded-full py-1 font-semibold text-primary ring-1 ring-primary focus:bg-primary-soft focus:text-primary">
+          <Link href={`/profile/${user.id}`}>View profile</Link>
+        </DropdownMenuItem>
+        <DropdownMenuSeparator className="my-3" />
+        {/* a plain link: /logout clears the cookie and goes to /login */}
+        <DropdownMenuItem asChild className="text-muted-foreground">
+          <a href="/logout">Sign out</a>
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }

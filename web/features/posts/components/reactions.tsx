@@ -1,5 +1,6 @@
 import type { Reaction } from "@/shared/api/types";
 import { cn } from "@/shared/lib/utils";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/shared/ui/tooltip";
 
 // LinkedIn's six reactions in the popup's order. The pictures are our own SVGs drawn in LinkedIn's style:
 // a coloured circle with a light drawing and a dark outline. text = the label colour after I reacted with it
@@ -80,19 +81,20 @@ export function ReactionIcon({ type, size = 18, className }: { type: Reaction; s
   );
 }
 
-// the white pill over the Like button: six big icons that grow on hover, the name above the one under the mouse
+// the six big icons inside the popup over the Like button; each grows on hover and shows its name (shadcn/ui Tooltip)
 export function ReactionPicker({ onPick }: { onPick: (type: Reaction) => void }) {
   return (
-    <div role="menu" aria-label="Reactions"
-      className="absolute bottom-full left-0 z-20 mb-1 flex gap-1 rounded-full bg-card p-1.5 shadow-[0_0_0_1px_rgba(0,0,0,0.08),0_4px_12px_rgba(0,0,0,0.15)]">
+    <div role="menu" aria-label="Reactions" className="flex gap-1">
       {REACTIONS.map((r) => (
-        <button key={r.type} type="button" role="menuitem" onClick={() => onPick(r.type)} aria-label={r.label}
-          className="group relative transition-transform duration-150 hover:-translate-y-1.5 hover:scale-125 motion-reduce:transition-none">
-          <ReactionIcon type={r.type} size={44} />
-          <span className="pointer-events-none absolute -top-7 left-1/2 hidden -translate-x-1/2 rounded-full bg-black/75 px-2 py-0.5 text-xs whitespace-nowrap text-white group-hover:block">
-            {r.label}
-          </span>
-        </button>
+        <Tooltip key={r.type}>
+          <TooltipTrigger asChild>
+            <button type="button" role="menuitem" onClick={() => onPick(r.type)} aria-label={r.label}
+              className="transition-transform duration-150 hover:-translate-y-1.5 hover:scale-125 motion-reduce:transition-none">
+              <ReactionIcon type={r.type} size={44} />
+            </button>
+          </TooltipTrigger>
+          <TooltipContent>{r.label}</TooltipContent>
+        </Tooltip>
       ))}
     </div>
   );

@@ -1,11 +1,12 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useState } from "react";
 import type { FormState, UserCard } from "@/shared/api/types";
 import { fullName } from "@/shared/lib/format";
-import { cn } from "@/shared/lib/utils";
 import { Avatar } from "@/shared/ui/avatar";
 import { Button } from "@/shared/ui/button";
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/shared/ui/dialog";
+import { TooltipButton } from "@/shared/ui/tooltip-button";
 import {
   CalendarIcon, CaretDownIcon, CelebrateIcon, ClockIcon, CloseIcon, CommentIcon, DocumentIcon, EyeIcon,
   ImageIcon, JobsIcon, PencilIcon, PlusIcon, PollIcon, TwoRingsIcon,
@@ -40,29 +41,20 @@ export function Composer({ me, save, onClose, initial, startWith = "post", submi
     return result;
   }, null);
 
-  // Esc closes the window, like the other modals
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => event.key === "Escape" && onClose();
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [onClose]);
-
   const empty = !text.trim() && !imageUrl;
   const error = state?.errors?.text ?? state?.errors?.imageUrl ?? state?.message;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/60 sm:p-4 sm:pt-[6vh]" onClick={onClose}>
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label={step === "post" ? "Create a post" : step === "media" ? "Editor" : "Choose an occasion"}
-        className="flex h-full w-full flex-col overflow-hidden bg-card shadow-xl sm:h-auto sm:max-h-[88vh] sm:max-w-[744px] sm:rounded-lg"
-        onClick={(event) => event.stopPropagation()}
+    // shadcn/ui Dialog: Esc, click outside, focus trap. Full screen on phones, 744 px wide from sm:
+    <Dialog open onOpenChange={(open) => !open && onClose()}>
+      <DialogContent
+        showCloseButton={false}
+        aria-describedby={undefined}
+        className="flex h-dvh max-w-none flex-col gap-0 overflow-hidden rounded-none border-none bg-card p-0 sm:h-auto sm:max-h-[88vh] sm:max-w-[744px] sm:rounded-lg"
       >
         {step === "media" && (
           <MediaEditor
             imageUrl={imageUrl}
-            onClose={onClose}
             onBack={() => setStep("post")}
             onDone={(url) => { setImageUrl(url); setStep("post"); }}
           />
@@ -70,7 +62,6 @@ export function Composer({ me, save, onClose, initial, startWith = "post", submi
 
         {step === "occasion" && (
           <OccasionPicker
-            onClose={onClose}
             onBack={() => setStep("post")}
             onPick={(start) => { setText((now) => start + now); setStep("post"); }}
           />
@@ -83,7 +74,8 @@ export function Composer({ me, save, onClose, initial, startWith = "post", submi
             <div className="flex items-start gap-3 px-6 pt-6">
               <Avatar user={me} className="size-14 text-xl" />
               <div className="min-w-0 flex-1">
-                <p className="flex items-center gap-1 text-xl font-semibold">{fullName(me)} <CaretDownIcon className="size-4" /></p>
+                <DialogTitle className="flex items-center gap-1 text-xl font-semibold">{fullName(me)} <CaretDownIcon className="size-4" /></DialogTitle>
+                <DialogDescription className="sr-only">Create a post</DialogDescription>
                 {/* how LinkedIn's audience pills look; every post here is public, so they only show it */}
                 <div className="mt-1 flex flex-wrap gap-2 text-sm font-semibold">
                   <span className="flex items-center gap-1.5 rounded-full bg-black/8 px-3 py-1"><EyeIcon className="size-4" /> Post to Anyone <CaretDownIcon className="size-3" /></span>
@@ -91,9 +83,9 @@ export function Composer({ me, save, onClose, initial, startWith = "post", submi
                   <span className="hidden items-center gap-1.5 rounded-full bg-black/8 px-3 py-1 sm:flex"><TwoRingsIcon className="size-4" /> Add collaborators</span>
                 </div>
               </div>
-              <button type="button" onClick={onClose} aria-label="Close" className="-mt-2 -mr-2 rounded-full p-2 text-muted-foreground hover:bg-black/8">
+              <DialogClose aria-label="Close" className="-mt-2 -mr-2 rounded-full p-2 text-muted-foreground hover:bg-black/8">
                 <CloseIcon className="size-6" />
-              </button>
+              </DialogClose>
             </div>
 
             <div className="min-h-0 flex-1 overflow-y-auto px-6">
@@ -151,32 +143,23 @@ export function Composer({ me, save, onClose, initial, startWith = "post", submi
             {error && <p className="px-6 pb-2 text-sm font-semibold text-danger" role="alert">{error}</p>}
 
             <div className="flex items-center justify-end gap-3 border-t px-6 py-3">
-              <button type="button" disabled title="Schedule post (coming soon)" aria-label="Schedule post" className="rounded-full p-2 text-muted-foreground">
-                <ClockIcon className="size-6" />
-              </button>
+              <Tool label="Schedule post (coming soon)"><ClockIcon /></Tool>
               <Button type="submit" size="md" disabled={empty || pending} className="disabled:bg-black/8 disabled:text-black/40 disabled:opacity-100">
                 {pending ? "Posting…" : submitLabel}
               </Button>
             </div>
           </form>
         )}
-      </div>
-    </div>
+      </DialogContent>
+    </Dialog>
   );
 }
 
-// one round icon button in the tools row. Without onClick it is a "coming soon" tool: shown, but does nothing
-function Tool({ label, onClick, children }: { label: string; onClick?: () => void; children: React.ReactElement<{ className?: string }> }) {
+// one round icon in the tools row; without onClick a "coming soon" tool
+function Tool({ label, onClick, children }: { label: string; onClick?: () => void; children: React.ReactNode }) {
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      disabled={!onClick}
-      title={label}
-      aria-label={label}
-      className={cn("flex size-12 items-center justify-center rounded-full hover:bg-black/8 [&>svg]:size-6", !onClick && "cursor-not-allowed hover:bg-transparent")}
-    >
+    <TooltipButton label={label} onClick={onClick} className="flex size-12 items-center justify-center [&>svg]:size-6">
       {children}
-    </button>
+    </TooltipButton>
   );
 }

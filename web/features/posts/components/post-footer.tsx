@@ -3,6 +3,7 @@
 import { useOptimistic, useState, useTransition } from "react";
 import type { Post, Reaction } from "@/shared/api/types";
 import { CommentIcon, RepostIcon, SendIcon } from "@/shared/ui/icons";
+import { TooltipButton } from "@/shared/ui/tooltip-button";
 import { reactPost } from "../actions";
 import { LikeButton } from "./like-button";
 import { ReactionIcon } from "./reactions";
@@ -44,13 +45,9 @@ export function PostFooter({ post }: { post: Post }) {
           <CommentIcon className="size-5" />
           {post.commentsCount > 0 && <span>{post.commentsCount}</span>}
         </button>
-        {/* not in the ТЗ yet: shown so the row looks like LinkedIn's */}
-        <button type="button" disabled title="Repost: coming soon" aria-label="Repost" className={`${action} disabled:opacity-100`}>
-          <RepostIcon className="size-5" />
-        </button>
-        <button type="button" disabled title="Send: coming soon" aria-label="Send" className={`${action} disabled:opacity-100`}>
-          <SendIcon className="size-5" />
-        </button>
+        {/* not in the ТЗ yet: shown so the row looks like LinkedIn's, with a "coming soon" tooltip */}
+        <TooltipButton label="Repost (coming soon)" className={action}><RepostIcon className="size-5" /></TooltipButton>
+        <TooltipButton label="Send (coming soon)" className={action}><SendIcon className="size-5" /></TooltipButton>
 
         {likes.count > 0 && (
           <span className="ml-auto flex pr-2" title={`${likes.count} reactions`}>

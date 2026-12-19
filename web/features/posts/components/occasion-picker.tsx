@@ -1,4 +1,5 @@
 import { Button } from "@/shared/ui/button";
+import { DialogClose, DialogTitle } from "@/shared/ui/dialog";
 import { ArrowRightIcon, CloseIcon } from "@/shared/ui/icons";
 
 // the five occasions of LinkedIn's "Celebrate an occasion"; start = the first line it puts into the post
@@ -10,17 +11,17 @@ const OCCASIONS = [
   { title: "Earning a certification", hint: "Celebrate getting a new certificate.", start: "I'm happy to share that I've earned a new certification: " },
 ];
 
-type Props = { onPick: (start: string) => void; onBack: () => void; onClose: () => void };
+type Props = { onPick: (start: string) => void; onBack: () => void };
 
 // "Choose an occasion": a list with arrows; a pick goes back to the post with its first words typed in
-export function OccasionPicker({ onPick, onBack, onClose }: Props) {
+export function OccasionPicker({ onPick, onBack }: Props) {
   return (
     <>
       <div className="flex items-center justify-between border-b px-6 py-4">
-        <h2 className="text-xl font-semibold">Choose an occasion</h2>
-        <button type="button" onClick={onClose} aria-label="Close" className="rounded-full p-2 text-muted-foreground hover:bg-black/8">
+        <DialogTitle className="text-xl font-semibold">Choose an occasion</DialogTitle>
+        <DialogClose aria-label="Close" className="rounded-full p-2 text-muted-foreground hover:bg-black/8">
           <CloseIcon className="size-6" />
-        </button>
+        </DialogClose>
       </div>
       <ul className="min-h-0 flex-1 overflow-y-auto py-2">
         {OCCASIONS.map((occasion) => (

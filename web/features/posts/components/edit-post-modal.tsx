@@ -1,50 +1,33 @@
 "use client";
 
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import type { FormState, Post } from "@/shared/api/types";
 import { Button } from "@/shared/ui/button";
-import { PencilIcon, TrashIcon } from "@/shared/ui/icons";
+import { DotsIcon, PencilIcon, TrashIcon } from "@/shared/ui/icons";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/shared/ui/dropdown-menu";
 import { Modal } from "@/shared/ui/modal";
 import { deletePost, updatePost } from "../actions";
 import { Composer } from "./composer";
 
-// the "•••" menu on my own posts: Edit post / Delete post
+// the "•••" menu on my own posts (shadcn/ui DropdownMenu): Edit post / Delete post
 export function PostMenu({ post }: { post: Post }) {
-  const [menuOpen, setMenuOpen] = useState(false);
   const [modal, setModal] = useState<"edit" | "delete" | null>(null);
-  const menu = useRef<HTMLDivElement>(null);
-
-  // a click anywhere else closes the menu
-  useEffect(() => {
-    if (!menuOpen) return;
-    const onClick = (event: MouseEvent) => {
-      if (!menu.current?.contains(event.target as Node)) setMenuOpen(false);
-    };
-    document.addEventListener("click", onClick);
-    return () => document.removeEventListener("click", onClick);
-  }, [menuOpen]);
-
-  function open(which: "edit" | "delete") {
-    setMenuOpen(false);
-    setModal(which);
-  }
 
   return (
-    <div ref={menu} className="relative -mt-1 self-start">
-      <button type="button" onClick={() => setMenuOpen(!menuOpen)} aria-label="Post options" aria-expanded={menuOpen}
-        className="rounded-full px-2 py-1 text-lg leading-none font-bold text-muted-foreground hover:bg-black/5">
-        •••
-      </button>
-      {menuOpen && (
-        <div className="absolute right-0 z-20 mt-1 w-44 overflow-hidden rounded-lg bg-card py-1 shadow-lg ring-1 ring-border">
-          <button type="button" onClick={() => open("edit")} className="flex w-full items-center gap-2 px-4 py-2 font-semibold text-muted-foreground hover:bg-black/5">
+    <div className="-mt-1 self-start">
+      <DropdownMenu>
+        <DropdownMenuTrigger aria-label="Post options" className="rounded-full p-1.5 text-muted-foreground hover:bg-black/8 hover:text-foreground">
+          <DotsIcon className="size-6" />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="w-52 rounded-lg p-0 py-1">
+          <DropdownMenuItem onSelect={() => setModal("edit")} className="gap-3 rounded-none px-4 py-2.5 text-sm font-semibold">
             <PencilIcon className="size-5" /> Edit post
-          </button>
-          <button type="button" onClick={() => open("delete")} className="flex w-full items-center gap-2 px-4 py-2 font-semibold text-muted-foreground hover:bg-black/5">
+          </DropdownMenuItem>
+          <DropdownMenuItem onSelect={() => setModal("delete")} className="gap-3 rounded-none px-4 py-2.5 text-sm font-semibold">
             <TrashIcon className="size-5" /> Delete post
-          </button>
-        </div>
-      )}
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
       {modal === "edit" && <EditPostModal post={post} onClose={() => setModal(null)} />}
       {modal === "delete" && <DeletePostModal postId={post.id} onClose={() => setModal(null)} />}
     </div>
