@@ -64,12 +64,6 @@ export const NetworkSolidIcon = (p: IconProps) => <Solid {...p}><circle cx="9" c
 export const JobsSolidIcon = (p: IconProps) => <Solid {...p}><path d="M9 3h6a2 2 0 0 1 2 2v1h3a2 2 0 0 1 2 2v3H2V8a2 2 0 0 1 2-2h3V5a2 2 0 0 1 2-2m0 3h6V5H9z" /><path d="M2 13h8v2h4v-2h8v5a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z" /></Solid>;
 export const MessageSolidIcon = (p: IconProps) => <Solid {...p}><path d="M4 3h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H9l-6 4V5a2 2 0 0 1 1-2m4 5v2h8V8zm0 4v2h5v-2z" /></Solid>;
 export const BellSolidIcon = (p: IconProps) => <Solid {...p}><path d="M12 2a7 7 0 0 1 7 7v6l2.5 3H2.5L5 15V9a7 7 0 0 1 7-7m-3 18h6a3 3 0 0 1-6 0" /></Solid>;
-export const PremiumIcon = (p: IconProps) => (
-  <svg viewBox="0 0 24 24" aria-hidden {...p}>
-    <rect x="1" y="1" width="22" height="22" rx="4" fill="#f8c77e" />
-    <rect x="5" y="5" width="14" height="14" rx="2" fill="#e7a33e" />
-  </svg>
-);
 export const BookmarkIcon = (p: IconProps) => <Icon {...p}><path d="M6 3h12v18l-6-4.5L6 21z" /></Icon>;
 export const ListIcon = (p: IconProps) => <Icon {...p}><path d="M9 6h11M9 12h11M9 18h11" /><circle cx="4.5" cy="6" r="1" /><circle cx="4.5" cy="12" r="1" /><circle cx="4.5" cy="18" r="1" /></Icon>;
 export const MenuIcon = (p: IconProps) => <Icon {...p}><path d="M4 6h16M4 12h16M4 18h16" /></Icon>;

@@ -11,7 +11,7 @@ export const LANGS: { value: Lang; label: string }[] = [
 const RU: Record<string, string> = {
   // header and menus
   Home: "Главная", Network: "Сеть", Jobs: "Вакансии", Messaging: "Сообщения", Notifications: "Уведомления",
-  More: "Ещё", Me: "Я", Search: "Поиск", "For Business": "Для бизнеса", "Try Premium for $0": "Premium за 0 $",
+  More: "Ещё", Me: "Я", Search: "Поиск", "For Business": "Для бизнеса", "My apps": "Мои приложения", "Hire on Linkup": "Нанимайте в Linkup", "Find people to hire": "Найти людей для найма", "Your connections": "Ваши контакты",
   "Describe the job you want": "Опишите работу, которую ищете", "View profile": "Посмотреть профиль",
   "Settings & Privacy": "Настройки и конфиденциальность", Help: "Справка", Language: "Язык", "Sign out": "Выйти",
   "Search people": "Поиск людей", Invitations: "Приглашения", "Following & followers": "Подписки и подписчики",
