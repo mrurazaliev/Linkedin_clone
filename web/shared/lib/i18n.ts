@@ -63,6 +63,7 @@ const RU: Record<string, string> = {
   "Password changed": "Пароль изменён", Back: "Назад",
   // sign in
   "Sign in": "Вход", "Join now": "Присоединиться", Email: "Эл. почта", Password: "Пароль",
+  "Loading…": "Загрузка…", "Sending…": "Отправка…", "Close": "Закрыть", "You": "Вы", "More options": "Ещё", "No messages yet.": "Сообщений пока нет.", "New message": "Новое сообщение", "Manage conversations": "Управление переписками", "Type a name or multiple names": "Введите одно или несколько имён", "Suggested": "Рекомендуемые", "No connections found": "Контакты не найдены", "connections": "контакты", "connection": "контакт"
 };
 
 export function translate(lang: Lang, text: string) {

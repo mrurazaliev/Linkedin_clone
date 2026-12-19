@@ -39,7 +39,7 @@ export function NetworkOverview({ invitesSent, connections, following, tab }: Pr
       )}
       <button type="button" onClick={() => setOpen(!open)}
         className="flex w-full items-center justify-center gap-1 border-t py-3 font-semibold text-muted-foreground hover:bg-black/5">
-        {open ? "Show less" : "Show more"}
+        {t(open ? "Show less" : "Show more")}
         <ChevronDownIcon className={cn("size-4 transition-transform", open && "rotate-180")} />
       </button>
     </Card>

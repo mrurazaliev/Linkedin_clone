@@ -1,7 +1,7 @@
 "use server";
 
 import { api } from "@/shared/api/server";
-import type { Chat, Conversation, Message } from "@/shared/api/types";
+import type { Chat, Connection, Conversation, Message } from "@/shared/api/types";
 
 // The chat asks these every 4 seconds. They are server actions because the browser can't call
 // the API itself: the token is in an httpOnly cookie that only the Next.js server can read.
@@ -28,4 +28,9 @@ export async function sendMessage(userId: number, text: string, imageUrl = ""): 
 export async function toggleStar(userId: number) {
   const result = await api<{ starred: boolean }>(`/api/conversations/${userId}/star`, { method: "POST" });
   return result.starred;
+}
+
+// my connections, for "New message" in the corner box ("Suggested")
+export async function loadConnections() {
+  return api<Connection[]>("/api/connections");
 }

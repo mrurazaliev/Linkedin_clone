@@ -47,10 +47,11 @@ export async function GrowView({ requests, suggestions }: { requests: Connection
   );
 }
 
-export function ConnectionsView({ connections }: { connections: Connection[] }) {
+export async function ConnectionsView({ connections }: { connections: Connection[] }) {
+  const t = await getT();
   return (
     <Card>
-      <CardTitle className="border-b p-4 text-base">{connections.length} connection{connections.length === 1 ? "" : "s"}</CardTitle>
+      <CardTitle className="border-b p-4 text-base">{connections.length} {t(connections.length === 1 ? "connection" : "connections")}</CardTitle>
       {connections.length ? (
         <ul className="divide-y px-4">
           {connections.map((connection) => <ConnectionCard key={connection.id} connection={connection} />)}
