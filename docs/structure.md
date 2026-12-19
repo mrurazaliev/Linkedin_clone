@@ -70,14 +70,14 @@ linkedin_clone/
    │  ├─ network/        [D1]   components/request-card, sent-card (Withdraw), connection-card, people-you-may-know, connect-button (Connect / Pending / withdraw), follow-button, network-overview, network-views (the /network?tab= views) · actions.ts · index.ts
    │  ├─ search/         [D1]   components/search-box, user-card · index.ts
    │  ├─ jobs/           [D1]   components/jobs-home, job-board (filters + list + open job), job-filters, job-list (×, alerts), job-card (helpers), job-details, job-menu, save-button, recent-searches, job-search-form (the search bar on the results page), job-page + apply-form (Apply modal: contacts and CV file) + share-button · filters.ts (search in the URL) · actions.ts · index.ts
-   │  ├─ landing/        [both] components/landing-page (the page for guests at /), landing-art (SVG pictures) · index.ts
+   │  ├─ landing/        [both] components/landing-page (the page for guests at /), landing-previews (pieces of the real site with sample photos) · index.ts
    │  ├─ onboarding/     [both] components/onboarding-flow, job-preferences-fields · actions.ts (saveRecentRole, saveJobPreferences) · suggestions.ts · index.ts
    │  └─ settings/       [both] components/language-form, password-form · actions.ts (setLanguage, changePassword, signOutEverywhere) · index.ts
    └─ shared/
       ├─ api/            [both] server.ts (fetch with the access cookie, ApiError, apiOrNull), tokens.ts (cookie names, tokenCookies), types.ts
       ├─ layout/         [both] header.tsx (search slot for D1, badge slot for D2), nav-links.tsx (top on desktop, bottom bar on phones), me-menu.tsx, more-menu.tsx (More ▾), business-menu.tsx (For Business ▾), site-footer.tsx (LinkedIn's grey links under the right column)
       ├─ lib/            [both] utils.ts (cn), format.ts (timeAgo, fullName, initials), brand.ts (APP_NAME = "Linkup"), image.ts (shrinkImage), i18n.ts (EN → RU texts) + i18n-server.ts (getT) + i18n-client.tsx (LangProvider, useT), schemas.ts (Zod: the same form rules as server/src/schemas.js, checkForm)
-      └─ ui/             [both] button, card (Card, CardTitle), input (Input, Textarea, Field), modal (on Dialog), avatar, badge (CountBadge, Tag), skeleton, icons, logo, tooltip-button, tabs, empty-state, picture-input (upload from computer), password-input (eye button to show the password), cover (picture or SVG waves), org-logo (letters on a colour), chip-input, time-ago; shadcn/ui copies: dialog, dropdown-menu, hover-card, popover, tooltip (radix-ui)
+      └─ ui/             [both] button, card (Card, CardTitle), input (Input, Textarea, Field), modal (on Dialog), avatar, badge (CountBadge, Tag), skeleton, icons, logo, tooltip-button, tabs, empty-state, picture-input (upload from computer), password-input (eye button to show the password), select, combobox (text box with suggestions), checkbox, switch, cover (picture or SVG waves), org-logo (letters on a colour), chip-input, time-ago; shadcn/ui copies: dialog, dropdown-menu, hover-card, popover, tooltip (radix-ui)
 ```
 
 ## Where the two blocks meet

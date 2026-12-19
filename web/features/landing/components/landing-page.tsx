@@ -4,7 +4,7 @@ import { getLang, getT } from "@/shared/lib/i18n-server";
 import { Logo } from "@/shared/ui/logo";
 import { ArticleIcon, ChevronRightIcon, JobsIcon, NetworkIcon } from "@/shared/ui/icons";
 import { LanguageForm } from "@/features/settings";
-import { CityArt, ConnectArt, HeroArt, LearnArt } from "./landing-art";
+import { HeroPreview, JobRowPreview, LearnPreview, PeoplePreview, PeopleStrip } from "./landing-previews";
 
 // the pills under "Explore collaborative articles" and "Find the right job"; a guest goes on to join
 const TOPICS = ["Career", "Productivity", "Finance", "Soft skills", "Project management", "Education", "Technology", "Leadership", "E-commerce"];
@@ -15,7 +15,7 @@ const WHO_FOR = ["Find a coworker or classmate", "Find a new job", "Find a cours
 const pill = "rounded-full px-4 py-2 font-semibold text-black/75 ring-1 ring-black/60 ring-inset transition-colors hover:bg-black/5 hover:text-black hover:ring-2";
 
 // The front page for guests, laid out like LinkedIn's: a header with sign in and join,
-// a big welcome with a picture, then short sections that each lead to "Join now"
+// a big welcome with pieces of the real site next to it, then short sections that each lead to "Join now"
 export async function LandingPage() {
   const t = await getT();
   const lang = await getLang();
@@ -45,7 +45,7 @@ export async function LandingPage() {
 
       <main>
         {/* the welcome */}
-        <section className="mx-auto grid max-w-[1128px] items-center gap-8 px-4 pt-6 pb-12 md:grid-cols-2 md:pt-14">
+        <section className="mx-auto grid max-w-[1128px] grid-cols-[minmax(0,1fr)] items-center gap-8 px-4 pt-6 pb-12 md:grid-cols-2 md:pt-14">
           <div>
             <h1 className="max-w-[560px] text-[34px] leading-[1.15] font-extralight text-[#526a6e] md:text-[56px]">
               {t("Welcome to your professional community")}
@@ -62,7 +62,7 @@ export async function LandingPage() {
               </p>
             </div>
           </div>
-          <HeroArt className="mx-auto w-full max-w-[560px]" />
+          <HeroPreview t={t} />
         </section>
 
         <Band id="content" title={t("Explore collaborative articles")} text={t("We’re unlocking community knowledge in a new way. People share their experience in posts, and you learn from it.")}>
@@ -75,6 +75,7 @@ export async function LandingPage() {
           <div className="flex flex-wrap gap-3">
             {JOB_SEARCHES.map((job) => <Link key={job} href="/register" className={pill}>{t(job)}</Link>)}
           </div>
+          <JobRowPreview t={t} />
         </Band>
 
         {/* "Post your job" band */}
@@ -85,22 +86,22 @@ export async function LandingPage() {
           </Link>
         </section>
 
-        <section id="people" className="mx-auto grid max-w-[1128px] gap-10 px-4 py-16 md:grid-cols-2">
+        <section id="people" className="mx-auto grid max-w-[1128px] grid-cols-[minmax(0,1fr)] gap-10 px-4 py-16 md:grid-cols-2">
           <div>
-            <ConnectArt className="w-full max-w-[300px]" />
-            <h2 className="mt-4 text-[28px] leading-tight font-light text-black/90">{t("Connect with people who can help")}</h2>
+            <div className="max-w-[420px]"><PeoplePreview t={t} /></div>
+            <h2 className="mt-6 text-[28px] leading-tight font-light text-black/90">{t("Connect with people who can help")}</h2>
             <Link href="/register" className={`mt-5 inline-block ${pill}`}>{t("Find people you know")}</Link>
           </div>
           <div>
-            <LearnArt className="w-full max-w-[300px]" />
-            <h2 className="mt-4 text-[28px] leading-tight font-light text-black/90">{t("Learn the skills you need to succeed")}</h2>
+            <div className="max-w-[420px]"><LearnPreview t={t} /></div>
+            <h2 className="mt-6 text-[28px] leading-tight font-light text-black/90">{t("Learn the skills you need to succeed")}</h2>
             <Link href="/register" className={`mt-5 inline-block ${pill}`}>{t("Start learning")}</Link>
           </div>
         </section>
 
         {/* who it is for: three rows that look like LinkedIn's grey buttons */}
         <section className="bg-[#f3f2f0] px-4 py-16">
-          <div className="mx-auto grid max-w-[1128px] gap-8 md:grid-cols-2">
+          <div className="mx-auto grid max-w-[1128px] grid-cols-[minmax(0,1fr)] gap-8 md:grid-cols-2">
             <div>
               <h2 className="text-[32px] leading-tight font-light text-[#b24020]">{t("Who is Linkup for?")}</h2>
               <p className="mt-3 text-xl font-light text-black/75">{t("Anyone looking to navigate their professional life.")}</p>
@@ -117,13 +118,11 @@ export async function LandingPage() {
           </div>
         </section>
 
-        {/* "Join your colleagues": text over a small city */}
-        <section className="relative overflow-hidden">
-          <div className="relative z-10 mx-auto max-w-[1128px] px-4 pt-14">
-            <h2 className="max-w-[560px] text-[32px] leading-tight font-light text-black/90 md:text-[40px]">{t("Join your colleagues, classmates, and friends on Linkup.")}</h2>
-            <Link href="/register" className="mt-6 inline-block rounded-full bg-primary px-6 py-3 text-base font-semibold text-white hover:bg-primary-hover">{t("Get started")}</Link>
-          </div>
-          <CityArt className="mt-8 h-[220px] w-full" />
+        {/* "Join your colleagues": the people already here, then the button */}
+        <section className="mx-auto max-w-[1128px] px-4 py-16">
+          <h2 className="max-w-[560px] text-[32px] leading-tight font-light text-black/90 md:text-[40px]">{t("Join your colleagues, classmates, and friends on Linkup.")}</h2>
+          <div className="mt-6"><PeopleStrip t={t} /></div>
+          <Link href="/register" className="mt-8 inline-block rounded-full bg-primary px-6 py-3 text-base font-semibold text-white hover:bg-primary-hover">{t("Get started")}</Link>
         </section>
       </main>
 
@@ -144,7 +143,7 @@ export async function LandingPage() {
 function Band({ id, title, text, white = false, children }: { id: string; title: string; text?: string; white?: boolean; children: React.ReactNode }) {
   return (
     <section id={id} className={white ? "bg-white px-4 py-14" : "bg-[#f3f2f0] px-4 py-14"}>
-      <div className="mx-auto grid max-w-[1128px] gap-6 md:grid-cols-[2fr_3fr]">
+      <div className="mx-auto grid max-w-[1128px] grid-cols-[minmax(0,1fr)] gap-6 md:grid-cols-[2fr_3fr]">
         <div>
           <h2 className="text-[28px] leading-tight font-light text-black/90 md:text-[32px]">{title}</h2>
           {text && <p className="mt-3 text-base text-black/70">{text}</p>}
