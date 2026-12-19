@@ -8,10 +8,11 @@ import { Button } from "@/shared/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/shared/ui/dialog";
 import { TooltipButton } from "@/shared/ui/tooltip-button";
 import {
-  CalendarIcon, CaretDownIcon, CelebrateIcon, ClockIcon, CloseIcon, CommentIcon, DocumentIcon, EyeIcon,
-  ImageIcon, JobsIcon, PencilIcon, PlusIcon, PollIcon, TwoRingsIcon,
+  CalendarIcon, CaretDownIcon, CelebrateIcon, ClockIcon, CloseIcon, DocumentIcon,
+  ImageIcon, JobsIcon, PencilIcon, PlusIcon, PollIcon,
 } from "@/shared/ui/icons";
 import { MediaEditor } from "./media-editor";
+import { CommentsPicker, VisibilityPicker, type CommentsSetting, type Visibility } from "./audience-pickers";
 import { OccasionPicker } from "./occasion-picker";
 
 type Step = "post" | "media" | "occasion";
@@ -21,7 +22,8 @@ type Props = {
   // createPost, or updatePost for one post: null = saved
   save: (prev: FormState, formData: FormData) => Promise<FormState>;
   onClose: () => void;
-  initial?: { text: string; imageUrl: string }; // when editing
+  // when editing: the post as it is now
+  initial?: { text: string; imageUrl: string; visibility?: Visibility; commentsSetting?: CommentsSetting };
   startWith?: Step; // "Photo" on the Start a post card opens the media editor first
   submitLabel?: string;
 };
@@ -33,7 +35,8 @@ export function Composer({ me, save, onClose, initial, startWith = "post", submi
   const [text, setText] = useState(initial?.text ?? "");
   const [imageUrl, setImageUrl] = useState(initial?.imageUrl ?? "");
   const [moreTools, setMoreTools] = useState(false);
-  const [tipOpen, setTipOpen] = useState(!initial);
+  const [visibility, setVisibility] = useState<Visibility>(initial?.visibility ?? "anyone");
+  const [commentsSetting, setCommentsSetting] = useState<CommentsSetting>(initial?.commentsSetting ?? "anyone");
 
   const [state, formAction, pending] = useActionState(async (prev: FormState, formData: FormData) => {
     const result = await save(prev, formData);
@@ -70,17 +73,18 @@ export function Composer({ me, save, onClose, initial, startWith = "post", submi
         {step === "post" && (
           <form action={formAction} className="flex min-h-0 flex-1 flex-col" noValidate>
             <input type="hidden" name="imageUrl" value={imageUrl} />
+            <input type="hidden" name="visibility" value={visibility} />
+            <input type="hidden" name="commentsSetting" value={commentsSetting} />
 
             <div className="flex items-start gap-3 px-6 pt-6">
               <Avatar user={me} className="size-14 text-xl" />
               <div className="min-w-0 flex-1">
                 <DialogTitle className="flex items-center gap-1 text-xl font-semibold">{fullName(me)} <CaretDownIcon className="size-4" /></DialogTitle>
                 <DialogDescription className="sr-only">Create a post</DialogDescription>
-                {/* how LinkedIn's audience pills look; every post here is public, so they only show it */}
+                {/* who sees the post and who may comment: the API keeps both and the feed follows them */}
                 <div className="mt-1 flex flex-wrap gap-2 text-sm font-semibold">
-                  <span className="flex items-center gap-1.5 rounded-full bg-black/8 px-3 py-1"><EyeIcon className="size-4" /> Post to Anyone <CaretDownIcon className="size-3" /></span>
-                  <span className="flex items-center gap-1.5 rounded-full bg-black/8 px-3 py-1"><CommentIcon className="size-4" /> Comments: Anyone <CaretDownIcon className="size-3" /></span>
-                  <span className="hidden items-center gap-1.5 rounded-full bg-black/8 px-3 py-1 sm:flex"><TwoRingsIcon className="size-4" /> Add collaborators</span>
+                  <VisibilityPicker value={visibility} onChange={setVisibility} />
+                  <CommentsPicker value={commentsSetting} onChange={setCommentsSetting} />
                 </div>
               </div>
               <DialogClose aria-label="Close" className="-mt-2 -mr-2 rounded-full p-2 text-muted-foreground hover:bg-black/8">
@@ -89,20 +93,12 @@ export function Composer({ me, save, onClose, initial, startWith = "post", submi
             </div>
 
             <div className="min-h-0 flex-1 overflow-y-auto px-6">
-              {tipOpen && (
-                <div className="mt-4 flex items-start gap-3 rounded-lg bg-[#f6f9fc] px-4 py-3">
-                  <p className="flex-1">Collaborative posts are coming! Team up to get your post in front of more people.</p>
-                  <button type="button" onClick={() => setTipOpen(false)} aria-label="Hide tip" className="rounded-full p-1 hover:bg-black/8">
-                    <CloseIcon className="size-5" />
-                  </button>
-                </div>
-              )}
               <textarea
                 name="text"
                 value={text}
                 onChange={(event) => setText(event.target.value)}
-                placeholder="What do you want to talk about?"
-                aria-label="What do you want to talk about?"
+                placeholder="Share your thoughts…"
+                aria-label="Share your thoughts"
                 maxLength={3000}
                 autoFocus
                 className="mt-3 min-h-[200px] w-full resize-none text-lg outline-none placeholder:text-muted-foreground"
