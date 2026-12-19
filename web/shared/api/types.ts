@@ -9,6 +9,9 @@ export type UserCard = {
   avatarUrl: string;
 };
 
+// a row of /api/users/suggestions: also how many of my connections know them
+export type Suggestion = UserCard & { mutualCount?: number };
+
 // the logged-in user (/api/auth/me)
 export type Me = UserCard & { email: string };
 

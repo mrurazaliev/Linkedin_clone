@@ -1,23 +1,35 @@
+"use client";
+
+import { useState } from "react";
 import Link from "next/link";
-import type { UserCard } from "@/shared/api/types";
+import type { Suggestion } from "@/shared/api/types";
 import { fullName } from "@/shared/lib/format";
 import { Avatar } from "@/shared/ui/avatar";
+import { CloseIcon } from "@/shared/ui/icons";
+import { TooltipButton } from "@/shared/ui/tooltip-button";
 import { ConnectButton } from "./connect-button";
 
 type Props = {
-  people: UserCard[]; // from GET /api/users/suggestions
+  people: Suggestion[]; // from GET /api/users/suggestions
   // grid: big cards on /network; list: a narrow column (profile and feed sidebars)
   layout?: "grid" | "list";
 };
 
-// people with no connection with me yet, each with a Connect button
+function mutualText(count = 0) {
+  if (!count) return null;
+  return `${count} mutual connection${count === 1 ? "" : "s"}`;
+}
+
+// people with no connection with me yet, each with a Connect button. × hides a card until the page loads again
 export function PeopleYouMayKnow({ people, layout = "grid" }: Props) {
-  if (!people.length) return <p className="text-muted-foreground">No new people to suggest right now.</p>;
+  const [hidden, setHidden] = useState<number[]>([]);
+  const shown = people.filter((person) => !hidden.includes(person.id));
+  if (!shown.length) return <p className="text-muted-foreground">No new people to suggest right now.</p>;
 
   if (layout === "list") {
     return (
       <ul className="divide-y">
-        {people.map((person) => (
+        {shown.map((person) => (
           <li key={person.id} className="flex gap-3 py-3">
             <Link href={`/profile/${person.id}`}><Avatar user={person} /></Link>
             <div className="min-w-0 flex-1">
@@ -32,14 +44,19 @@ export function PeopleYouMayKnow({ people, layout = "grid" }: Props) {
   }
 
   return (
-    <ul className="grid grid-cols-2 gap-2 md:grid-cols-3">
-      {people.map((person) => (
-        <li key={person.id} className="flex flex-col overflow-hidden rounded-lg text-center ring-1 ring-border">
-          <div className="h-14 bg-[#a0b4b7]" />
-          <Link href={`/profile/${person.id}`} className="-mt-10 flex flex-1 flex-col items-center px-3">
-            <Avatar user={person} className="size-20 border-2 border-white text-xl" />
-            <span className="mt-2 font-semibold hover:underline">{fullName(person)}</span>
+    <ul className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
+      {shown.map((person) => (
+        <li key={person.id} className="relative flex flex-col overflow-hidden rounded-lg text-center ring-1 ring-border">
+          <div className="h-[62px] bg-[#a0b4b7]" />
+          <TooltipButton label="Dismiss" onClick={() => setHidden([...hidden, person.id])}
+            className="absolute top-2 right-2 bg-black/60 p-1 text-white hover:bg-black/80">
+            <CloseIcon className="size-4" />
+          </TooltipButton>
+          <Link href={`/profile/${person.id}`} className="-mt-[52px] flex flex-1 flex-col items-center px-3">
+            <Avatar user={person} className="size-[104px] border-2 border-white text-2xl" />
+            <span className="mt-3 text-base font-semibold hover:underline">{fullName(person)}</span>
             <span className="line-clamp-2 text-muted-foreground">{person.headline}</span>
+            {mutualText(person.mutualCount) && <span className="mt-2 text-xs text-muted-foreground">{mutualText(person.mutualCount)}</span>}
           </Link>
           <ConnectButton userId={person.id} className="p-3" />
         </li>
