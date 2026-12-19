@@ -15,7 +15,6 @@ export default async function LoginPage() {
         New here?{" "}
         <Link href="/register" className="font-semibold text-primary hover:underline">{t("Join now")}</Link>
       </p>
-      <p className="text-center text-xs text-muted-foreground">Test: ibrohim@test.com / password123</p>
     </div>
   );
 }

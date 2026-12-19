@@ -5,9 +5,10 @@ import bcrypt from 'bcryptjs';
 
 const HOUR = 60 * 60 * 1000;
 const ago = (hours) => new Date(Date.now() - hours * HOUR).toISOString();
-const avatar = (n) => `https://i.pravatar.cc/200?img=${n}`;
-const cover = (seed) => `https://picsum.photos/seed/${seed}/1200/300`;
-const image = (seed) => `https://picsum.photos/seed/${seed}/800/450`;
+// the sample pictures live in the site itself (web/public/seed/), so the demo doesn't depend on other websites
+const avatar = (n) => `/seed/avatar-${n}.jpg`;
+const cover = (name) => `/seed/cover-${name}.jpg`;
+const image = (name) => `/seed/post-${name}.jpg`;
 
 // the sample users' password: password123 on your computer. On the real site (NODE_ENV=production)
 // it must come from SEED_PASSWORD in .env, so the public README password doesn't open the demo accounts
