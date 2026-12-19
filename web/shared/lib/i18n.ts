@@ -38,7 +38,7 @@ const RU: Record<string, string> = {
   // jobs
   "Recent job searches": "Недавние поиски вакансий", Clear: "Очистить", "Search for jobs": "Поиск вакансий",
   "Start a search and we’ll share opportunities that meet your search criteria.": "Начните поиск, и мы покажем подходящие вакансии.",
-  "Search now": "Искать", "Top job picks for you": "Лучшие вакансии для вас", "All jobs": "Все вакансии",
+  "Search now": "Искать", "Top job picks for you": "Лучшие вакансии для вас", "All jobs": "Все вакансии", "Job tracker: saved and applied": "Отслеживание: сохранённые и отклики",
   "Job tracker": "Отслеживание вакансий", "Date posted": "Дата публикации", Company: "Компания",
   "Workplace type": "Тип места работы", "Experience level": "Уровень опыта", "Employment type": "Тип занятости",
   "Under 10 applicants": "Меньше 10 откликов", "Clear all": "Сбросить все", Apply: "Откликнуться", Applied: "Отклик отправлен",
