@@ -1,3 +1,4 @@
+import { requireUser } from "@/features/auth";
 import { ChatWindow, ConversationList } from "@/features/messages";
 import { api, apiOrNull } from "@/shared/api/server";
 import type { Chat, Conversation, UserCard } from "@/shared/api/types";
@@ -11,6 +12,7 @@ type Props = { searchParams: Promise<{ with?: string }> };
 // On phones only one of them shows: the list, or the chat with a back arrow.
 export default async function MessagesPage({ searchParams }: Props) {
   const withId = Number((await searchParams).with) || null;
+  const me = await requireUser();
 
   const conversations = await api<Conversation[]>("/api/conversations");
   // the person of the open chat (also someone I have never written to) and the messages with them
@@ -28,7 +30,7 @@ export default async function MessagesPage({ searchParams }: Props) {
       <section className={cn("min-w-0 flex-1 md:flex md:flex-col", !withId && "hidden")}>
         {open ? (
           // key: a new chat starts with its own state and its own timer
-          <ChatWindow key={user.id} user={user} initial={chat} />
+          <ChatWindow key={user.id} user={user} me={me} initial={chat} />
         ) : (
           <p className="m-auto p-6 text-center text-muted-foreground">
             {withId ? "This person doesn't exist." : "Choose a conversation to start messaging."}

@@ -5,30 +5,8 @@ import { Button } from "@/shared/ui/button";
 import { DialogClose, DialogTitle } from "@/shared/ui/dialog";
 import { TooltipButton } from "@/shared/ui/tooltip-button";
 import { CloseIcon, CopyIcon, PencilIcon, PlusIcon, TrashIcon, UserIcon } from "@/shared/ui/icons";
+import { shrinkImage } from "@/shared/lib/image";
 
-// a phone photo can be 5+ MB; we draw it again at most 1600 px wide as a JPEG, so it fits in the post (well under 2 MB)
-const MAX_SIDE = 1600;
-
-function shrinkImage(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onerror = () => reject(new Error("Couldn't read this file"));
-    reader.onload = () => {
-      const img = new Image();
-      img.onerror = () => reject(new Error("This file is not a picture"));
-      img.onload = () => {
-        const scale = Math.min(1, MAX_SIDE / Math.max(img.width, img.height));
-        const canvas = document.createElement("canvas");
-        canvas.width = Math.round(img.width * scale);
-        canvas.height = Math.round(img.height * scale);
-        canvas.getContext("2d")?.drawImage(img, 0, 0, canvas.width, canvas.height);
-        resolve(canvas.toDataURL("image/jpeg", 0.85));
-      };
-      img.src = String(reader.result);
-    };
-    reader.readAsDataURL(file);
-  });
-}
 
 type Props = { imageUrl: string; onDone: (url: string) => void; onBack: () => void };
 

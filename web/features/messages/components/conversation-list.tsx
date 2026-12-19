@@ -6,22 +6,35 @@ import type { Conversation } from "@/shared/api/types";
 import { fullName, timeAgo } from "@/shared/lib/format";
 import { cn } from "@/shared/lib/utils";
 import { Avatar } from "@/shared/ui/avatar";
-import { ComposeIcon, DotsIcon, SearchIcon } from "@/shared/ui/icons";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/shared/ui/dropdown-menu";
+import { CaretDownIcon, ComposeIcon, SearchIcon, StarSolidIcon } from "@/shared/ui/icons";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/shared/ui/tooltip";
-import { TooltipButton } from "@/shared/ui/tooltip-button";
 import { loadConversations } from "../actions";
+
+// the pills under the search, like LinkedIn's. "Other" and InMail are chats with people I'm not connected to;
+// Jobs are chats with recruiters (their headline says HR, recruiter or hiring)
+type FilterName = "focused" | "other" | "jobs" | "unread" | "connections" | "inmail" | "starred";
+const FILTERS: Record<FilterName, { label: string; keep: (chat: Conversation, activeId?: number) => boolean }> = {
+  focused: { label: "Focused", keep: () => true },
+  other: { label: "Other", keep: (chat) => !chat.connected },
+  jobs: { label: "Jobs", keep: (chat) => /\b(hr|recruit\w*|hiring)\b/i.test(chat.user.headline) },
+  unread: { label: "Unread", keep: (chat, activeId) => chat.unread > 0 && chat.user.id !== activeId },
+  connections: { label: "Connections", keep: (chat) => chat.connected },
+  inmail: { label: "InMail", keep: (chat) => !chat.connected },
+  starred: { label: "Starred", keep: (chat) => chat.starred },
+};
 
 type Props = {
   initial: Conversation[]; // loaded by the page on the server
   activeId?: number; // the open chat
 };
 
-// left column like LinkedIn's: "Messaging" with "…" and compose, "Search messages", the Focused / Unread pills,
+// left column like LinkedIn's: "Messaging", "Search messages" and compose in one row, the filter pills,
 // then one row per person, newest last message first. Refreshes every 5 seconds
 export function ConversationList({ initial, activeId }: Props) {
   const [list, setList] = useState(initial);
   const [search, setSearch] = useState("");
-  const [onlyUnread, setOnlyUnread] = useState(false);
+  const [filter, setFilter] = useState<FilterName>("focused");
 
   // the page sends a fresh list after navigation (another chat opened)
   useEffect(() => setList(initial), [initial]);
@@ -38,39 +51,50 @@ export function ConversationList({ initial, activeId }: Props) {
     return () => clearInterval(timer);
   }, []);
 
-  // search by name, and "Unread" keeps only chats with new messages; both only filter what is already loaded
+  // search by name, then the filter pill; both only filter what is already loaded
   const query = search.trim().toLowerCase();
-  const shown = list.filter(({ user, unread }) =>
-    fullName(user).toLowerCase().includes(query) && (!onlyUnread || (unread > 0 && user.id !== activeId)));
+  const shown = list.filter((chat) => fullName(chat.user).toLowerCase().includes(query) && FILTERS[filter].keep(chat, activeId));
 
-  const pill = "rounded-full px-3 py-0.5 font-semibold ring-1 ring-black/60 ring-inset hover:bg-black/5";
-  const active = "bg-[#01754f] text-white ring-[#01754f] hover:bg-[#004d33]";
+  const pill = "shrink-0 rounded-full px-3 py-1 font-semibold whitespace-nowrap ring-1 ring-black/60 ring-inset hover:bg-black/5";
+  const on = "bg-[#01754f] text-white ring-[#01754f] hover:bg-[#004d33]";
   return (
     <>
       <div className="sticky top-0 z-10 bg-card">
-        <div className="flex items-center gap-1 border-b px-4 py-2">
-          <h1 className="flex-1 text-base font-semibold">Messaging</h1>
-          <TooltipButton label="More options (coming soon)" className="p-2 text-muted-foreground"><DotsIcon className="size-5" /></TooltipButton>
-          {/* a new message starts from a connection's card or profile */}
+        {/* LinkedIn: title, search and the two buttons in one row */}
+        <div className="flex items-center gap-2 border-b px-3 py-2">
+          <h1 className="text-base font-semibold">Messaging</h1>
+          <label className="ml-1 flex h-[34px] min-w-0 flex-1 items-center gap-2 rounded bg-input px-3 text-muted-foreground">
+            <SearchIcon className="size-4 shrink-0" />
+            <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search messages"
+              aria-label="Search messages" className="min-w-0 flex-1 bg-transparent text-foreground outline-none placeholder:text-muted-foreground" />
+          </label>
+          {/* a new message starts from a connection: My Network → Connections → Message */}
           <Tooltip>
             <TooltipTrigger asChild>
-              <Link href="/network" aria-label="Compose a new message" className="rounded-full p-2 text-muted-foreground hover:bg-black/8">
+              <Link href="/network?tab=connections" aria-label="Compose a new message" className="rounded-full p-2 text-muted-foreground hover:bg-black/8">
                 <ComposeIcon className="size-5" />
               </Link>
             </TooltipTrigger>
             <TooltipContent>Compose a new message</TooltipContent>
           </Tooltip>
         </div>
-        <div className="space-y-2 border-b px-3 py-2">
-          <label className="flex h-[34px] items-center gap-2 rounded bg-input px-3 text-muted-foreground">
-            <SearchIcon className="size-4 shrink-0" />
-            <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search messages"
-              aria-label="Search messages" className="min-w-0 flex-1 bg-transparent text-foreground outline-none placeholder:text-muted-foreground" />
-          </label>
-          <div className="flex gap-2">
-            <button type="button" onClick={() => setOnlyUnread(false)} aria-pressed={!onlyUnread} className={cn(pill, !onlyUnread && active)}>Focused</button>
-            <button type="button" onClick={() => setOnlyUnread(true)} aria-pressed={onlyUnread} className={cn(pill, onlyUnread && active)}>Unread</button>
-          </div>
+        <div className="flex gap-2 overflow-x-auto border-b px-3 py-2">
+          <DropdownMenu>
+            <DropdownMenuTrigger className={cn(pill, "flex items-center gap-1", (filter === "focused" || filter === "other") && on)}>
+              {filter === "other" ? "Other" : "Focused"} <CaretDownIcon className="size-4" />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start" className="w-48 rounded-lg py-2 shadow-[0_0_0_1px_rgba(0,0,0,0.08),0_4px_12px_rgba(0,0,0,0.15)]">
+              <DropdownMenuItem onSelect={() => setFilter("focused")} className="rounded-none px-4 py-2 font-semibold">Focused</DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => setFilter("other")} className="rounded-none px-4 py-2 font-semibold">Other</DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+          <span className="w-px shrink-0 bg-border" aria-hidden />
+          {(["jobs", "unread", "connections", "inmail", "starred"] as const).map((name) => (
+            <button key={name} type="button" onClick={() => setFilter(filter === name ? "focused" : name)} aria-pressed={filter === name}
+              className={cn(pill, filter === name && on)}>
+              {FILTERS[name].label}
+            </button>
+          ))}
         </div>
       </div>
 
@@ -78,7 +102,7 @@ export function ConversationList({ initial, activeId }: Props) {
       {list.length > 0 && !shown.length && <p className="p-4 text-muted-foreground">No conversations match.</p>}
 
       <ul>
-        {shown.map(({ user, lastMessage, unread }) => {
+        {shown.map(({ user, lastMessage, unread, starred }) => {
           // the open chat marks messages read, so it never shows as new
           const count = user.id === activeId ? 0 : unread;
           return (
@@ -94,6 +118,7 @@ export function ConversationList({ initial, activeId }: Props) {
                 <div className="min-w-0 flex-1">
                   <div className="flex items-baseline gap-2">
                     <span className={cn("truncate", count > 0 ? "font-bold" : "font-semibold")}>{fullName(user)}</span>
+                    {starred && <StarSolidIcon className="size-3.5 shrink-0 text-[#c37d16]" aria-label="Starred" />}
                     <time dateTime={lastMessage.createdAt} className="ml-auto shrink-0 text-xs text-muted-foreground">{timeAgo(lastMessage.createdAt)}</time>
                   </div>
                   <div className="flex items-center gap-2">

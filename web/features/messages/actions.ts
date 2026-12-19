@@ -14,11 +14,18 @@ export async function loadConversations() {
   return api<Conversation[]>("/api/conversations");
 }
 
-// the saved message, or the API's error text ("You can only message your connections")
-export async function sendMessage(userId: number, text: string): Promise<{ message?: Message; error?: string }> {
+// the saved message, or the API's error text ("You can only message your connections").
+// imageUrl: a photo picked on the computer, already made smaller in the browser
+export async function sendMessage(userId: number, text: string, imageUrl = ""): Promise<{ message?: Message; error?: string }> {
   try {
-    return { message: await api<Message>(`/api/conversations/${userId}/messages`, { method: "POST", body: { text } }) };
+    return { message: await api<Message>(`/api/conversations/${userId}/messages`, { method: "POST", body: { text, imageUrl } }) };
   } catch (error) {
     return { error: error instanceof Error ? error.message : "Couldn't send the message" };
   }
+}
+
+// ☆ in the chat header: answers whether the chat is starred now
+export async function toggleStar(userId: number) {
+  const result = await api<{ starred: boolean }>(`/api/conversations/${userId}/star`, { method: "POST" });
+  return result.starred;
 }
