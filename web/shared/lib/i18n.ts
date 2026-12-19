@@ -11,7 +11,7 @@ export const LANGS: { value: Lang; label: string }[] = [
 const RU: Record<string, string> = {
   // header and menus
   Home: "Главная", Network: "Сеть", Jobs: "Вакансии", Messaging: "Сообщения", Notifications: "Уведомления",
-  More: "Ещё", Me: "Я", Search: "Поиск", "For Business": "Для бизнеса", "Undo repost": "Отменить репост", "Instantly bring this post to others’ feeds": "Сразу показать эту публикацию в лентах других", "Create a new post with this post attached": "Создать новую публикацию с этой внутри", "Remove your repost from feeds": "Убрать ваш репост из лент", "My apps": "Мои приложения", "Hire on Linkup": "Нанимайте в Linkup", "Find people to hire": "Найти людей для найма", "Your connections": "Ваши контакты",
+  More: "Ещё", Me: "Я", Search: "Поиск", "For Business": "Для бизнеса", "Undo repost": "Отменить репост", "Show password": "Показать пароль", "Hide password": "Скрыть пароль", "Instantly bring this post to others’ feeds": "Сразу показать эту публикацию в лентах других", "Create a new post with this post attached": "Создать новую публикацию с этой внутри", "Remove your repost from feeds": "Убрать ваш репост из лент", "My apps": "Мои приложения", "Hire on Linkup": "Нанимайте в Linkup", "Find people to hire": "Найти людей для найма", "Your connections": "Ваши контакты",
   "Describe the job you want": "Опишите работу, которую ищете", "View profile": "Посмотреть профиль",
   "Settings & Privacy": "Настройки и конфиденциальность", Help: "Справка", Language: "Язык", "Sign out": "Выйти",
   "Search people": "Поиск людей", Invitations: "Приглашения", "Following & followers": "Подписки и подписчики",
