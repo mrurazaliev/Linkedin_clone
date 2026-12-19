@@ -197,3 +197,31 @@ CREATE TABLE IF NOT EXISTS languages (
   name    text NOT NULL,
   level   text NOT NULL
 );
+
+-- the post window's other tools: an event, a job ("Share that you're hiring"), a poll or a PDF document.
+-- A post has at most one of them (or a picture), like LinkedIn
+ALTER TABLE posts ADD COLUMN IF NOT EXISTS event_title text NOT NULL DEFAULT '';
+ALTER TABLE posts ADD COLUMN IF NOT EXISTS event_starts_at timestamptz;
+ALTER TABLE posts ADD COLUMN IF NOT EXISTS event_place text NOT NULL DEFAULT '';     -- an address or "Online"
+ALTER TABLE posts ADD COLUMN IF NOT EXISTS job_id integer REFERENCES jobs ON DELETE SET NULL;
+ALTER TABLE posts ADD COLUMN IF NOT EXISTS poll_question text NOT NULL DEFAULT '';
+ALTER TABLE posts ADD COLUMN IF NOT EXISTS poll_ends_at timestamptz;
+ALTER TABLE posts ADD COLUMN IF NOT EXISTS document_url text NOT NULL DEFAULT '';    -- data:application/pdf;base64,...
+ALTER TABLE posts ADD COLUMN IF NOT EXISTS document_name text NOT NULL DEFAULT '';
+
+-- a poll's 2 to 4 answers, and one vote per person (a new vote replaces the old one)
+CREATE TABLE IF NOT EXISTS poll_options (
+  id      serial PRIMARY KEY,
+  post_id integer NOT NULL REFERENCES posts ON DELETE CASCADE,
+  text    text NOT NULL
+);
+CREATE TABLE IF NOT EXISTS poll_votes (
+  post_id   integer NOT NULL REFERENCES posts ON DELETE CASCADE,
+  user_id   integer NOT NULL REFERENCES users ON DELETE CASCADE,
+  option_id integer NOT NULL REFERENCES poll_options ON DELETE CASCADE,
+  PRIMARY KEY (post_id, user_id)
+);
+
+-- a file sent in a chat (any type, about 2 MB at most), kept as a data URL with its name
+ALTER TABLE messages ADD COLUMN IF NOT EXISTS file_url text NOT NULL DEFAULT '';
+ALTER TABLE messages ADD COLUMN IF NOT EXISTS file_name text NOT NULL DEFAULT '';
