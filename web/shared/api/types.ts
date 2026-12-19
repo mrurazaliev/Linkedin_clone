@@ -56,7 +56,12 @@ export type Job = {
 // and what was typed (React clears the form after an action, so it is filled back from here)
 export type FormState = { message?: string; errors?: Record<string, string>; values?: Record<string, string> } | null;
 
-// /api/posts (task 10). imageUrl is "" when the post has no picture
+// LinkedIn's six reactions (the popup over Like)
+export type Reaction = "like" | "celebrate" | "support" | "love" | "insightful" | "funny";
+
+// /api/posts (task 10). imageUrl is "" when the post has no picture, a link or an uploaded data:image.
+// myReaction = what I reacted with; topReactions = up to 3 most used, for the icons by the count;
+// degree = "you" (my post), "1st" (connected) or "2nd"
 export type Post = {
   id: number;
   text: string;
@@ -66,6 +71,9 @@ export type Post = {
   author: UserCard;
   likesCount: number;
   likedByMe: boolean;
+  myReaction: Reaction | null;
+  topReactions: Reaction[];
+  degree: "you" | "1st" | "2nd";
   commentsCount: number;
   mine: boolean;
 };
@@ -73,7 +81,7 @@ export type Post = {
 // /api/posts/:id/comments; mine = I wrote it, so I can delete it
 export type Comment = { id: number; postId: number; text: string; createdAt: string; author: UserCard; mine: boolean };
 
-// /api/notifications (task 12). postId only for like and comment
+// /api/notifications (task 12). postId and post (its first 120 characters and counts) only for like and comment
 export type Notification = {
   id: number;
   type: "like" | "comment" | "request" | "accepted";
@@ -81,6 +89,7 @@ export type Notification = {
   createdAt: string;
   from: UserCard;
   postId?: number;
+  post?: { text: string; likesCount: number; commentsCount: number };
 };
 
 // /api/conversations (task 11). mine = I sent it: right side, blue

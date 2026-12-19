@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { api, ApiError } from "@/shared/api/server";
-import type { Comment, FormState } from "@/shared/api/types";
+import type { Comment, FormState, Reaction } from "@/shared/api/types";
 
 // the form's text fields as a plain object: what we send and what we show again on an error
 function formValues(formData: FormData) {
@@ -38,8 +38,9 @@ export async function deletePost(postId: number) {
   revalidatePath("/feed");
 }
 
-export async function toggleLike(postId: number) {
-  await api(`/api/posts/${postId}/like`, { method: "POST" });
+// like, celebrate, ...: the same one again takes it back (the API decides, see server/src/routes/posts.js)
+export async function reactPost(postId: number, type: Reaction) {
+  await api(`/api/posts/${postId}/like`, { method: "POST", body: { type } });
   revalidatePath("/feed");
 }
 
