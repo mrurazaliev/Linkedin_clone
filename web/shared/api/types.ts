@@ -78,11 +78,31 @@ export type Post = {
   topReactions: Reaction[];
   degree: "you" | "1st" | "2nd";
   commentsCount: number;
+  repostsCount: number;
+  // a repost shows this original inside its card
+  repostOf: { id: number; text: string; imageUrl: string; createdAt: string; author: UserCard } | null;
+  visibility: "anyone" | "connections"; // "Post to Anyone / Connections only"
+  commentsSetting: "anyone" | "connections" | "off";
+  canComment: boolean; // what commentsSetting means for me
+  followingAuthor: boolean;
   mine: boolean;
 };
 
-// /api/posts/:id/comments; mine = I wrote it, so I can delete it
-export type Comment = { id: number; postId: number; text: string; createdAt: string; author: UserCard; mine: boolean };
+// /api/posts/:id/comments; parentId = the comment a reply answers (null for a comment); mine = I wrote it, so I can delete it
+export type Comment = {
+  id: number;
+  postId: number;
+  parentId: number | null;
+  text: string;
+  createdAt: string;
+  author: UserCard;
+  likesCount: number;
+  likedByMe: boolean;
+  mine: boolean;
+};
+
+// /api/follows: who I follow and who follows me
+export type Follows = { following: UserCard[]; followers: UserCard[] };
 
 // /api/notifications (task 12). postId and post (its first 120 characters and counts) only for like and comment
 export type Notification = {
