@@ -3,18 +3,14 @@
 Same layout as cinema-tickets: `server/` (API) and `web/` (site), web code split into `features/` and `shared/`.
 Owner marks: **[D1]** Fotima, **[D2]** Ibrohim, **[both]** made together. Task file in brackets.
 
-Right now the repo has these folders with `.gitkeep` only. Delete a folder's `.gitkeep` when its first real file lands.
-
 ```
 linkedin_clone/
-├─ AGENTS.md  CLAUDE.md  SKILL.md   rules and the step-by-step for agents
 ├─ README.md                        [both] run steps, test accounts, endpoints, who did what      (final)
-├─ .gitignore                       node_modules, .next, .env, .env.local, server/data/
+├─ .gitignore                       node_modules, .next, .env, .env.local, server/data/, agent helper files
 ├─ docs/
 │  ├─ tz.md                         the course ТЗ, ticked as points get done
 │  ├─ structure.md  conventions.md  api.md
 │  ├─ postman.json                  [both] Postman collection                                     (final)
-│  └─ tasks/                        one file per task, with owner, branch and model
 ├─ server/                          Express API on :4000
 │  ├─ package.json                  [both] dev: node --watch --env-file-if-exists=.env src/index.js · seed   (00-setup)
 │  ├─ .env.example                  PORT, WEB_ORIGIN, DATABASE_URL, JWT_SECRET, JWT_ACCESS_TTL, JWT_REFRESH_TTL, NODE_ENV, SEED_PASSWORD

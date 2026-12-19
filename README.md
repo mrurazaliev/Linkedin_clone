@@ -2,15 +2,12 @@
 
 Linkup, a LinkedIn-style network for the course: Next.js (web) + Express API (server), data in PostgreSQL. Two developers, two days.
 
-**Status:** setup, auth, layout and the Dev 1 API are in, data in PostgreSQL, access + refresh tokens (task 04). Next: Zod (task 03), module pages.
+Live: _(link after deploy)_
 
-## Start here
+## Docs
 
-- Agents (Claude, Cursor, Codex...): [AGENTS.md](AGENTS.md), then [SKILL.md](SKILL.md)
-- Starter prompt for your agent: [Dev 1 Fotima](docs/prompts/dev1-fotima.md) · [Dev 2 Ibrohim](docs/prompts/dev2-ibrohim.md)
 - Requirements (ТЗ): [docs/tz.md](docs/tz.md)
-- Tasks, owners and models: [docs/tasks/](docs/tasks/README.md)
-- Folders: [docs/structure.md](docs/structure.md) · Code style: [docs/conventions.md](docs/conventions.md) · API: [docs/api.md](docs/api.md)
+- API: [docs/api.md](docs/api.md) · Folders: [docs/structure.md](docs/structure.md) · Code style: [docs/conventions.md](docs/conventions.md) · Look: [docs/design.md](docs/design.md)
 
 ## Team
 
@@ -43,6 +40,22 @@ npm install
 npm run dev            # open http://localhost:3000
 ```
 
-Endpoints so far: health, auth (register, login, me), users (profile, edit, experience, education, skills, search, suggestions), connections, jobs. Full list: [docs/api.md](docs/api.md).
+All endpoints: [docs/api.md](docs/api.md).
 
 Test accounts (password `password123` for all): `ibrohim@test.com`, `fotima@test.com`, `aziz@test.com`, `madina@test.com`, `rustam@test.com`, `nilufar@test.com`.
+
+## Deploy
+
+Three free services: **Neon** (PostgreSQL), **Render** (the API from `server/`), **Vercel** (the site from `web/`).
+
+1. **Neon:** create a project, copy its connection string. It must end with `?sslmode=require`.
+2. **Render → New Web Service** from this repo. Root directory `server`, build `npm install`, start `npm start`. Environment:
+   - `NODE_ENV=production`
+   - `DATABASE_URL` = the Neon string
+   - `JWT_SECRET` = a new random value (`node -e "console.log(require('crypto').randomBytes(48).toString('base64'))"`)
+   - `WEB_ORIGIN` = the Vercel address (step 3)
+   - `SEED_PASSWORD` = the password for the sample users (8+ characters), only if you fill the sample data
+3. **Vercel → New Project** from this repo. Root directory `web`. Environment: `API_URL` = the Render address (`https://...onrender.com`, no slash at the end).
+4. Sample data: with `NODE_ENV=production` an empty database stays empty. To fill it once, run `npm run seed` in `server/` with the same `DATABASE_URL`, `NODE_ENV=production` and `SEED_PASSWORD`. It drops all tables first.
+
+The free Render service sleeps after 15 minutes without visits: the first page after that takes about a minute.

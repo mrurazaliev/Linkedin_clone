@@ -6,3 +6,13 @@ server/data/
 *.tsbuildinfo
 next-env.d.ts
 .DS_Store
+
+# helper files for AI agents and the team's task plan: kept on your computer, not in the repo
+AGENTS.md
+CLAUDE.md
+SKILL.md
+.claude/
+docs/prompts/
+docs/tasks/
+web/AGENTS.md
+web/CLAUDE.md

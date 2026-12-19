@@ -61,7 +61,7 @@ posts.get('/', async (req, res) => {
 
 ## Git
 
-- Branches: `feature/<module>` (see [AGENTS.md](../AGENTS.md)), fixes: `fix/<what>`.
+- Branches: `feature/<module>`, fixes: `fix/<what>`.
 - Commit messages: conventional prefix (the ТЗ asks for it) + a plain sentence about what the user gets, like the cinema-tickets history:
   - `feat: like and unlike a post, count on the card`
   - `feat: chat window refreshes every 3 s`
