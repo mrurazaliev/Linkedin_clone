@@ -1,5 +1,6 @@
 import { requireUser } from "@/features/auth";
-import { CreatePost, PeopleAside, PostCard, ProfileMini } from "@/features/posts";
+import { CreatePost, PeopleAside, PostCard } from "@/features/posts";
+import { ProfileMini } from "@/features/profile";
 import { api } from "@/shared/api/server";
 import type { Post, Profile, UserCard } from "@/shared/api/types";
 import { Card } from "@/shared/ui/card";

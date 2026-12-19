@@ -64,9 +64,20 @@ export const NetworkSolidIcon = (p: IconProps) => <Solid {...p}><circle cx="9" c
 export const JobsSolidIcon = (p: IconProps) => <Solid {...p}><path d="M9 3h6a2 2 0 0 1 2 2v1h3a2 2 0 0 1 2 2v3H2V8a2 2 0 0 1 2-2h3V5a2 2 0 0 1 2-2m0 3h6V5H9z" /><path d="M2 13h8v2h4v-2h8v5a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z" /></Solid>;
 export const MessageSolidIcon = (p: IconProps) => <Solid {...p}><path d="M4 3h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H9l-6 4V5a2 2 0 0 1 1-2m4 5v2h8V8zm0 4v2h5v-2z" /></Solid>;
 export const BellSolidIcon = (p: IconProps) => <Solid {...p}><path d="M12 2a7 7 0 0 1 7 7v6l2.5 3H2.5L5 15V9a7 7 0 0 1 7-7m-3 18h6a3 3 0 0 1-6 0" /></Solid>;
-export const PremiumIcon = (p: IconProps) => (
-  <svg viewBox="0 0 24 24" aria-hidden {...p}>
-    <rect x="1" y="1" width="22" height="22" rx="4" fill="#f8c77e" />
-    <rect x="5" y="5" width="14" height="14" rx="2" fill="#e7a33e" />
+export const BookmarkIcon = (p: IconProps) => <Icon {...p}><path d="M6 3h12v18l-6-4.5L6 21z" /></Icon>;
+export const ListIcon = (p: IconProps) => <Icon {...p}><path d="M9 6h11M9 12h11M9 18h11" /><circle cx="4.5" cy="6" r="1" /><circle cx="4.5" cy="12" r="1" /><circle cx="4.5" cy="18" r="1" /></Icon>;
+export const MenuIcon = (p: IconProps) => <Icon {...p}><path d="M4 6h16M4 12h16M4 18h16" /></Icon>;
+export const StarIcon = (p: IconProps) => <Icon {...p}><path d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z" /></Icon>;
+export const StarSolidIcon = (p: IconProps) => <Solid {...p}><path d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z" /></Solid>;
+export const PaperclipIcon = (p: IconProps) => <Icon {...p}><path d="m20 11-8.5 8.5a5 5 0 0 1-7-7L13 4a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L14 7" /></Icon>;
+export const SmileIcon = (p: IconProps) => <Icon {...p}><circle cx="12" cy="12" r="9" /><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0" /><circle cx="9" cy="10" r=".6" fill="currentColor" /><circle cx="15" cy="10" r=".6" fill="currentColor" /></Icon>;
+export const ChevronUpIcon = (p: IconProps) => <Icon {...p}><path d="m6 15 6-6 6 6" /></Icon>;
+export const BriefcaseArt = (p: IconProps) => (
+  <svg viewBox="0 0 80 64" aria-hidden {...p}>
+    <rect x="28" y="4" width="24" height="10" rx="3" fill="none" stroke="#5b6f82" strokeWidth="4" />
+    <rect x="4" y="12" width="72" height="22" rx="4" fill="#f5c97a" />
+    <rect x="4" y="32" width="72" height="28" rx="4" fill="#5b6f82" />
+    <rect x="35" y="29" width="10" height="8" rx="1.5" fill="#fff" />
   </svg>
 );
+export const LockIcon = (p: IconProps) => <Icon {...p}><rect x="5" y="10" width="14" height="11" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3" /></Icon>;

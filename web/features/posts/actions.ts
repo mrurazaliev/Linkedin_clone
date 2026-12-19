@@ -75,9 +75,15 @@ export async function repostPost(postId: number, text: string) {
   return null;
 }
 
+// "Undo repost": removes my quick repost of this post
+export async function undoRepost(postId: number) {
+  await api(`/api/posts/${postId}/repost`, { method: "DELETE" });
+  revalidatePath("/feed");
+}
+
 // "Send": the post's link (and a note) as a message to each chosen connection
 export async function sendPost(postId: number, userIds: number[], note: string) {
-  // a link inside our site; message-bubble.tsx turns it into a real link
+  // a link inside our site; message-row.tsx turns it into a real link
   const link = `/feed#post-${postId}`;
   const text = note.trim() ? `${note.trim()}\n${link}` : link;
   for (const userId of userIds) {
@@ -89,11 +95,4 @@ export async function sendPost(postId: number, userIds: number[], note: string) 
 // my connections, for the Send window's list
 export async function loadConnections() {
   return api<Connection[]>("/api/connections");
-}
-
-// "+ Follow" / "Following": answers whether I follow them now
-export async function toggleFollow(userId: number) {
-  const result = await api<{ following: boolean }>(`/api/follows/${userId}`, { method: "POST" });
-  revalidatePath("/network");
-  return result.following;
 }

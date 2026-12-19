@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useT } from "@/shared/lib/i18n-client";
 import { cn } from "@/shared/lib/utils";
 import {
   BellIcon, BellSolidIcon, HomeIcon, HomeSolidIcon, JobsIcon, JobsSolidIcon,
@@ -11,7 +12,7 @@ import {
 // each link has a line icon and a solid one: LinkedIn fills the icon of the page you are on
 const LINKS = [
   { href: "/feed", label: "Home", Icon: HomeIcon, ActiveIcon: HomeSolidIcon },
-  { href: "/network", label: "My Network", Icon: NetworkIcon, ActiveIcon: NetworkSolidIcon },
+  { href: "/network", label: "Network", Icon: NetworkIcon, ActiveIcon: NetworkSolidIcon },
   { href: "/jobs", label: "Jobs", Icon: JobsIcon, ActiveIcon: JobsSolidIcon },
   { href: "/messages", label: "Messaging", Icon: MessageIcon, ActiveIcon: MessageSolidIcon },
   { href: "/notifications", label: "Notifications", Icon: BellIcon, ActiveIcon: BellSolidIcon },
@@ -20,6 +21,7 @@ const LINKS = [
 // icon over label, the active one dark and solid with a line under it. `badge` sits on the Notifications icon
 export function NavLinks({ badge, className }: { badge?: React.ReactNode; className?: string }) {
   const pathname = usePathname();
+  const t = useT();
 
   return (
     <nav className={cn("flex", className)}>
@@ -40,7 +42,7 @@ export function NavLinks({ badge, className }: { badge?: React.ReactNode; classN
               <Shown className="size-6" />
               {href === "/notifications" && badge && <span className="absolute -top-1 -right-2">{badge}</span>}
             </span>
-            <span className="text-[11px] md:text-xs">{label}</span>
+            <span className="text-[11px] md:text-xs">{t(label)}</span>
           </Link>
         );
       })}

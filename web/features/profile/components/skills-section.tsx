@@ -6,15 +6,17 @@ import { Card, CardTitle } from "@/shared/ui/card";
 import { CloseIcon } from "@/shared/ui/icons";
 import { Input } from "@/shared/ui/input";
 import { addSkill, deleteSkill } from "../actions";
+import { useT } from "@/shared/lib/i18n-client";
 
 // skills as rows with a line between them, like LinkedIn; on my own profile each row has an × and there is a field to add one
 export function SkillsSection({ skills, isMe }: { skills: string[]; isMe: boolean }) {
+  const t = useT();
   const [state, formAction, pending] = useActionState(addSkill, null);
   if (!isMe && !skills.length) return null;
 
   return (
     <Card id="skills" className="scroll-mt-20 p-4 sm:p-6">
-      <CardTitle>Skills</CardTitle>
+      <CardTitle>{t("Skills")}</CardTitle>
 
       {skills.length ? (
         <ul className="mt-1 divide-y">

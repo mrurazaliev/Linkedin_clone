@@ -39,7 +39,9 @@ async function profileView(userId, meId) {
     if (row) connection = { id: row.id, status: row.status, incoming: row.receiver_id === meId };
   }
 
-  return { ...user, experience, education, connectionsCount: count.n, connection };
+  const languages = await q('SELECT id, name, level FROM languages WHERE user_id = $1 ORDER BY id', [userId]);
+
+  return { ...user, experience, education, languages, connectionsCount: count.n, connection };
 }
 
 // experience: "2024-09" months, to = null means "Present"
@@ -120,8 +122,12 @@ users.put('/me', async (req, res) => {
   if (!form.firstName) errors.firstName = 'First name is required';
   if (!form.lastName) errors.lastName = 'Last name is required';
   if (!form.headline) errors.headline = 'Headline is required';
+  // a picture is a link, or one picked on the computer (data:image/..., about 2 MB at most)
   for (const key of ['avatarUrl', 'coverUrl']) {
-    if (form[key] && !/^https?:\/\//.test(form[key])) errors[key] = 'Use a link that starts with http:// or https://';
+    const isLink = /^https?:\/\//.test(form[key]);
+    const isUpload = /^data:image\/(png|jpeg|webp|gif);base64,/.test(form[key]);
+    if (form[key] && !isLink && !isUpload) errors[key] = 'Choose a picture from your computer';
+    if (form[key].length > 3_000_000) errors[key] = 'This picture is too big. Choose one under 2 MB';
   }
   if (Object.keys(errors).length) throw new HttpError(400, 'Check the form', errors);
 
@@ -196,6 +202,29 @@ users.delete('/me/skills', async (req, res) => {
   const { skills } = await one('SELECT skills FROM users WHERE id = $1', [req.userId]);
   const left = skills.filter((s) => s.toLowerCase() !== skill);
   await q('UPDATE users SET skills = $2 WHERE id = $1', [req.userId, left]);
+  res.json(await profileView(req.userId, req.userId));
+});
+
+// ---------- languages: "English · Professional working" ----------
+
+const LANGUAGE_LEVELS = ['Elementary', 'Limited working', 'Professional working', 'Full professional', 'Native or bilingual'];
+
+users.post('/me/languages', async (req, res) => {
+  const form = { name: text(req.body.name), level: text(req.body.level) };
+  const errors = {};
+  if (!form.name) errors.name = 'Language is required';
+  if (form.name.length > 40) errors.name = 'Keep it under 40 characters';
+  if (!LANGUAGE_LEVELS.includes(form.level)) errors.level = 'Choose a level';
+  if (Object.keys(errors).length) throw new HttpError(400, 'Check the form', errors);
+
+  const same = await one('SELECT id FROM languages WHERE user_id = $1 AND lower(name) = lower($2)', [req.userId, form.name]);
+  if (same) throw new HttpError(400, 'You already added this language', { name: 'You already added this language' });
+  await q('INSERT INTO languages (user_id, name, level) VALUES ($1, $2, $3)', [req.userId, form.name, form.level]);
+  res.json(await profileView(req.userId, req.userId));
+});
+
+users.delete('/me/languages/:langId', async (req, res) => {
+  await q('DELETE FROM languages WHERE id = $1 AND user_id = $2', [Number(req.params.langId), req.userId]);
   res.json(await profileView(req.userId, req.userId));
 });
 

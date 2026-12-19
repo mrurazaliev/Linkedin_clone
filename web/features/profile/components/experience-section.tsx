@@ -9,6 +9,7 @@ import { Field, Input, Textarea } from "@/shared/ui/input";
 import { Modal } from "@/shared/ui/modal";
 import { deleteExperience, saveExperience } from "../actions";
 import { DeleteButton } from "./delete-button";
+import { useT } from "@/shared/lib/i18n-client";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
@@ -38,13 +39,14 @@ function period(item: Experience) {
 
 // "editing" is the position in the modal: "new" for the add form, or the one being changed
 export function ExperienceSection({ items, isMe }: { items: Experience[]; isMe: boolean }) {
+  const t = useT();
   const [editing, setEditing] = useState<Experience | "new" | null>(null);
   if (!isMe && !items.length) return null;
 
   return (
     <Card id="experience" className="scroll-mt-20 p-4 sm:p-6">
       <div className="flex items-center justify-between">
-        <CardTitle>Experience</CardTitle>
+        <CardTitle>{t("Experience")}</CardTitle>
         {isMe && (
           <Button variant="ghost" size="icon" aria-label="Add experience" onClick={() => setEditing("new")}>
             <PlusIcon className="size-6" />

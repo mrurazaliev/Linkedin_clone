@@ -1,6 +1,6 @@
 # AGENTS.md
 
-LinkedIn clone for a course: Next.js (web) + Express API (server), data in PostgreSQL. Two developers, two days.
+Linkup, a LinkedIn-style network for a course: Next.js (web) + Express API (server), data in PostgreSQL. Two developers, two days.
 Read this file first. It is short on purpose: everything else is one link away.
 
 ## 60 seconds to get your bearings

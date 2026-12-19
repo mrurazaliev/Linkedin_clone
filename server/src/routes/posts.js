@@ -40,7 +40,11 @@ async function postView(row, meId) {
   else if (await areConnected(meId, row.author_id)) degree = '1st';
 
   const follow = await one('SELECT 1 FROM follows WHERE follower_id = $1 AND followee_id = $2', [meId, row.author_id]);
-  const reposts = await one('SELECT count(*)::int AS n FROM posts WHERE repost_of = $1', [row.id]);
+  // a repost card counts the reposts of its original, so both cards show the same number
+  const originalId = row.repost_of ?? row.id;
+  const reposts = await one('SELECT count(*)::int AS n FROM posts WHERE repost_of = $1', [originalId]);
+  // my quick repost (no text) of the original: the menu then offers "Undo repost"
+  const myRepost = await one("SELECT id FROM posts WHERE repost_of = $1 AND author_id = $2 AND text = ''", [originalId, meId]);
 
   // a repost shows the original inside its card: who wrote it, the text and the picture
   let repostOf = null;
@@ -64,6 +68,7 @@ async function postView(row, meId) {
     degree,
     commentsCount: comments.n,
     repostsCount: reposts.n,
+    repostedByMe: Boolean(myRepost),
     repostOf,
     visibility: row.visibility,
     commentsSetting: row.comments_setting,
@@ -163,8 +168,21 @@ posts.post('/:id/repost', async (req, res) => {
   const originalId = post.repost_of ?? post.id;
   const thoughts = text(req.body.text);
   if (thoughts.length > 3000) throw new HttpError(400, 'Keep it under 3000 characters', { text: 'Keep it under 3000 characters' });
+  // a quick repost (no text) happens once per post, like LinkedIn: a second click gives back the first one
+  if (!thoughts) {
+    const mine = await one("SELECT * FROM posts WHERE repost_of = $1 AND author_id = $2 AND text = ''", [originalId, req.userId]);
+    if (mine) return res.json(await postView(mine, req.userId));
+  }
   const row = await one('INSERT INTO posts (author_id, text, repost_of) VALUES ($1, $2, $3) RETURNING *', [req.userId, thoughts, originalId]);
   res.status(201).json(await postView(row, req.userId));
+});
+
+// "Undo repost": deletes my quick repost of this post (or of its original)
+posts.delete('/:id/repost', async (req, res) => {
+  const post = await findPost(req.params.id);
+  const originalId = post.repost_of ?? post.id;
+  await q("DELETE FROM posts WHERE repost_of = $1 AND author_id = $2 AND text = ''", [originalId, req.userId]);
+  res.json({ reposted: false });
 });
 
 // only the author can edit; updated_at changes so the page shows "• Edited"

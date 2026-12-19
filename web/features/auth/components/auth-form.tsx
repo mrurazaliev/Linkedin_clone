@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import type { FormState } from "@/shared/api/types";
 import { Button } from "@/shared/ui/button";
 import { Field, Input } from "@/shared/ui/input";
+import { useT } from "@/shared/lib/i18n-client";
 
 type Props = {
   action: (state: FormState, formData: FormData) => Promise<FormState>;
@@ -12,6 +13,7 @@ type Props = {
 
 // one form for both pages; register adds name and headline. Errors come back from the API per field
 export function AuthForm({ action, mode }: Props) {
+  const t = useT();
   const [state, formAction, pending] = useActionState(action, null);
   const errors = state?.errors ?? {};
   const values = state?.values ?? {};
@@ -30,7 +32,7 @@ export function AuthForm({ action, mode }: Props) {
           <Field label="Last name" error={errors.lastName}>{input("lastName", { autoComplete: "family-name" })}</Field>
         </div>
       )}
-      <Field label="Email" error={errors.email}>{input("email", { type: "email", autoComplete: "email" })}</Field>
+      <Field label={t("Email")} error={errors.email}>{input("email", { type: "email", autoComplete: "email" })}</Field>
       <Field label={mode === "register" ? "Password (6+ characters)" : "Password"} error={errors.password}>
         <Input name="password" type="password" autoComplete={mode === "login" ? "current-password" : "new-password"} aria-invalid={Boolean(errors.password)} />
       </Field>

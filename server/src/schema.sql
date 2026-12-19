@@ -160,3 +160,40 @@ CREATE TABLE IF NOT EXISTS follows (
   PRIMARY KEY (follower_id, followee_id),
   CHECK (follower_id <> followee_id)
 );
+
+-- ---------- added on 19 Dec (third pass: jobs and messaging like LinkedIn) ----------
+
+-- "Full-time" pill and the Employment type / Experience level filters
+ALTER TABLE jobs ADD COLUMN IF NOT EXISTS employment_type text NOT NULL DEFAULT 'full-time'; -- 'full-time' | 'part-time' | 'contract' | 'internship'
+ALTER TABLE jobs ADD COLUMN IF NOT EXISTS level text NOT NULL DEFAULT 'entry';               -- 'internship' | 'entry' | 'associate' | 'mid-senior'
+
+-- "Save" on a job (the Job tracker lists them) and "Viewed" on jobs I opened
+CREATE TABLE IF NOT EXISTS saved_jobs (
+  job_id     integer NOT NULL REFERENCES jobs ON DELETE CASCADE,
+  user_id    integer NOT NULL REFERENCES users ON DELETE CASCADE,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (job_id, user_id)
+);
+CREATE TABLE IF NOT EXISTS job_views (
+  job_id  integer NOT NULL REFERENCES jobs ON DELETE CASCADE,
+  user_id integer NOT NULL REFERENCES users ON DELETE CASCADE,
+  PRIMARY KEY (job_id, user_id)
+);
+
+-- ☆ on a chat: the "Starred" filter in Messaging. One row per (me, the other person)
+CREATE TABLE IF NOT EXISTS starred_chats (
+  user_id  integer NOT NULL REFERENCES users ON DELETE CASCADE,
+  other_id integer NOT NULL REFERENCES users ON DELETE CASCADE,
+  PRIMARY KEY (user_id, other_id)
+);
+
+-- a photo in a chat message (the picture icon under the message box): data:image/... like post pictures, '' for none
+ALTER TABLE messages ADD COLUMN IF NOT EXISTS image_url text NOT NULL DEFAULT '';
+
+-- "Languages" on the profile, like LinkedIn: a language and how well (level is one of LANGUAGE_LEVELS in routes/users.js)
+CREATE TABLE IF NOT EXISTS languages (
+  id      serial PRIMARY KEY,
+  user_id integer NOT NULL REFERENCES users ON DELETE CASCADE,
+  name    text NOT NULL,
+  level   text NOT NULL
+);

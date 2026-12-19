@@ -9,16 +9,18 @@ import { Field, Input } from "@/shared/ui/input";
 import { Modal } from "@/shared/ui/modal";
 import { addEducation, deleteEducation } from "../actions";
 import { DeleteButton } from "./delete-button";
+import { useT } from "@/shared/lib/i18n-client";
 
 // schools with years; on my own profile: + to add, a bin to delete (the ТЗ has no edit here)
 export function EducationSection({ items, isMe }: { items: Education[]; isMe: boolean }) {
+  const t = useT();
   const [adding, setAdding] = useState(false);
   if (!isMe && !items.length) return null;
 
   return (
     <Card id="education" className="scroll-mt-20 p-4 sm:p-6">
       <div className="flex items-center justify-between">
-        <CardTitle>Education</CardTitle>
+        <CardTitle>{t("Education")}</CardTitle>
         {isMe && (
           <Button variant="ghost" size="icon" aria-label="Add education" onClick={() => setAdding(true)}>
             <PlusIcon className="size-6" />

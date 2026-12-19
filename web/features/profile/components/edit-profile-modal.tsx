@@ -6,9 +6,11 @@ import { Button } from "@/shared/ui/button";
 import { PencilIcon } from "@/shared/ui/icons";
 import { Field, Input, Textarea } from "@/shared/ui/input";
 import { Modal } from "@/shared/ui/modal";
+import { PictureInput } from "@/shared/ui/picture-input";
 import { updateProfile } from "../actions";
+import { useT } from "@/shared/lib/i18n-client";
 
-// the pencil on my own top card; opens the form with name, headline, location, about and the two picture links
+// the pencil on my own top card; opens the form with name, headline, location, about and the two pictures (picked on the computer)
 export function EditProfileButton({ profile }: { profile: Profile }) {
   const [open, setOpen] = useState(false);
 
@@ -23,6 +25,7 @@ export function EditProfileButton({ profile }: { profile: Profile }) {
 }
 
 function EditProfileModal({ profile, onClose }: { profile: Profile; onClose: () => void }) {
+  const t = useT();
   // the action answers null when the API saved it: then the modal can close
   const [state, formAction, pending] = useActionState(async (prev: FormState, formData: FormData) => {
     const result = await updateProfile(prev, formData);
@@ -34,7 +37,7 @@ function EditProfileModal({ profile, onClose }: { profile: Profile; onClose: () 
   const value = (name: keyof Profile) => state?.values?.[name] ?? String(profile[name] ?? "");
 
   return (
-    <Modal title="Edit intro" onClose={onClose}>
+    <Modal title={t("Edit intro")} onClose={onClose}>
       <form action={formAction} className="space-y-4">
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="First name*" error={errors.firstName}>
@@ -50,14 +53,14 @@ function EditProfileModal({ profile, onClose }: { profile: Profile; onClose: () 
         <Field label="Location" error={errors.location}>
           <Input name="location" defaultValue={value("location")} placeholder="Dushanbe, Tajikistan" />
         </Field>
-        <Field label="About" error={errors.about}>
+        <Field label={t("About")} error={errors.about}>
           <Textarea name="about" defaultValue={value("about")} rows={5} />
         </Field>
-        <Field label="Photo link" error={errors.avatarUrl}>
-          <Input name="avatarUrl" type="url" defaultValue={value("avatarUrl")} placeholder="https://…" aria-invalid={Boolean(errors.avatarUrl)} />
+        <Field label="Profile photo" error={errors.avatarUrl}>
+          <PictureInput name="avatarUrl" defaultValue={value("avatarUrl")} shape="round" maxSide={400} />
         </Field>
-        <Field label="Cover link" error={errors.coverUrl}>
-          <Input name="coverUrl" type="url" defaultValue={value("coverUrl")} placeholder="https://…" aria-invalid={Boolean(errors.coverUrl)} />
+        <Field label="Cover picture" error={errors.coverUrl}>
+          <PictureInput name="coverUrl" defaultValue={value("coverUrl")} shape="wide" maxSide={1600} />
         </Field>
 
         {state?.message && !Object.keys(errors).length && <p className="text-sm font-semibold text-danger" role="alert">{state.message}</p>}

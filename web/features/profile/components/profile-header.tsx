@@ -9,6 +9,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/shared/ui/tooltip";
 import { EditProfileButton } from "./edit-profile-modal";
 import { ContactInfo } from "./contact-info";
 import { ProfileMoreMenu } from "./profile-more-menu";
+import { getT } from "@/shared/lib/i18n-server";
 
 type Props = {
   profile: Profile;
@@ -56,21 +57,22 @@ export function ProfileHeader({ profile, isMe, actions }: Props) {
 }
 
 // my own profile, like LinkedIn: "Open to" (shown only), "Add profile section" that jumps to a section, "More"
-function OwnActions() {
+async function OwnActions() {
+  const t = await getT();
   return (
     <>
       <Tooltip>
         <TooltipTrigger asChild>
-          <Button size="md" aria-disabled className="cursor-not-allowed">Open to</Button>
+          <Button size="md" aria-disabled className="cursor-not-allowed">{t("Open to")}</Button>
         </TooltipTrigger>
         <TooltipContent>Open to work: coming soon</TooltipContent>
       </Tooltip>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="outline" size="md">Add profile section</Button>
+          <Button variant="outline" size="md">{t("Add profile section")}</Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start" className="w-56 rounded-lg p-0 py-1">
-          {[["Experience", "#experience"], ["Education", "#education"], ["Skills", "#skills"]].map(([label, href]) => (
+          {[["Experience", "#experience"], ["Education", "#education"], ["Skills", "#skills"], ["Languages", "#languages"]].map(([label, href]) => (
             <DropdownMenuItem key={href} asChild className="rounded-none px-4 py-2.5 text-sm font-semibold">
               <a href={href}>{label}</a>
             </DropdownMenuItem>

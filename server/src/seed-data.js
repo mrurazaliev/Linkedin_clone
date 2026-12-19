@@ -24,6 +24,7 @@ export function seedData() {
       ],
       education: [{ id: 1, school: 'Tajik Technical University', field: 'Computer Science', from: 2022, to: 2026 }],
       skills: ['JavaScript', 'TypeScript', 'React', 'Next.js', 'Node.js', 'Express'],
+      languages: [['Tajik', 'Native or bilingual'], ['Russian', 'Full professional'], ['English', 'Professional working']],
       createdAt: ago(24 * 60),
     },
     {
@@ -36,6 +37,7 @@ export function seedData() {
       ],
       education: [{ id: 1, school: 'Tajik National University', field: 'Applied Mathematics', from: 2021, to: 2025 }],
       skills: ['React', 'Tailwind CSS', 'Figma', 'JavaScript'],
+      languages: [['Tajik', 'Native or bilingual'], ['Russian', 'Professional working'], ['English', 'Limited working']],
       createdAt: ago(24 * 55),
     },
     {
@@ -49,6 +51,7 @@ export function seedData() {
       ],
       education: [{ id: 1, school: 'Inha University in Tashkent', field: 'Software Engineering', from: 2018, to: 2022 }],
       skills: ['Node.js', 'PostgreSQL', 'Docker', 'Redis'],
+      languages: [['Uzbek', 'Native or bilingual'], ['Russian', 'Full professional'], ['English', 'Professional working']],
       createdAt: ago(24 * 50),
     },
     {
@@ -59,6 +62,7 @@ export function seedData() {
       experience: [{ id: 1, title: 'HR manager', company: 'Somon Air', from: '2023-05', to: null, description: 'IT and digital hiring.' }],
       education: [{ id: 1, school: 'Russian-Tajik Slavonic University', field: 'Psychology', from: 2016, to: 2020 }],
       skills: ['Recruiting', 'Interviewing', 'Employer branding'],
+      languages: [['Tajik', 'Native or bilingual'], ['English', 'Full professional']],
       createdAt: ago(24 * 45),
     },
     {
@@ -69,6 +73,7 @@ export function seedData() {
       experience: [{ id: 1, title: 'Flutter developer', company: 'Dushanbe City Bank', from: '2024-01', to: null, description: 'The bank’s mobile app.' }],
       education: [{ id: 1, school: 'Khujand State University', field: 'Informatics', from: 2019, to: 2023 }],
       skills: ['Flutter', 'Dart', 'Firebase'],
+      languages: [['Russian', 'Native or bilingual'], ['English', 'Elementary']],
       createdAt: ago(24 * 40),
     },
     {
@@ -79,6 +84,7 @@ export function seedData() {
       experience: [{ id: 1, title: 'Product designer', company: 'Freelance', from: '2023-01', to: null, description: 'Web and mobile design for startups.' }],
       education: [{ id: 1, school: 'Tajik State Pedagogical University', field: 'Graphic Design', from: 2018, to: 2022 }],
       skills: ['Figma', 'UX research', 'Prototyping'],
+      languages: [['Tajik', 'Native or bilingual'], ['Russian', 'Professional working']],
       createdAt: ago(24 * 35),
     },
   ];
@@ -121,8 +127,9 @@ export function seedData() {
     { id: 6, senderId: 6, receiverId: 2, status: 'pending', createdAt: ago(9) },
   ];
 
-  const job = (id, title, company, location, type, hours, description, requirements) =>
-    ({ id, title, company, location, type, description, requirements, createdAt: ago(hours) });
+  // employmentType: full-time | part-time | contract | internship; level: internship | entry | associate | mid-senior
+  const job = (id, title, company, location, type, hours, description, requirements, employmentType = 'full-time', level = 'entry') =>
+    ({ id, title, company, location, type, employmentType, level, description, requirements, createdAt: ago(hours) });
 
   const jobs = [
     job(1, 'Junior Frontend Developer', 'Alif Tech', 'Dushanbe', 'office', 6,
@@ -130,31 +137,31 @@ export function seedData() {
       ['React basics', 'HTML and CSS', 'Git', 'English to read docs']),
     job(2, 'Node.js Backend Developer', 'Uzum', 'Tashkent', 'hybrid', 20,
       'Work on order and delivery services used by millions of customers.',
-      ['Node.js and Express', 'SQL', 'REST API design', '1+ year of experience']),
+      ['Node.js and Express', 'SQL', 'REST API design', '1+ year of experience'], 'full-time', 'associate'),
     job(3, 'Full-stack Developer (Next.js)', 'Somon Air', 'Dushanbe', 'hybrid', 30,
       'Booking website and internal tools: Next.js front end, Node.js API.',
-      ['Next.js App Router', 'TypeScript', 'Node.js', 'Teamwork']),
+      ['Next.js App Router', 'TypeScript', 'Node.js', 'Teamwork'], 'full-time', 'associate'),
     job(4, 'React Developer', 'EPAM', 'Remote', 'remote', 48,
       'Join a distributed team building dashboards for a European logistics client.',
-      ['React and hooks', 'TypeScript', 'Unit tests', 'Upper-intermediate English']),
+      ['React and hooks', 'TypeScript', 'Unit tests', 'Upper-intermediate English'], 'contract', 'mid-senior'),
     job(5, 'Flutter Developer', 'Dushanbe City Bank', 'Dushanbe', 'office', 72,
       'Grow the bank’s mobile app: cards, transfers, payments.',
       ['Flutter and Dart', 'REST APIs', 'Published app is a plus']),
     job(6, 'UI/UX Designer', 'Tcell', 'Dushanbe', 'hybrid', 96,
       'Design the self-care app and website for our subscribers.',
-      ['Figma', 'Portfolio', 'User research basics']),
+      ['Figma', 'Portfolio', 'User research basics'], 'part-time', 'entry'),
     job(7, 'QA Engineer', 'Babilon-M', 'Dushanbe', 'office', 120,
       'Test web and mobile releases, write test cases and automate the boring parts.',
       ['Manual testing', 'Postman', 'Attention to detail']),
     job(8, 'DevOps Intern', 'Cloud Asia', 'Remote', 'remote', 150,
       'Help the team with CI/CD, Docker images and monitoring.',
-      ['Linux basics', 'Docker', 'Wish to learn']),
+      ['Linux basics', 'Docker', 'Wish to learn'], 'internship', 'internship'),
     job(9, 'Junior Python Developer', 'Humo', 'Khujand', 'office', 200,
       'Internal services and reports in Python and Django.',
       ['Python', 'Django or Flask', 'SQL basics']),
     job(10, 'Technical Recruiter', 'TalentHub', 'Tashkent', 'remote', 260,
       'Hire developers for our partners across Central Asia.',
-      ['Recruiting experience', 'Know tech roles', 'Russian and English']),
+      ['Recruiting experience', 'Know tech roles', 'Russian and English'], 'full-time', 'mid-senior'),
   ];
 
   // only between accepted connections
@@ -179,5 +186,11 @@ export function seedData() {
     { id: 5, userId: 2, type: 'like', fromUserId: 1, postId: 4, read: true, createdAt: ago(11.5) },
   ];
 
-  return { users, posts, comments, connections, jobs, applications: [], messages, notifications };
+    // applications by other people (Ibrohim, id 1, has none, so he can apply anywhere)
+  const applications = [
+    { jobId: 1, userId: 2 }, { jobId: 1, userId: 3 }, { jobId: 1, userId: 6 },
+    { jobId: 3, userId: 2 }, { jobId: 4, userId: 3 }, { jobId: 4, userId: 5 }, { jobId: 6, userId: 6 },
+  ];
+
+  return { users, posts, comments, connections, jobs, applications, messages, notifications };
 }

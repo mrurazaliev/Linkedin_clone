@@ -42,7 +42,7 @@ export async function areConnected(a, b) {
   return Boolean(row);
 }
 
-const TABLES = 'follows, comment_likes, refresh_tokens, notifications, messages, applications, jobs, connections, comments, post_likes, posts, education, experience, users';
+const TABLES = 'languages, starred_chats, job_views, saved_jobs, follows, comment_likes, refresh_tokens, notifications, messages, applications, jobs, connections, comments, post_likes, posts, education, experience, users';
 
 // Creates missing tables; fills them with the sample data when the database is empty.
 // reset: true drops everything first (npm run seed).
@@ -81,6 +81,11 @@ async function seed() {
         await q('INSERT INTO post_likes (post_id, user_id, type) VALUES ($1, $2, $3)', [p.id, userId, type], db);
       }
     }
+    for (const u of data.users) {
+      for (const [name, level] of u.languages ?? []) {
+        await q('INSERT INTO languages (user_id, name, level) VALUES ($1, $2, $3)', [u.id, name, level], db);
+      }
+    }
     for (const c of data.comments) {
       await q('INSERT INTO comments (id, post_id, author_id, text, created_at) VALUES ($1, $2, $3, $4, $5)',
         [c.id, c.postId, c.authorId, c.text, c.createdAt], db);
@@ -90,8 +95,13 @@ async function seed() {
         [c.id, c.senderId, c.receiverId, c.status, c.createdAt], db);
     }
     for (const j of data.jobs) {
-      await q('INSERT INTO jobs (id, title, company, location, type, description, requirements, created_at) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)',
-        [j.id, j.title, j.company, j.location, j.type, j.description, j.requirements, j.createdAt], db);
+      await q('INSERT INTO jobs (id, title, company, location, type, employment_type, level, description, requirements, created_at) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)',
+        [j.id, j.title, j.company, j.location, j.type, j.employmentType, j.level, j.description, j.requirements, j.createdAt], db);
+    }
+    // other people's applications, so a job can say "16 people clicked apply"
+    for (const a of data.applications) {
+      await q("INSERT INTO applications (job_id, user_id, cover_letter, cv_url) VALUES ($1, $2, 'Sample application', 'https://example.com/cv.pdf')",
+        [a.jobId, a.userId], db);
     }
     for (const m of data.messages) {
       await q('INSERT INTO messages (id, sender_id, receiver_id, text, read, created_at) VALUES ($1, $2, $3, $4, $5, $6)',

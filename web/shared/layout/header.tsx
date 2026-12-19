@@ -1,10 +1,11 @@
 import Link from "next/link";
 import type { Me } from "@/shared/api/types";
 import { Logo } from "@/shared/ui/logo";
-import { CaretDownIcon, GridIcon, PremiumIcon, SearchIcon } from "@/shared/ui/icons";
+import { SearchIcon } from "@/shared/ui/icons";
 import { NavLinks } from "./nav-links";
 import { MeMenu } from "./me-menu";
 import { MoreMenu } from "./more-menu";
+import { BusinessMenu } from "./business-menu";
 
 type Props = {
   user: Me;
@@ -24,28 +25,11 @@ export function Header({ user, search, badge }: Props) {
           <NavLinks badge={badge} className="ml-auto hidden h-[52px] md:flex" />
           <MoreMenu />
           <div className="ml-auto md:ml-0"><MeMenu user={user} /></div>
-          <BusinessLinks />
+          <BusinessMenu />
         </div>
       </header>
       <NavLinks badge={badge} className="fixed inset-x-0 bottom-0 z-30 h-14 border-t bg-card md:hidden" />
     </>
-  );
-}
-
-// "For Business ▾" and "Try Premium" on the right of LinkedIn's header (wide screens only).
-// We have no business or premium pages, so they are only shown
-function BusinessLinks() {
-  return (
-    <div className="hidden h-[52px] items-center xl:flex">
-      <span className="flex w-24 flex-col items-center justify-center border-l text-xs text-muted-foreground">
-        <GridIcon className="size-6" />
-        <span className="flex items-center">For Business <CaretDownIcon className="size-3" /></span>
-      </span>
-      <span className="flex w-28 items-center gap-1.5 text-xs leading-tight text-[#915907]">
-        <PremiumIcon className="size-5 shrink-0" />
-        Try Premium for $0
-      </span>
-    </div>
   );
 }
 
