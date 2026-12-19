@@ -113,7 +113,8 @@ type Post = {
   myReaction: Reaction | null; // what I reacted with
   topReactions: Reaction[];    // up to 3, most used first (the icons next to the count)
   degree: "you" | "1st" | "2nd"; // "• 1st" after the author's name
-  repostsCount: number;
+  repostsCount: number;     // reposts of the original (same number on the original and on its reposts)
+  repostedByMe: boolean;    // I made a quick repost (no text): the menu shows "Undo repost"
   repostOf: { id: number; text: string; imageUrl: string; createdAt: string; author: UserCard } | null; // a repost: the original
   visibility: "anyone" | "connections";          // "Post to Anyone / Connections only"
   commentsSetting: "anyone" | "connections" | "off"; // "Comment settings"
@@ -136,7 +137,8 @@ type Comment = {
 | PUT | /posts/:id | `{ text?, imageUrl?, visibility?, commentsSetting? }` | `Post` (same rules as POST; `updatedAt` changes, the web shows "• Edited"); 403 "Not your post"; 404 |
 | DELETE | /posts/:id | | `{ ok: true }`, also deletes its comments, likes and notifications (ON DELETE CASCADE); 403; 404 |
 | POST | /posts/:id/like | `{ type? }` (a `Reaction`, default "like") | `{ liked, reaction, likesCount }`. No reaction yet → adds it and notifies the author (not on my own post); the same type again → takes it back and deletes that notification; another type → switches to it (no new notification); 400 "Unknown reaction" |
-| POST | /posts/:id/repost | `{ text? }` | `201 Post` with `repostOf`. No text = plain "X reposted this"; reposting a repost points at the original |
+| POST | /posts/:id/repost | `{ text? }` | `201 Post` with `repostOf`. No text = plain "X reposted this"; reposting a repost points at the original. A quick repost happens once: again → `200` with the same repost |
+| DELETE | /posts/:id/repost | | `{ reposted: false }`: "Undo repost", deletes my quick repost |
 | GET | /posts/:id/comments | | `Comment[]` oldest first |
 | POST | /posts/:id/comments | `{ text, parentId? }` | `201 Comment`; 400 if empty or over 1250 characters; 403 when the post's comment settings don't let me; notifies the author (not on my own post) |
 | POST | /posts/:id/comments/:commentId/like | | `{ liked, likesCount }`: likes the comment, or takes the like back |

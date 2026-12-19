@@ -75,6 +75,12 @@ export async function repostPost(postId: number, text: string) {
   return null;
 }
 
+// "Undo repost": removes my quick repost of this post
+export async function undoRepost(postId: number) {
+  await api(`/api/posts/${postId}/repost`, { method: "DELETE" });
+  revalidatePath("/feed");
+}
+
 // "Send": the post's link (and a note) as a message to each chosen connection
 export async function sendPost(postId: number, userIds: number[], note: string) {
   // a link inside our site; message-row.tsx turns it into a real link

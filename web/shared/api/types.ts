@@ -89,6 +89,7 @@ export type Post = {
   degree: "you" | "1st" | "2nd";
   commentsCount: number;
   repostsCount: number;
+  repostedByMe: boolean;
   // a repost shows this original inside its card
   repostOf: { id: number; text: string; imageUrl: string; createdAt: string; author: UserCard } | null;
   visibility: "anyone" | "connections"; // "Post to Anyone / Connections only"
