@@ -22,7 +22,6 @@ export default async function MessagesPage({ searchParams }: Props) {
   return (
     <Card className="mx-auto flex h-[calc(100dvh-10rem)] min-h-[420px] max-w-[1128px] overflow-hidden md:h-[calc(100dvh-6.5rem)]">
       <section className={cn("w-full overflow-y-auto border-r md:block md:w-1/3", withId && "hidden")}>
-        <h1 className="sticky top-0 z-10 border-b bg-card px-4 py-3 text-base font-semibold">Messaging</h1>
         <ConversationList initial={conversations} activeId={withId ?? undefined} />
       </section>
 
