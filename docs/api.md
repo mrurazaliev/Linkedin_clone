@@ -101,8 +101,9 @@ Field errors: `400 { message, errors: { email: "..." } }` so the form can show e
 | DELETE | /users/me/skills | `{ skill }` | `Profile` |
 | POST | /users/me/languages | `{ name, level }` | `Profile`; level is one of Elementary, Limited working, Professional working, Full professional, Native or bilingual; 400 if already there |
 | DELETE | /users/me/languages/:langId | | `Profile` |
+| PUT | /users/me/job-preferences | `{ titles, locations, remote }` | `Profile`. Up to 5 titles and 5 places; empty lists turn "Open to work" off |
 
-`Profile` has `languages: { id, name, level }[]` too.
+`Profile` has `languages: { id, name, level }[]` and `openTo: { titles: string[], locations: string[], remote: boolean }` too.
 
 `/users/search` and `/users/suggestions` are mounted before `/users/:id`.
 
