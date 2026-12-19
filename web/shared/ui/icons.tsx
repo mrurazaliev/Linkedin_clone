@@ -37,6 +37,7 @@ export const PollIcon = (p: IconProps) => <Icon {...p}><rect x="4" y="4" width="
 export const DocumentIcon = (p: IconProps) => <Icon {...p}><path d="M5 4h14v11l-5 5H5z" /><path d="M14 20v-5h5M8 8h8M8 11h6" /></Icon>;
 export const ClockIcon = (p: IconProps) => <Icon {...p}><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></Icon>;
 export const EyeIcon = (p: IconProps) => <Icon {...p}><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12" /><circle cx="12" cy="12" r="3" /></Icon>;
+export const EyeOffIcon = (p: IconProps) => <Icon {...p}><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12" /><circle cx="12" cy="12" r="3" /><path d="M3 3l18 18" /></Icon>;
 export const CopyIcon = (p: IconProps) => <Icon {...p}><rect x="8" y="8" width="12" height="13" rx="2" /><path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h2" /></Icon>;
 export const UserIcon = (p: IconProps) => <Icon {...p}><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></Icon>;
 export const TwoRingsIcon = (p: IconProps) => <Icon {...p}><circle cx="9" cy="12" r="5" /><circle cx="15" cy="12" r="5" /></Icon>;

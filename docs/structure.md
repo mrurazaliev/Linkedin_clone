@@ -72,7 +72,7 @@ linkedin_clone/
       ├─ api/            [both] server.ts (fetch with the access cookie, ApiError, apiOrNull), tokens.ts (cookie names, tokenCookies), types.ts
       ├─ layout/         [both] header.tsx (search slot for D1, badge slot for D2), nav-links.tsx (top on desktop, bottom bar on phones), me-menu.tsx, more-menu.tsx (More ▾), business-menu.tsx (For Business ▾), site-footer.tsx (LinkedIn's grey links under the right column)
       ├─ lib/            [both] utils.ts (cn), format.ts (timeAgo, fullName, initials), brand.ts (APP_NAME = "Linkup"), image.ts (shrinkImage), i18n.ts (EN → RU texts) + i18n-server.ts (getT) + i18n-client.tsx (LangProvider, useT)
-      └─ ui/             [both] button, card (Card, CardTitle), input (Input, Textarea, Field), modal (on Dialog), avatar, badge (CountBadge, Tag), skeleton, icons, logo, tooltip-button, tabs, empty-state, picture-input (upload from computer); shadcn/ui copies: dialog, dropdown-menu, hover-card, popover, tooltip (radix-ui)
+      └─ ui/             [both] button, card (Card, CardTitle), input (Input, Textarea, Field), modal (on Dialog), avatar, badge (CountBadge, Tag), skeleton, icons, logo, tooltip-button, tabs, empty-state, picture-input (upload from computer), password-input (eye button to show the password); shadcn/ui copies: dialog, dropdown-menu, hover-card, popover, tooltip (radix-ui)
 ```
 
 ## Where the two blocks meet

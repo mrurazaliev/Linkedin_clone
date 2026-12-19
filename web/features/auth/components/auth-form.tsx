@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import type { FormState } from "@/shared/api/types";
 import { Button } from "@/shared/ui/button";
+import { PasswordInput } from "@/shared/ui/password-input";
 import { Field, Input } from "@/shared/ui/input";
 import { useT } from "@/shared/lib/i18n-client";
 
@@ -34,7 +35,7 @@ export function AuthForm({ action, mode }: Props) {
       )}
       <Field label={t("Email")} error={errors.email}>{input("email", { type: "email", autoComplete: "email" })}</Field>
       <Field label={mode === "register" ? "Password (6+ characters)" : "Password"} error={errors.password}>
-        <Input name="password" type="password" autoComplete={mode === "login" ? "current-password" : "new-password"} aria-invalid={Boolean(errors.password)} />
+        <PasswordInput name="password" autoComplete={mode === "login" ? "current-password" : "new-password"} aria-invalid={Boolean(errors.password)} />
       </Field>
       {mode === "register" && (
         <Field label="Headline" error={errors.headline}>{input("headline", { placeholder: "Frontend developer at …" })}</Field>
