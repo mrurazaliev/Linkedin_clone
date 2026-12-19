@@ -62,3 +62,11 @@
     @apply bg-background text-sm text-foreground antialiased;
   }
 }
+
+/* no page scrollbar on the right (the page still scrolls with the wheel, keys and touch) */
+html {
+  scrollbar-width: none;
+}
+html::-webkit-scrollbar {
+  display: none;
+}
