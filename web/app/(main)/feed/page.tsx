@@ -26,7 +26,7 @@ export default async function FeedPage() {
         {posts.length === 0 && (
           <Card className="p-6 text-center text-muted-foreground">No posts yet. Write the first one.</Card>
         )}
-        {posts.map((post) => <PostCard key={post.id} post={post} />)}
+        {posts.map((post) => <PostCard key={post.id} post={post} me={me} />)}
       </main>
 
       <aside className="hidden lg:sticky lg:top-[68px] lg:block">

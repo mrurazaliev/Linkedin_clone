@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Message } from "@/shared/api/types";
 import { cn } from "@/shared/lib/utils";
 
@@ -6,6 +7,17 @@ type Props = {
   sending?: boolean; // still on its way to the server
   showTime: boolean; // false on the server: it doesn't know the reader's time zone
 };
+
+// a post shared with "Send" comes as "/feed#post-12": show that word as a link, the rest as plain text
+function withLinks(text: string, mine: boolean) {
+  return text.split(/(\/feed#post-\d+)/).map((part, i) =>
+    /^\/feed#post-\d+$/.test(part) ? (
+      <Link key={i} href={part} className={cn("font-semibold underline", mine ? "text-white" : "text-primary")}>View post</Link>
+    ) : (
+      part
+    ),
+  );
+}
 
 // mine on the right in blue, theirs on the left in grey (ТЗ 3.7)
 export function MessageBubble({ message, sending, showTime }: Props) {
@@ -20,7 +32,7 @@ export function MessageBubble({ message, sending, showTime }: Props) {
           sending && "opacity-60",
         )}
       >
-        {message.text}
+        {withLinks(message.text, message.mine)}
         <span className={cn("mt-0.5 block text-right text-[11px]", message.mine ? "text-white/75" : "text-muted-foreground")}>
           {sending ? "Sending…" : time}
         </span>
