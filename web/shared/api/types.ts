@@ -108,7 +108,11 @@ export type Post = PostExtras & {
   canComment: boolean; // what commentsSetting means for me
   followingAuthor: boolean;
   mine: boolean;
+  canRepost: boolean; // only public posts can be reposted
 };
+
+// GET /api/posts?offset=0: one page of the feed (10 posts) and whether older ones are left
+export type FeedPage = { posts: Post[]; hasMore: boolean };
 
 // /api/posts/:id/comments; parentId = the comment a reply answers (null for a comment); mine = I wrote it, so I can delete it
 export type Comment = {

@@ -116,6 +116,8 @@ async function postView(row, meId) {
     canComment: await canComment(row, meId),
     followingAuthor: Boolean(follow),
     mine: row.author_id === meId,
+    // only public posts can be reposted (POST /:id/repost says the same)
+    canRepost: (original ?? row).visibility === 'anyone',
   };
 }
 
@@ -200,18 +202,25 @@ function extraForm(body) {
 
 // ---------- posts ----------
 
+// the same rule as canSee, as SQL for a posts row called `alias`; $1 is my id
+function visibleTo(alias) {
+  return `(${alias}.visibility = 'anyone' OR ${alias}.author_id = $1
+    OR EXISTS (SELECT 1 FROM connections c WHERE c.status = 'accepted'
+      AND ((c.sender_id = $1 AND c.receiver_id = ${alias}.author_id) OR (c.sender_id = ${alias}.author_id AND c.receiver_id = $1))))`;
+}
+
 // The posts I may see, newest first, 10 at a time: ?offset=0 the first 10, ?offset=10 the next 10...
 // The page loads more while you scroll (infinite scroll). hasMore = there are older posts left.
-// "I may see": public posts, my own, and "Connections only" posts of my connections (the same rule as canSee)
+// "I may see": public posts, my own, and "Connections only" posts of my connections
 posts.get('/', async (req, res) => {
   const offset = Math.max(0, Number.parseInt(req.query.offset, 10) || 0);
   const limit = Math.min(50, Math.max(1, Number.parseInt(req.query.limit, 10) || PAGE_SIZE));
   // one extra row tells us whether there is another page
+  // a repost counts only if I may see its original too (the original may have become "Connections only" later)
   const rows = await q(
     `SELECT * FROM posts p
-     WHERE p.visibility = 'anyone' OR p.author_id = $1
-        OR EXISTS (SELECT 1 FROM connections c WHERE c.status = 'accepted'
-                   AND ((c.sender_id = $1 AND c.receiver_id = p.author_id) OR (c.sender_id = p.author_id AND c.receiver_id = $1)))
+     WHERE ${visibleTo('p')}
+       AND (p.repost_of IS NULL OR EXISTS (SELECT 1 FROM posts o WHERE o.id = p.repost_of AND ${visibleTo('o')}))
      ORDER BY p.created_at DESC, p.id DESC
      LIMIT $2 OFFSET $3`,
     [req.userId, limit + 1, offset],
