@@ -19,3 +19,16 @@ export function errorHandler(error, req, res, next) {
   console.error(error);
   res.status(500).json({ message: 'Server error' });
 }
+
+// checks data with a Zod schema from schemas.js: the clean values, or a 400 with one message per field
+// ({ message: the first problem, errors: { email: 'Enter a valid email', ... } }), the shape the forms expect
+export function validate(schema, data) {
+  const result = schema.safeParse(data ?? {});
+  if (result.success) return result.data;
+  const errors = {};
+  for (const issue of result.error.issues) {
+    const field = issue.path[0] ?? 'form';
+    if (!errors[field]) errors[field] = issue.message;
+  }
+  throw new HttpError(400, Object.values(errors)[0], errors);
+}

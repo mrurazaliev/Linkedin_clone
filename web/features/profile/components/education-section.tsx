@@ -10,6 +10,7 @@ import { Modal } from "@/shared/ui/modal";
 import { addEducation, deleteEducation } from "../actions";
 import { DeleteButton } from "./delete-button";
 import { useT } from "@/shared/lib/i18n-client";
+import { OrgLogo } from "@/shared/ui/org-logo";
 
 // schools with years; on my own profile: + to add, a bin to delete (the ТЗ has no edit here)
 export function EducationSection({ items, isMe }: { items: Education[]; isMe: boolean }) {
@@ -33,9 +34,7 @@ export function EducationSection({ items, isMe }: { items: Education[]; isMe: bo
       <ul className="mt-2 divide-y">
         {items.map((item) => (
           <li key={item.id} className="flex gap-3 py-3">
-            <span className="flex size-12 shrink-0 items-center justify-center rounded bg-muted text-lg font-semibold text-muted-foreground" aria-hidden>
-              {item.school[0]?.toUpperCase()}
-            </span>
+            <OrgLogo name={item.school} />
             <div className="min-w-0 flex-1">
               <h3 className="text-base font-semibold">{item.school}</h3>
               <p>{item.field}</p>

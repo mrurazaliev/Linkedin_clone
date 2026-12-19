@@ -2,7 +2,8 @@ import { NextResponse, type NextRequest } from "next/server";
 import { ACCESS_COOKIE, REFRESH_COOKIE, tokenCookies, tokenExpiry, type TokenPair } from "@/shared/api/tokens";
 
 const API = process.env.API_URL ?? "http://127.0.0.1:4000";
-const AUTH_PAGES = ["/login", "/register"];
+// pages for guests: the landing page, sign in and join. A logged-in user goes on to /feed
+const AUTH_PAGES = ["/", "/login", "/register"];
 
 // Asks the API for a new pair. null = the API is down (keep the cookies, try on the next page),
 // "dead" = the refresh token is expired, revoked or already used: the user is logged out.

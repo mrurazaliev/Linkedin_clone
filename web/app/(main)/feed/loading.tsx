@@ -4,7 +4,7 @@ import { Skeleton } from "@/shared/ui/skeleton";
 // grey cards in the feed's shape while the posts load
 export default function FeedLoading() {
   return (
-    <div className="grid items-start gap-4 lg:grid-cols-[225px_minmax(0,555px)_300px] lg:justify-center">
+    <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-[225px_minmax(0,555px)_300px] lg:justify-center">
       <Card className="hidden h-52 lg:block" />
       <div className="mx-auto w-full max-w-[555px] space-y-2">
         <Card className="flex items-center gap-2 p-4">

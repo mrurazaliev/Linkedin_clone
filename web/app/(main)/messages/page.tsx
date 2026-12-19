@@ -4,6 +4,9 @@ import { api, apiOrNull } from "@/shared/api/server";
 import type { Chat, Conversation, UserCard } from "@/shared/api/types";
 import { Card } from "@/shared/ui/card";
 import { cn } from "@/shared/lib/utils";
+import { MessageIcon } from "@/shared/ui/icons";
+import { getT } from "@/shared/lib/i18n-server";
+import Link from "next/link";
 
 type Props = { searchParams: Promise<{ with?: string }> };
 
@@ -13,6 +16,7 @@ type Props = { searchParams: Promise<{ with?: string }> };
 export default async function MessagesPage({ searchParams }: Props) {
   const withId = Number((await searchParams).with) || null;
   const me = await requireUser();
+  const t = await getT();
 
   const conversations = await api<Conversation[]>("/api/conversations");
   // the person of the open chat (also someone I have never written to) and the messages with them
@@ -32,9 +36,17 @@ export default async function MessagesPage({ searchParams }: Props) {
           // key: a new chat starts with its own state and its own timer
           <ChatWindow key={user.id} user={user} me={me} initial={chat} />
         ) : (
-          <p className="m-auto p-6 text-center text-muted-foreground">
-            {withId ? "This person doesn't exist." : "Choose a conversation to start messaging."}
-          </p>
+          // the empty right side: what to do next, not just grey text
+          <div className="m-auto flex max-w-[320px] flex-col items-center gap-3 p-6 text-center">
+            <span className="flex size-16 items-center justify-center rounded-full bg-primary-soft text-primary">
+              <MessageIcon className="size-8" />
+            </span>
+            <p className="text-base font-semibold">{withId ? t("This person doesn’t exist") : t("Select a conversation")}</p>
+            <p className="text-muted-foreground">{t("Pick a chat on the left, or start one with a connection.")}</p>
+            <Link href="/network?tab=connections" className="rounded-full border border-primary px-4 py-1.5 font-semibold text-primary hover:bg-primary-soft">
+              {t("Message a connection")}
+            </Link>
+          </div>
         )}
       </section>
     </Card>

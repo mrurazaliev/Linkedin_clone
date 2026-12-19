@@ -2,16 +2,16 @@
 
 import Link from "next/link";
 import type { Connection } from "@/shared/api/types";
-import { fullName, timeAgo } from "@/shared/lib/format";
+import { fullName } from "@/shared/lib/format";
 import { Avatar } from "@/shared/ui/avatar";
 import { Button } from "@/shared/ui/button";
 import { removeConnection } from "../actions";
 import { useT } from "@/shared/lib/i18n-client";
+import { TimeAgo } from "@/shared/ui/time-ago";
 
 // one request I sent that waits for an answer ("Invitations → Sent"). Withdraw deletes it
 export function SentCard({ request }: { request: Connection }) {
   const t = useT();
-  const sent = timeAgo(request.createdAt);
 
   return (
     <li className="flex flex-wrap items-center gap-3 py-3">
@@ -20,7 +20,7 @@ export function SentCard({ request }: { request: Connection }) {
         <span className="min-w-0">
           <span className="block font-semibold hover:underline">{fullName(request.user)}</span>
           <span className="block truncate text-muted-foreground">{request.user.headline}</span>
-          <span className="block text-xs text-muted-foreground">Sent {sent === "now" ? "just now" : `${sent} ago`}</span>
+          <span className="block text-xs text-muted-foreground">{t("Invitation sent")} <TimeAgo iso={request.createdAt} long /></span>
         </span>
       </Link>
       <form action={removeConnection.bind(null, request.id)}>

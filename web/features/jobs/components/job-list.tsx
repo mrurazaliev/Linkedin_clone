@@ -7,7 +7,8 @@ import { TooltipButton } from "@/shared/ui/tooltip-button";
 import { cn } from "@/shared/lib/utils";
 import Link from "next/link";
 import { useT } from "@/shared/lib/i18n-client";
-import { CompanyLogo, placeText, postedAgo } from "./job-card";
+import { CompanyLogo, placeText } from "./job-card";
+import { TimeAgo } from "@/shared/ui/time-ago";
 
 type Props = {
   jobs: Job[];
@@ -88,12 +89,12 @@ function JobCard({ job, href, active = false }: { job: Job; href: string; active
       <span className="min-w-0 flex-1">
         <span className="block text-base font-semibold text-primary hover:underline">{job.title}</span>
         <span className="block">{job.company}</span>
-        <span className="block text-muted-foreground">{placeText(job)}</span>
+        <span className="block text-muted-foreground">{placeText(job, t)}</span>
         <span className="mt-1 block text-xs text-muted-foreground">
           {job.applied ? <span className="font-semibold text-success">{t("Applied")}</span>
             : job.saved ? <span className="font-semibold text-success">{t("Saved")}</span>
             : job.viewed ? <span className="font-semibold">{t("Viewed")}</span>
-            : postedAgo(job.createdAt)}
+            : <TimeAgo iso={job.createdAt} long />}
         </span>
       </span>
     </Link>

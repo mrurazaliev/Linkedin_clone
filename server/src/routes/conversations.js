@@ -1,13 +1,11 @@
 import { Router } from 'express';
 import { areConnected, one, q } from '../db.js';
 import { requireAuth, USER_CARD } from '../auth.js';
-import { HttpError } from '../http.js';
+import { HttpError, validate } from '../http.js';
+import { messageSchema } from '../schemas.js';
 
 export const conversations = Router();
 conversations.use(requireAuth);
-
-const text = (value) => String(value ?? '').trim();
-const MAX_IMAGE_LENGTH = 3_000_000; // about 2 MB of picture, same as posts
 
 // ---------- helpers ----------
 
@@ -18,7 +16,8 @@ function messageView(row, meId) {
 
 // the other person of a chat, or 404
 async function findUser(id) {
-  const user = Number.isInteger(Number(id)) ? await one(`SELECT ${USER_CARD} FROM users WHERE id = $1`, [Number(id)]) : null;
+  const userId = Number(id);
+  const user = Number.isInteger(userId) && userId > 0 && userId < 2 ** 31 ? await one(`SELECT ${USER_CARD} FROM users WHERE id = $1`, [userId]) : null;
   if (!user) throw new HttpError(404, 'User not found');
   return user;
 }
@@ -52,16 +51,19 @@ conversations.get('/', async (req, res) => {
   res.json(list);
 });
 
-// the whole chat with one person, oldest first. Opening it marks their messages to me as read.
+// the chat with one person, oldest first. Opening it marks their messages to me as read.
+// ?after=<id of the last message I have>: only the newer ones. The chat asks every 4 seconds,
+// so it gets just what's new instead of the whole history with its photos and files each time.
 // canSend: only connections can write; after a connection is removed the history stays, but sending stops
 conversations.get('/:userId/messages', async (req, res) => {
   const other = await findUser(req.params.userId);
+  const after = Math.max(0, Number.parseInt(req.query.after, 10) || 0);
   await q('UPDATE messages SET read = true WHERE sender_id = $1 AND receiver_id = $2 AND read = false', [other.id, req.userId]);
   const rows = await q(
     `SELECT * FROM messages
-     WHERE (sender_id = $1 AND receiver_id = $2) OR (sender_id = $2 AND receiver_id = $1)
+     WHERE ((sender_id = $1 AND receiver_id = $2) OR (sender_id = $2 AND receiver_id = $1)) AND id > $3
      ORDER BY created_at, id`,
-    [req.userId, other.id],
+    [req.userId, other.id, after],
   );
   const star = await one('SELECT 1 FROM starred_chats WHERE user_id = $1 AND other_id = $2', [req.userId, other.id]);
   res.json({ messages: rows.map((row) => messageView(row, req.userId)), canSend: await areConnected(req.userId, other.id), starred: Boolean(star) });
@@ -78,18 +80,8 @@ conversations.post('/:userId/star', async (req, res) => {
 conversations.post('/:userId/messages', async (req, res) => {
   const other = await findUser(req.params.userId);
   if (!(await areConnected(req.userId, other.id))) throw new HttpError(403, 'You can only message your connections');
-  const body = text(req.body.text);
-  const imageUrl = text(req.body.imageUrl);
-  // text, a photo, a file (any type, as a data URL with its name), or text with one of them
-  const fileUrl = text(req.body.fileUrl);
-  const fileName = text(req.body.fileName).slice(0, 200);
-  if (!body && !imageUrl && !fileUrl) throw new HttpError(400, 'Write a message first', { text: 'Write a message first' });
-  if (fileUrl && !/^data:[\w.+-]*\/?[\w.+-]*;base64,/.test(fileUrl)) throw new HttpError(400, 'This file could not be read. Choose it again');
-  if (fileUrl.length > MAX_IMAGE_LENGTH) throw new HttpError(400, 'This file is too big. Choose one under 2 MB');
-  if (fileUrl && !fileName) throw new HttpError(400, 'The file needs a name');
-  if (body.length > 2000) throw new HttpError(400, 'Keep it under 2000 characters', { text: 'Keep it under 2000 characters' });
-  if (imageUrl && !/^data:image\/(png|jpeg|webp|gif);base64,/.test(imageUrl)) throw new HttpError(400, 'Choose a PNG, JPEG, WebP or GIF picture');
-  if (imageUrl.length > MAX_IMAGE_LENGTH) throw new HttpError(400, 'This picture is too big. Choose one under 2 MB');
+  // text, a photo, a file (any type, as a data URL with its name), or text with one of them (schemas.js)
+  const { text: body, imageUrl, fileUrl, fileName } = validate(messageSchema, req.body);
 
   const row = await one('INSERT INTO messages (sender_id, receiver_id, text, image_url, file_url, file_name) VALUES ($1, $2, $3, $4, $5, $6) RETURNING *',
     [req.userId, other.id, body, imageUrl, fileUrl, fileName]);

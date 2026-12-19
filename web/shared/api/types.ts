@@ -42,7 +42,11 @@ export type Profile = UserCard & {
   connectionsCount: number;
   connection: ConnectionState | null;
   createdAt: string;
+  openTo: JobPreferences; // "Open to work"; empty lists = not looking
 };
+
+// the onboarding's "What kind of jobs are you interested in?"
+export type JobPreferences = { titles: string[]; locations: string[]; remote: boolean };
 
 // one row of the profile's Languages section
 export type Language = { id: number; name: string; level: string };
@@ -108,7 +112,11 @@ export type Post = PostExtras & {
   canComment: boolean; // what commentsSetting means for me
   followingAuthor: boolean;
   mine: boolean;
+  canRepost: boolean; // only public posts can be reposted
 };
+
+// GET /api/posts?offset=0: one page of the feed (10 posts) and whether older ones are left
+export type FeedPage = { posts: Post[]; hasMore: boolean };
 
 // /api/posts/:id/comments; parentId = the comment a reply answers (null for a comment); mine = I wrote it, so I can delete it
 export type Comment = {

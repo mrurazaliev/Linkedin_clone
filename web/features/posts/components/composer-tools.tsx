@@ -6,6 +6,7 @@ import { readFile } from "@/shared/lib/image";
 import { Button } from "@/shared/ui/button";
 import { DialogClose, DialogTitle } from "@/shared/ui/dialog";
 import { Field, Input, Textarea } from "@/shared/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/shared/ui/select";
 import { CalendarIcon, CloseIcon, DocumentIcon, JobsIcon, PencilIcon, PollIcon } from "@/shared/ui/icons";
 
 // What a tool gives back to the post window: its kind and its fields, with the names the API reads
@@ -14,7 +15,6 @@ export type Extra = { kind: "event" | "job" | "poll" | "document"; fields: Recor
 
 type StepProps = { initial: Extra | null; onDone: (extra: Extra) => void; onBack: () => void };
 
-const select = "h-10 w-full rounded-md border border-black/60 bg-white px-2 text-base outline-none focus:border-primary";
 
 // the top and bottom of every tool screen: title and ×, then the fields, then Back and Done
 function Screen({ title, onBack, done, children }: { title: string; onBack: () => void; done: { disabled: boolean; onClick: () => void }; children: React.ReactNode }) {
@@ -78,6 +78,8 @@ export function JobStep({ initial, onDone, onBack }: StepProps) {
   });
   const set = (name: keyof typeof job) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
     setJob({ ...job, [name]: e.target.value });
+  // the same for the three lists (a Select gives the value itself, not an event)
+  const pick = (name: keyof typeof job) => (value: string) => setJob({ ...job, [name]: value });
   const ready = job.jobTitle.trim() && job.jobCompany.trim() && job.jobLocation.trim();
 
   return (
@@ -87,21 +89,30 @@ export function JobStep({ initial, onDone, onBack }: StepProps) {
       <Field label={t("Location*")}><Input value={job.jobLocation} onChange={set("jobLocation")} placeholder="Dushanbe" /></Field>
       <div className="grid gap-4 sm:grid-cols-3">
         <Field label={t("Workplace type")}>
-          <select value={job.jobType} onChange={set("jobType")} className={select}>
-            <option value="office">{t("On-site")}</option><option value="hybrid">{t("Hybrid")}</option><option value="remote">{t("Remote")}</option>
-          </select>
+          <Select value={job.jobType} onValueChange={pick("jobType")}>
+            <SelectTrigger><SelectValue /></SelectTrigger>
+            <SelectContent>
+            <SelectItem value="office">{t("On-site")}</SelectItem><SelectItem value="hybrid">{t("Hybrid")}</SelectItem><SelectItem value="remote">{t("Remote")}</SelectItem>
+          </SelectContent>
+          </Select>
         </Field>
         <Field label={t("Job type")}>
-          <select value={job.jobEmployment} onChange={set("jobEmployment")} className={select}>
-            <option value="full-time">{t("Full-time")}</option><option value="part-time">{t("Part-time")}</option>
-            <option value="contract">{t("Contract")}</option><option value="internship">{t("Internship")}</option>
-          </select>
+          <Select value={job.jobEmployment} onValueChange={pick("jobEmployment")}>
+            <SelectTrigger><SelectValue /></SelectTrigger>
+            <SelectContent>
+            <SelectItem value="full-time">{t("Full-time")}</SelectItem><SelectItem value="part-time">{t("Part-time")}</SelectItem>
+            <SelectItem value="contract">{t("Contract")}</SelectItem><SelectItem value="internship">{t("Internship")}</SelectItem>
+          </SelectContent>
+          </Select>
         </Field>
         <Field label={t("Experience level")}>
-          <select value={job.jobLevel} onChange={set("jobLevel")} className={select}>
-            <option value="internship">{t("Internship")}</option><option value="entry">{t("Entry level")}</option>
-            <option value="associate">{t("Associate")}</option><option value="mid-senior">{t("Mid-Senior level")}</option>
-          </select>
+          <Select value={job.jobLevel} onValueChange={pick("jobLevel")}>
+            <SelectTrigger><SelectValue /></SelectTrigger>
+            <SelectContent>
+            <SelectItem value="internship">{t("Internship")}</SelectItem><SelectItem value="entry">{t("Entry level")}</SelectItem>
+            <SelectItem value="associate">{t("Associate")}</SelectItem><SelectItem value="mid-senior">{t("Mid-Senior level")}</SelectItem>
+          </SelectContent>
+          </Select>
         </Field>
       </div>
       <Field label={t("About the job")}><Textarea value={job.jobDescription} onChange={set("jobDescription")} maxLength={2000} /></Field>
@@ -148,10 +159,13 @@ export function PollStep({ initial, onDone, onBack }: StepProps) {
         <Button variant="outline" size="sm" onClick={() => setOptions([...options, ""])}>+ {t("Add option")}</Button>
       )}
       <Field label={t("Poll duration")}>
-        <select value={days} onChange={(e) => setDays(e.target.value)} className={select}>
-          <option value="1">{t("1 day")}</option><option value="3">{t("3 days")}</option>
-          <option value="7">{t("1 week")}</option><option value="14">{t("2 weeks")}</option>
-        </select>
+        <Select value={days} onValueChange={setDays}>
+            <SelectTrigger><SelectValue /></SelectTrigger>
+            <SelectContent>
+          <SelectItem value="1">{t("1 day")}</SelectItem><SelectItem value="3">{t("3 days")}</SelectItem>
+          <SelectItem value="7">{t("1 week")}</SelectItem><SelectItem value="14">{t("2 weeks")}</SelectItem>
+        </SelectContent>
+          </Select>
       </Field>
     </Screen>
   );

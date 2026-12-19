@@ -86,3 +86,11 @@ html {
 ::-webkit-scrollbar-button {
   display: none;
 }
+
+/* rows of pills that scroll sideways (messaging filters): no scrollbar under them */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}

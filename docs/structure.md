@@ -17,12 +17,13 @@ linkedin_clone/
 │  └─ tasks/                        one file per task, with owner, branch and model
 ├─ server/                          Express API on :4000
 │  ├─ package.json                  [both] dev: node --watch --env-file-if-exists=.env src/index.js · seed   (00-setup)
-│  ├─ .env.example                  PORT, WEB_ORIGIN, DATABASE_URL, JWT_SECRET, JWT_ACCESS_TTL, JWT_REFRESH_TTL
+│  ├─ .env.example                  PORT, WEB_ORIGIN, DATABASE_URL, JWT_SECRET, JWT_ACCESS_TTL, JWT_REFRESH_TTL, NODE_ENV, SEED_PASSWORD
 │  └─ src/
 │     ├─ index.js                   [both] express app, cors, express.json, mounts /api/*, 404 + error handler (00-setup)
-│     ├─ db.js                      [both] pg pool, q(), one(), transaction(), areConnected(); creates tables + seed on start
+│     ├─ db.js                      [both] pg pool, q(), one(), transaction(), areConnected(); creates tables + seed on start (not with NODE_ENV=production)
 │     ├─ schema.sql                 [both] every table (CREATE TABLE IF NOT EXISTS)
-│     ├─ http.js                    [both] HttpError(status, message), errorHandler → { message }   (00-setup)
+│     ├─ http.js                    [both] HttpError(status, message), validate(schema, body) → 400 with errors, errorHandler → { message }   (00-setup)
+│     ├─ schemas.js                 [both] Zod schemas of every form (register, login, post, comment, message, profile, apply...)
 │     ├─ auth.js                    [both] hash/check password, access + refresh JWT, hashToken, requireAuth, publicUser (01-auth, 04)
 │     ├─ notify.js                  [both] createNotification({ userId, type, fromUserId, postId })  (00-setup)
 │     ├─ seed-data.js               [both] 6 users, 12 posts, comments, connections, 8+ jobs, messages (00-setup)
@@ -40,6 +41,7 @@ linkedin_clone/
    ├─ package.json  tsconfig.json  next.config.ts  postcss.config.mjs  components.json   [both] (00-setup)
    ├─ .env.example                  API_URL
    ├─ proxy.ts                      [both] access token gone → new pair from /api/auth/refresh; no session → /login; session on /login → /feed (01-auth, 04)
+   ├─ public/seed/                   the sample users' photos, covers and post pictures (seed-data.js points here)
    ├─ app/
    │  ├─ layout.tsx  globals.css  not-found.tsx            [both] (02-layout)
    │  ├─ page.tsx                   [both] redirect("/feed")
@@ -56,23 +58,26 @@ linkedin_clone/
    │     ├─ profile/[id]/page.tsx   [D1] (20-profile) + loading.tsx (profile skeleton)
    │     ├─ network/page.tsx        [D1] (21-network) + loading.tsx   ?tab=connections|invitations|following|groups|events|pages|newsletters, &view=sent|followers
    │     ├─ search/page.tsx         [D1] (22-search)   ?type=people|posts|jobs
+   │     ├─ (auth)/onboarding/page.tsx [both] first steps after Join: recent job or school, then job titles and places
    │     ├─ settings/page.tsx       [both] Language (EN / RU) · ?section=security: email, change password, sign out everywhere
    │     └─ jobs/page.tsx  jobs/[id]/page.tsx  jobs/[id]/apply/page.tsx (the job's own page, Apply opens the modal)  loading.tsx  [D1] (23-jobs)
    ├─ features/
    │  ├─ auth/           [both] components/auth-form · actions.ts (login, register, logout) · session.ts (getUser, requireUser) · index.ts
-   │  ├─ posts/          [D2]   components/post-card, post-image, post-footer, create-post, composer (post window), composer-tools (event, job, poll, document screens), post-extras (their cards, poll voting), media-editor (picture from the computer), occasion-picker, reactions (6 SVG reaction icons + picker), like-button (hover card), audience-pickers (Post to / Comment settings), repost-menu, send-dialog (send to connections), edit-post-modal (••• menu: edit, delete), comment-list (likes, replies, sort), comment-form, people-aside · actions.ts · index.ts
+   │  ├─ posts/          [D2]   components/post-card, post-image, post-footer, create-post, composer (post window), composer-tools (event, job, poll, document screens), post-extras (their cards, poll voting), media-editor (picture from the computer), occasion-picker, reactions (6 SVG reaction icons + picker), like-button (hover card), audience-pickers (Post to / Comment settings), repost-menu, send-dialog (send to connections), edit-post-modal (••• menu: edit, delete), comment-list (likes, replies, sort), comment-form, people-aside, popular-aside (top posts), degree (1st/2nd), feed-list (infinite scroll) · actions.ts · index.ts
    │  ├─ messages/       [D2]   components/conversation-list (filters), chat-window (star, photos), message-row (LinkedIn rows, day lines, files), emoji-picker, messaging-dock (corner box on every page: search, Focused/Other, New message) · actions.ts (send, load for polling) · index.ts
    │  ├─ notifications/  [D2]   components/notification-item, notification-menu (… → delete), mark-all-read, unread-badge (in the header slot via (main)/layout.tsx) · actions.ts (readAll, unreadCount, deleteNotification) · index.ts
-   │  ├─ profile/        [D1]   components/profile-header, contact-info, profile-more-menu, edit-profile-modal, experience-section, education-section, skills-section, languages-section, profile-mini, delete-button · actions.ts · index.ts
+   │  ├─ profile/        [D1]   components/profile-header, contact-info, profile-more-menu, edit-profile-modal, experience-section, education-section, skills-section, languages-section, profile-mini, delete-button, picture-editor (click the photo or cover to change it), open-to-work (Open to button + green card) · actions.ts · index.ts
    │  ├─ network/        [D1]   components/request-card, sent-card (Withdraw), connection-card, people-you-may-know, connect-button (Connect / Pending / withdraw), follow-button, network-overview, network-views (the /network?tab= views) · actions.ts · index.ts
    │  ├─ search/         [D1]   components/search-box, user-card · index.ts
    │  ├─ jobs/           [D1]   components/jobs-home, job-board (filters + list + open job), job-filters, job-list (×, alerts), job-card (helpers), job-details, job-menu, save-button, recent-searches, job-search-form (the search bar on the results page), job-page + apply-form (Apply modal: contacts and CV file) + share-button · filters.ts (search in the URL) · actions.ts · index.ts
+   │  ├─ landing/        [both] components/landing-page (the page for guests at /), landing-previews (pieces of the real site with sample photos) · index.ts
+   │  ├─ onboarding/     [both] components/onboarding-flow, job-preferences-fields · actions.ts (saveRecentRole, saveJobPreferences) · suggestions.ts · index.ts
    │  └─ settings/       [both] components/language-form, password-form · actions.ts (setLanguage, changePassword, signOutEverywhere) · index.ts
    └─ shared/
       ├─ api/            [both] server.ts (fetch with the access cookie, ApiError, apiOrNull), tokens.ts (cookie names, tokenCookies), types.ts
       ├─ layout/         [both] header.tsx (search slot for D1, badge slot for D2), nav-links.tsx (top on desktop, bottom bar on phones), me-menu.tsx, more-menu.tsx (More ▾), business-menu.tsx (For Business ▾), site-footer.tsx (LinkedIn's grey links under the right column)
-      ├─ lib/            [both] utils.ts (cn), format.ts (timeAgo, fullName, initials), brand.ts (APP_NAME = "Linkup"), image.ts (shrinkImage), i18n.ts (EN → RU texts) + i18n-server.ts (getT) + i18n-client.tsx (LangProvider, useT)
-      └─ ui/             [both] button, card (Card, CardTitle), input (Input, Textarea, Field), modal (on Dialog), avatar, badge (CountBadge, Tag), skeleton, icons, logo, tooltip-button, tabs, empty-state, picture-input (upload from computer), password-input (eye button to show the password); shadcn/ui copies: dialog, dropdown-menu, hover-card, popover, tooltip (radix-ui)
+      ├─ lib/            [both] utils.ts (cn), format.ts (timeAgo, fullName, initials), brand.ts (APP_NAME = "Linkup"), image.ts (shrinkImage), i18n.ts (EN → RU texts) + i18n-server.ts (getT) + i18n-client.tsx (LangProvider, useT), schemas.ts (Zod: the same form rules as server/src/schemas.js, checkForm)
+      └─ ui/             [both] button, card (Card, CardTitle), input (Input, Textarea, Field), modal (on Dialog), avatar, badge (CountBadge, Tag), skeleton, icons, logo, tooltip-button, tabs, empty-state, picture-input (upload from computer), password-input (eye button to show the password), select, combobox (text box with suggestions), checkbox, switch, cover (picture or SVG waves), org-logo (letters on a colour), chip-input, time-ago; shadcn/ui copies: dialog, dropdown-menu, hover-card, popover, tooltip (radix-ui)
 ```
 
 ## Where the two blocks meet

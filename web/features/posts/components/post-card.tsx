@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Post, UserCard } from "@/shared/api/types";
-import { fullName, timeAgo } from "@/shared/lib/format";
+import { fullName } from "@/shared/lib/format";
 import { Avatar } from "@/shared/ui/avatar";
 import { Card } from "@/shared/ui/card";
 import { GlobeIcon, NetworkIcon, RepostIcon } from "@/shared/ui/icons";
@@ -9,6 +9,8 @@ import { PostExtras } from "./post-extras";
 import { PostFooter } from "./post-footer";
 import { PostMenu } from "./edit-post-modal";
 import { FollowButton } from "@/features/network/components/follow-button";
+import { Degree } from "./degree";
+import { TimeAgo } from "@/shared/ui/time-ago";
 
 // one post in the feed: author • 1st, headline, "2h • globe", text, picture, then the reactions row.
 // A repost without words shows "X reposted this" on top and the original as the post; with words, the original sits inside
@@ -34,12 +36,12 @@ export function PostCard({ post, me }: { post: Post; me: UserCard }) {
         <div className="min-w-0 flex-1 leading-tight">
           <p className="truncate">
             <Link href={`/profile/${shown.author.id}`} className="font-semibold hover:text-primary hover:underline">{fullName(shown.author)}</Link>
-            {!plainRepost && <span className="text-muted-foreground"> • {post.degree === "you" ? "You" : post.degree}</span>}
+            {!plainRepost && <Degree degree={post.degree} />}
           </p>
           <p className="truncate text-xs text-muted-foreground">{shown.author.headline}</p>
           <p className="flex items-center gap-1 text-xs text-muted-foreground">
             {/* "2h", with the full date on hover */}
-            <time dateTime={shown.createdAt} title={new Date(shown.createdAt).toLocaleString("en-GB")}>{timeAgo(shown.createdAt)}</time>
+            <TimeAgo iso={shown.createdAt} />
             {!plainRepost && edited && " • Edited"} •{" "}
             {post.visibility === "connections" ? <NetworkIcon className="size-3.5" /> : <GlobeIcon className="size-3.5" />}
             <span className="sr-only">{post.visibility === "connections" ? "Connections only" : "Visible to anyone"}</span>
@@ -61,7 +63,7 @@ export function PostCard({ post, me }: { post: Post; me: UserCard }) {
             <Avatar user={post.repostOf.author} className="size-8 text-xs" />
             <span className="min-w-0">
               <span className="block truncate font-semibold">{fullName(post.repostOf.author)}</span>
-              <span className="block text-xs text-muted-foreground">{timeAgo(post.repostOf.createdAt)}</span>
+              <TimeAgo iso={post.repostOf.createdAt} className="block text-xs text-muted-foreground" />
             </span>
           </div>
           {post.repostOf.text && <p className="line-clamp-4 px-3 py-2 whitespace-pre-line">{post.repostOf.text}</p>}

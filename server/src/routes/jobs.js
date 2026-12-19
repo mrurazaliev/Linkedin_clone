@@ -1,12 +1,11 @@
 import { Router } from 'express';
 import { one, q } from '../db.js';
 import { requireAuth } from '../auth.js';
-import { HttpError } from '../http.js';
+import { HttpError, validate } from '../http.js';
+import { applySchema } from '../schemas.js';
 
 export const jobs = Router();
 jobs.use(requireAuth);
-
-const text = (value) => String(value ?? '').trim();
 
 // for me ($1): applied (shows "Applied"), saved (the Save button), viewed ("Viewed" in the list),
 // and how many people applied ("16 people clicked apply")
@@ -19,7 +18,8 @@ const JOB = `SELECT id, title, company, location, type, employment_type AS "empl
   FROM jobs`;
 
 async function findJob(id, meId) {
-  const job = Number.isInteger(Number(id)) ? await one(`${JOB} WHERE id = $2`, [meId, Number(id)]) : null;
+  const jobId = Number(id);
+  const job = Number.isInteger(jobId) && jobId > 0 && jobId < 2 ** 31 ? await one(`${JOB} WHERE id = $2`, [meId, jobId]) : null;
   if (!job) throw new HttpError(404, 'Job not found');
   return job;
 }
@@ -55,29 +55,12 @@ jobs.get('/:id/application', async (req, res) => {
   res.json(application);
 });
 
-const RESUME_TYPES = /\.(pdf|docx?)$/i; // pdf, doc, docx
-const PHONE = /^\+?[\d\s()-]{7,20}$/;   // "+992 93 123 45 67", "(93) 123-45-67"
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
 // one application per job and user (the table has UNIQUE (job_id, user_id) too):
 // name, e-mail, phone, a cover letter and the resume file
 jobs.post('/:id/apply', async (req, res) => {
   const job = await findJob(req.params.id, req.userId);
-  const form = {
-    fullName: text(req.body.fullName),
-    email: text(req.body.email),
-    phone: text(req.body.phone),
-    coverLetter: text(req.body.coverLetter),
-    resumeUrl: text(req.body.resumeUrl),
-    resumeName: text(req.body.resumeName),
-  };
-  const errors = {};
-  if (form.fullName.length < 3) errors.fullName = 'Enter your full name';
-  if (!EMAIL.test(form.email)) errors.email = 'Enter a valid e-mail';
-  if (!PHONE.test(form.phone)) errors.phone = 'Enter a phone number, for example +992 93 123 45 67';
-  if (!form.coverLetter) errors.coverLetter = 'Write a few words about yourself';
-  if (!form.resumeUrl.startsWith('data:') || !RESUME_TYPES.test(form.resumeName)) errors.resume = 'Upload your resume: a pdf, doc or docx file';
-  if (Object.keys(errors).length) throw new HttpError(400, 'Check the form', errors);
+  // name, e-mail, phone, cover letter and a pdf/doc/docx resume: the rules are in schemas.js
+  const form = validate(applySchema, req.body);
   if (job.applied) throw new HttpError(400, 'You already applied');
 
   await q(

@@ -1,18 +1,30 @@
 "use client";
 
-import { useRef } from "react";
+import { useTransition } from "react";
 import { LANGS, type Lang } from "@/shared/lib/i18n";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/shared/ui/select";
 import { setLanguage } from "../actions";
+import { cn } from "@/shared/lib/utils";
 
-// LinkedIn's language box: picking one saves it at once (the form sends itself on change)
-export function LanguageForm({ lang }: { lang: Lang }) {
-  const form = useRef<HTMLFormElement>(null);
+// LinkedIn's language box: picking one saves it at once
+// compact: the small box in the landing page footer
+export function LanguageForm({ lang, compact = false }: { lang: Lang; compact?: boolean }) {
+  const [pending, startTransition] = useTransition();
+
+  function change(value: string) {
+    const formData = new FormData();
+    formData.set("lang", value);
+    startTransition(() => setLanguage(formData));
+  }
+
   return (
-    <form ref={form} action={setLanguage}>
-      <select name="lang" defaultValue={lang} onChange={() => form.current?.requestSubmit()} aria-label="Language"
-        className="mt-6 h-12 w-full max-w-md rounded border border-black/60 bg-card px-3 text-base">
-        {LANGS.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
-      </select>
-    </form>
+    <Select defaultValue={lang} onValueChange={change} disabled={pending}>
+      <SelectTrigger aria-label="Language" size={compact ? "sm" : "default"} className={cn(!compact && "mt-6 max-w-md")}>
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        {LANGS.map((item) => <SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>)}
+      </SelectContent>
+    </Select>
   );
 }

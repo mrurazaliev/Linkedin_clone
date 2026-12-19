@@ -5,6 +5,7 @@ import type { Language } from "@/shared/api/types";
 import { Button } from "@/shared/ui/button";
 import { Card, CardTitle } from "@/shared/ui/card";
 import { CloseIcon } from "@/shared/ui/icons";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/shared/ui/select";
 import { Input } from "@/shared/ui/input";
 import { addLanguage, deleteLanguage } from "../actions";
 import { useT } from "@/shared/lib/i18n-client";
@@ -50,11 +51,11 @@ export function LanguagesSection({ languages, isMe }: { languages: Language[]; i
         <form action={formAction} key={languages.length} className="mt-4 space-y-1">
           <div className="flex flex-wrap gap-2">
             <Input name="name" placeholder="Language, e.g. English" required maxLength={40} defaultValue={state?.values?.name}
-              aria-label={t("Language")} aria-invalid={Boolean(errors.name)} className="h-8 max-w-48" />
-            <select name="level" defaultValue={state?.values?.level ?? "Professional working"} aria-label="Proficiency"
-              className="h-8 rounded border border-input bg-card px-2">
-              {LEVELS.map((level) => <option key={level}>{level}</option>)}
-            </select>
+              aria-label={t("Language")} aria-invalid={Boolean(errors.name)} className="h-9 max-w-48" />
+            <Select name="level" defaultValue={state?.values?.level ?? "Professional working"}>
+              <SelectTrigger size="sm" aria-label="Proficiency" className="w-auto min-w-48"><SelectValue /></SelectTrigger>
+              <SelectContent>{LEVELS.map((level) => <SelectItem key={level} value={level}>{level}</SelectItem>)}</SelectContent>
+            </Select>
             <Button type="submit" variant="outline" disabled={pending}>Add</Button>
           </div>
           {(errors.name || errors.level) && <p className="text-sm font-semibold text-danger" role="alert">{errors.name ?? errors.level}</p>}

@@ -9,6 +9,7 @@ import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
 import { CalendarIcon, CheckIcon, DocumentIcon } from "@/shared/ui/icons";
 import { votePoll } from "../actions";
+import { OrgLogo } from "@/shared/ui/org-logo";
 
 const WORKPLACE: Record<string, string> = { office: "On-site", hybrid: "Hybrid", remote: "Remote" };
 
@@ -46,9 +47,7 @@ export function PostExtras({ postId, extras, readOnly = false }: Props) {
   if (job) {
     const body = (
       <>
-        <span className="flex size-12 shrink-0 items-center justify-center rounded bg-primary/10 text-lg font-semibold text-primary">
-          {job.company.charAt(0).toUpperCase()}
-        </span>
+        <OrgLogo name={job.company} />
         <span className="min-w-0 flex-1">
           <span className="block text-xs font-semibold text-muted-foreground">{t("Hiring")}</span>
           <span className="block truncate text-base font-semibold">{job.title}</span>

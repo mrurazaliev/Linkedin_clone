@@ -29,22 +29,22 @@ export function AuthForm({ action, mode }: Props) {
     <form action={formAction} className="space-y-4" noValidate>
       {mode === "register" && (
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="First name" error={errors.firstName}>{input("firstName", { autoComplete: "given-name" })}</Field>
-          <Field label="Last name" error={errors.lastName}>{input("lastName", { autoComplete: "family-name" })}</Field>
+          <Field label={t("First name")} error={errors.firstName}>{input("firstName", { autoComplete: "given-name" })}</Field>
+          <Field label={t("Last name")} error={errors.lastName}>{input("lastName", { autoComplete: "family-name" })}</Field>
         </div>
       )}
       <Field label={t("Email")} error={errors.email}>{input("email", { type: "email", autoComplete: "email" })}</Field>
-      <Field label={mode === "register" ? "Password (6+ characters)" : "Password"} error={errors.password}>
+      <Field label={mode === "register" ? t("Password (6+ characters)") : t("Password")} error={errors.password}>
         <PasswordInput name="password" autoComplete={mode === "login" ? "current-password" : "new-password"} aria-invalid={Boolean(errors.password)} />
       </Field>
       {mode === "register" && (
-        <Field label="Headline" error={errors.headline}>{input("headline", { placeholder: "Frontend developer at …" })}</Field>
+        <Field label={t("Headline")} error={errors.headline}>{input("headline", { placeholder: t("Frontend developer at …") })}</Field>
       )}
 
       {topMessage && <p className="text-sm font-semibold text-danger" role="alert">{topMessage}</p>}
 
       <Button type="submit" size="md" className="w-full" disabled={pending}>
-        {pending ? "Please wait…" : mode === "login" ? "Sign in" : "Agree & Join"}
+        {pending ? t("Please wait…") : mode === "login" ? t("Sign in") : t("Agree & Join")}
       </Button>
     </form>
   );

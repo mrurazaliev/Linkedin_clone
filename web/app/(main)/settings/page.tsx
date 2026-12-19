@@ -27,7 +27,7 @@ export default async function SettingsPage({ searchParams }: Props) {
   ];
 
   return (
-    <div className="grid items-start gap-6 lg:grid-cols-[300px_1fr]">
+    <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[300px_1fr]">
       <Card className="p-4">
         <h1 className="flex items-center gap-3 text-3xl font-semibold">
           <Avatar user={me} className="size-10 text-sm" /> {t("Settings")}

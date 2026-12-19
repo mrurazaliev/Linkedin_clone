@@ -22,7 +22,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
   const isMe = profile.id === me.id;
 
   return (
-    <div className="grid items-start gap-6 lg:grid-cols-[1fr_300px]">
+    <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[1fr_300px]">
       <div className="min-w-0 space-y-2">
         <ProfileHeader profile={profile} isMe={isMe} actions={isMe ? null : <ConnectionActions profile={profile} />} />
 

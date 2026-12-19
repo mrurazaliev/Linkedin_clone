@@ -60,6 +60,11 @@ CREATE TABLE IF NOT EXISTS post_likes (
 -- databases made before reactions existed get the column too
 ALTER TABLE post_likes ADD COLUMN IF NOT EXISTS type text NOT NULL DEFAULT 'like';
 
+-- "Open to work" (the onboarding's second step): job titles and cities I want, and whether remote is fine
+ALTER TABLE users ADD COLUMN IF NOT EXISTS open_to_titles text[] NOT NULL DEFAULT '{}';
+ALTER TABLE users ADD COLUMN IF NOT EXISTS open_to_locations text[] NOT NULL DEFAULT '{}';
+ALTER TABLE users ADD COLUMN IF NOT EXISTS open_to_remote boolean NOT NULL DEFAULT false;
+
 CREATE TABLE IF NOT EXISTS comments (
   id         serial PRIMARY KEY,
   post_id    integer NOT NULL REFERENCES posts ON DELETE CASCADE, -- deleting a post deletes its comments

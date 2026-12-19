@@ -1,23 +1,20 @@
 import { Router } from 'express';
 import { areConnected, one, q, transaction } from '../db.js';
 import { requireAuth, USER_CARD } from '../auth.js';
-import { HttpError } from '../http.js';
+import { HttpError, validate } from '../http.js';
 import { createNotification } from '../notify.js';
+import {
+  commentSchema, documentSchema, eventSchema, jobPostSchema, pollSchema, postSchema, repostSchema,
+} from '../schemas.js';
 
 export const posts = Router();
 posts.use(requireAuth);
 
-const text = (value) => String(value ?? '').trim();
-
 // LinkedIn's six reactions, in the order of the popup over the Like button
 const REACTIONS = ['like', 'celebrate', 'support', 'love', 'insightful', 'funny'];
 
-// a picture chosen on the computer comes as a data URL; about 2 MB of picture at most
-const MAX_IMAGE_LENGTH = 3_000_000;
-
-// "Post to Anyone ▾" and "Comment settings" in the post window
-const VISIBILITY = ['anyone', 'connections'];
-const COMMENTS_SETTINGS = ['anyone', 'connections', 'off'];
+// how many posts the feed gets at once; the page asks for the next ones while you scroll
+const PAGE_SIZE = 10;
 
 // ---------- helpers ----------
 
@@ -89,9 +86,10 @@ async function postView(row, meId) {
   const myRepost = await one("SELECT id FROM posts WHERE repost_of = $1 AND author_id = $2 AND text = ''", [originalId, meId]);
 
   // a repost shows the original inside its card: who wrote it, the text and the picture
+  // If the original is "Connections only" and I'm not one of them, I see the repost without it
   let repostOf = null;
-  if (row.repost_of) {
-    const original = await one('SELECT * FROM posts WHERE id = $1', [row.repost_of]);
+  const original = row.repost_of ? await one('SELECT * FROM posts WHERE id = $1', [row.repost_of]) : null;
+  if (original && await canSee(original, meId)) {
     const originalAuthor = await one(`SELECT ${USER_CARD} FROM users WHERE id = $1`, [original.author_id]);
     repostOf = { id: original.id, text: original.text, imageUrl: original.image_url, createdAt: original.created_at, author: originalAuthor, ...(await extras(original, meId)) };
   }
@@ -118,6 +116,8 @@ async function postView(row, meId) {
     canComment: await canComment(row, meId),
     followingAuthor: Boolean(follow),
     mine: row.author_id === meId,
+    // only public posts can be reposted (POST /:id/repost says the same)
+    canRepost: (original ?? row).visibility === 'anyone',
   };
 }
 
@@ -153,102 +153,81 @@ async function commentView(row, meId) {
   };
 }
 
-async function findPost(id) {
-  const row = Number.isInteger(Number(id)) ? await one('SELECT * FROM posts WHERE id = $1', [Number(id)]) : null;
-  if (!row) throw new HttpError(404, 'Post not found');
+// a post I may see, or 404. "Connections only" posts of strangers answer 404 too, as if they didn't exist:
+// someone who can't see a post can't like it, comment on it or read its comments either
+async function findPost(id, meId) {
+  const postId = Number(id);
+  const row = Number.isInteger(postId) && postId > 0 && postId < 2 ** 31
+    ? await one('SELECT * FROM posts WHERE id = $1', [postId]) : null;
+  if (!row || !(await canSee(row, meId))) throw new HttpError(404, 'Post not found');
   return row;
 }
 
-// text or image, at least one (docs/tz.md §3.10); a repost may have neither. Text up to 3000 characters, like LinkedIn
+// text or image, at least one (docs/tz.md §3.10); a repost or a post with an event, job, poll or document
+// may have neither. The rules for each field are in schemas.js
 function postForm(body, { isRepost = false } = {}) {
-  const form = {
-    text: text(body.text),
-    imageUrl: text(body.imageUrl),
-    // missing = the defaults, so old clients and the edit form keep working
-    visibility: text(body.visibility) || 'anyone',
-    commentsSetting: text(body.commentsSetting) || 'anyone',
-  };
-  const errors = {};
-  if (!VISIBILITY.includes(form.visibility)) errors.visibility = 'Choose Anyone or Connections only';
-  if (!COMMENTS_SETTINGS.includes(form.commentsSetting)) errors.commentsSetting = 'Choose Anyone, Connections only or Off';
-  if (!form.text && !form.imageUrl && !isRepost) errors.text = 'Write some text or add an image';
-  if (form.text.length > 3000) errors.text = 'Keep it under 3000 characters';
-  // a link, or a picture uploaded from the computer (data:image/...)
-  const isLink = /^https?:\/\//.test(form.imageUrl);
-  const isUpload = /^data:image\/(png|jpeg|webp|gif);base64,/.test(form.imageUrl);
-  if (form.imageUrl && !isLink && !isUpload) errors.imageUrl = 'Image link must start with http:// or https://';
-  if (form.imageUrl.length > MAX_IMAGE_LENGTH) errors.imageUrl = 'This picture is too big. Choose one under 2 MB';
-  if (Object.keys(errors).length) throw new HttpError(400, Object.values(errors)[0], errors);
+  const form = validate(postSchema, body);
+  if (!form.text && !form.imageUrl && !isRepost) {
+    throw new HttpError(400, 'Write some text or add an image', { text: 'Write some text or add an image' });
+  }
   return form;
 }
 
-const EMPLOYMENT = ['full-time', 'part-time', 'contract', 'internship'];
-const LEVELS = ['internship', 'entry', 'associate', 'mid-senior'];
-const WORKPLACES = ['office', 'hybrid', 'remote'];
-// a PDF of about 2 MB at most
-const MAX_DOCUMENT_LENGTH = 3_000_000;
-
-// what the post window adds besides text and picture: kind = 'event' | 'job' | 'poll' | 'document' | ''.
-// Errors are thrown like postForm's, with the field name as the key
+// what the post window adds besides text and picture: kind = 'event' | 'job' | 'poll' | 'document' | ''
 function extraForm(body) {
-  const kind = text(body.kind);
-  const errors = {};
-  const form = { kind };
-
+  const kind = String(body.kind ?? '').trim();
   if (kind === 'event') {
-    form.title = text(body.eventTitle);
-    form.startsAt = new Date(text(body.eventStartsAt));
-    form.place = text(body.eventPlace) || 'Online';
-    if (!form.title) errors.eventTitle = 'Give the event a name';
-    if (form.title.length > 100) errors.eventTitle = 'Keep the name under 100 characters';
-    if (Number.isNaN(form.startsAt.getTime())) errors.eventStartsAt = 'Choose the date and time';
-  } else if (kind === 'job') {
-    form.title = text(body.jobTitle);
-    form.company = text(body.jobCompany);
-    form.location = text(body.jobLocation);
-    form.type = text(body.jobType) || 'office';
-    form.employment = text(body.jobEmployment) || 'full-time';
-    form.level = text(body.jobLevel) || 'entry';
-    form.description = text(body.jobDescription);
-    if (!form.title) errors.jobTitle = 'Write the job title';
-    if (!form.company) errors.jobCompany = 'Write the company';
-    if (!form.location) errors.jobLocation = 'Write the city';
-    if (!WORKPLACES.includes(form.type)) errors.jobType = 'Choose on-site, hybrid or remote';
-    if (!EMPLOYMENT.includes(form.employment)) errors.jobEmployment = 'Choose the job type';
-    if (!LEVELS.includes(form.level)) errors.jobLevel = 'Choose the experience level';
-  } else if (kind === 'poll') {
-    form.question = text(body.pollQuestion);
-    // pollOption1 ... pollOption4: the empty ones are left out
-    form.options = [1, 2, 3, 4].map((n) => text(body[`pollOption${n}`])).filter(Boolean);
-    form.days = Number(body.pollDays) || 7;
-    if (!form.question) errors.pollQuestion = 'Write your question';
-    if (form.question.length > 140) errors.pollQuestion = 'Keep the question under 140 characters';
-    if (form.options.length < 2) errors.pollOption1 = 'Add at least 2 options';
-    if (form.options.some((option) => option.length > 30)) errors.pollOption1 = 'Keep each option under 30 characters';
-    if (![1, 3, 7, 14].includes(form.days)) errors.pollDays = 'Choose how long the poll runs';
-  } else if (kind === 'document') {
-    form.url = text(body.documentUrl);
-    form.name = text(body.documentName) || 'Document.pdf';
-    if (!/^data:application\/pdf;base64,/.test(form.url)) errors.documentUrl = 'Choose a PDF file';
-    if (form.url.length > MAX_DOCUMENT_LENGTH) errors.documentUrl = 'This file is too big. Choose a PDF under 2 MB';
-  } else if (kind) {
-    errors.kind = 'Unknown post type';
+    const event = validate(eventSchema, body);
+    return { kind, title: event.eventTitle, startsAt: event.eventStartsAt, place: event.eventPlace };
   }
-
-  if (Object.keys(errors).length) throw new HttpError(400, Object.values(errors)[0], errors);
-  return form;
+  if (kind === 'job') {
+    const job = validate(jobPostSchema, body);
+    return {
+      kind, title: job.jobTitle, company: job.jobCompany, location: job.jobLocation,
+      type: job.jobType, employment: job.jobEmployment, level: job.jobLevel, description: job.jobDescription,
+    };
+  }
+  if (kind === 'poll') {
+    const poll = validate(pollSchema, body);
+    const options = [poll.pollOption1, poll.pollOption2, poll.pollOption3, poll.pollOption4].filter(Boolean);
+    return { kind, question: poll.pollQuestion, options, days: poll.pollDays };
+  }
+  if (kind === 'document') {
+    const document = validate(documentSchema, body);
+    return { kind, url: document.documentUrl, name: document.documentName };
+  }
+  if (kind) throw new HttpError(400, 'Unknown post type', { kind: 'Unknown post type' });
+  return { kind };
 }
 
 // ---------- posts ----------
 
-// everyone's posts I may see, newest first (sorted here, not on the page)
+// the same rule as canSee, as SQL for a posts row called `alias`; $1 is my id
+function visibleTo(alias) {
+  return `(${alias}.visibility = 'anyone' OR ${alias}.author_id = $1
+    OR EXISTS (SELECT 1 FROM connections c WHERE c.status = 'accepted'
+      AND ((c.sender_id = $1 AND c.receiver_id = ${alias}.author_id) OR (c.sender_id = ${alias}.author_id AND c.receiver_id = $1))))`;
+}
+
+// The posts I may see, newest first, 10 at a time: ?offset=0 the first 10, ?offset=10 the next 10...
+// The page loads more while you scroll (infinite scroll). hasMore = there are older posts left.
+// "I may see": public posts, my own, and "Connections only" posts of my connections
 posts.get('/', async (req, res) => {
-  const rows = await q('SELECT * FROM posts ORDER BY created_at DESC');
+  const offset = Math.max(0, Number.parseInt(req.query.offset, 10) || 0);
+  const limit = Math.min(50, Math.max(1, Number.parseInt(req.query.limit, 10) || PAGE_SIZE));
+  // one extra row tells us whether there is another page
+  // a repost counts only if I may see its original too (the original may have become "Connections only" later)
+  const rows = await q(
+    `SELECT * FROM posts p
+     WHERE ${visibleTo('p')}
+       AND (p.repost_of IS NULL OR EXISTS (SELECT 1 FROM posts o WHERE o.id = p.repost_of AND ${visibleTo('o')}))
+     ORDER BY p.created_at DESC, p.id DESC
+     LIMIT $2 OFFSET $3`,
+    [req.userId, limit + 1, offset],
+  );
   const list = [];
-  for (const row of rows) {
-    if (await canSee(row, req.userId)) list.push(await postView(row, req.userId));
-  }
-  res.json(list);
+  for (const row of rows.slice(0, limit)) list.push(await postView(row, req.userId));
+  res.json({ posts: list, hasMore: rows.length > limit });
 });
 
 posts.post('/', async (req, res) => {
@@ -293,11 +272,12 @@ posts.post('/', async (req, res) => {
 // "Repost": a new post of mine that shows the original inside it; text is my optional thoughts.
 // Reposting a repost reposts its original, like LinkedIn
 posts.post('/:id/repost', async (req, res) => {
-  const post = await findPost(req.params.id);
-  if (!(await canSee(post, req.userId))) throw new HttpError(404, 'Post not found');
+  const post = await findPost(req.params.id, req.userId);
   const originalId = post.repost_of ?? post.id;
-  const thoughts = text(req.body.text);
-  if (thoughts.length > 3000) throw new HttpError(400, 'Keep it under 3000 characters', { text: 'Keep it under 3000 characters' });
+  const original = post.repost_of ? await findPost(post.repost_of, req.userId) : post;
+  // a "Connections only" post stays with the author's connections: a repost would show it to everyone
+  if (original.visibility !== 'anyone') throw new HttpError(403, 'Only public posts can be reposted');
+  const thoughts = validate(repostSchema, req.body).text;
   // a quick repost (no text) happens once per post, like LinkedIn: a second click gives back the first one
   if (!thoughts) {
     const mine = await one("SELECT * FROM posts WHERE repost_of = $1 AND author_id = $2 AND text = ''", [originalId, req.userId]);
@@ -309,11 +289,11 @@ posts.post('/:id/repost', async (req, res) => {
 
 // a vote in a poll: { optionId }. Voting again moves my vote; an ended poll takes no votes
 posts.post('/:id/vote', async (req, res) => {
-  const post = await findPost(req.params.id);
-  if (!(await canSee(post, req.userId))) throw new HttpError(404, 'Post not found');
+  const post = await findPost(req.params.id, req.userId);
   if (!post.poll_question) throw new HttpError(400, 'This post has no poll');
   if (new Date(post.poll_ends_at) < new Date()) throw new HttpError(400, 'This poll has ended');
-  const option = await one('SELECT id FROM poll_options WHERE id = $1 AND post_id = $2', [Number(req.body.optionId), post.id]);
+  const optionId = Number(req.body?.optionId);
+  const option = Number.isInteger(optionId) ? await one('SELECT id FROM poll_options WHERE id = $1 AND post_id = $2', [optionId, post.id]) : null;
   if (!option) throw new HttpError(400, 'Choose one of the options');
   await q(
     'INSERT INTO poll_votes (post_id, user_id, option_id) VALUES ($1, $2, $3) ON CONFLICT (post_id, user_id) DO UPDATE SET option_id = $3',
@@ -324,7 +304,7 @@ posts.post('/:id/vote', async (req, res) => {
 
 // "Undo repost": deletes my quick repost of this post (or of its original)
 posts.delete('/:id/repost', async (req, res) => {
-  const post = await findPost(req.params.id);
+  const post = await findPost(req.params.id, req.userId);
   const originalId = post.repost_of ?? post.id;
   await q("DELETE FROM posts WHERE repost_of = $1 AND author_id = $2 AND text = ''", [originalId, req.userId]);
   res.json({ reposted: false });
@@ -332,7 +312,7 @@ posts.delete('/:id/repost', async (req, res) => {
 
 // only the author can edit; updated_at changes so the page shows "• Edited"
 posts.put('/:id', async (req, res) => {
-  const post = await findPost(req.params.id);
+  const post = await findPost(req.params.id, req.userId);
   if (post.author_id !== req.userId) throw new HttpError(403, 'Not your post');
   // a repost keeps the original inside, and an event, job, poll or document stays as it was,
   // so those may have no text and no picture of their own
@@ -347,7 +327,7 @@ posts.put('/:id', async (req, res) => {
 
 // only the author can delete. Its comments, likes and notifications go too (ON DELETE CASCADE in schema.sql)
 posts.delete('/:id', async (req, res) => {
-  const post = await findPost(req.params.id);
+  const post = await findPost(req.params.id, req.userId);
   if (post.author_id !== req.userId) throw new HttpError(403, 'Not your post');
   await q('DELETE FROM posts WHERE id = $1', [post.id]);
   res.json({ ok: true });
@@ -359,7 +339,7 @@ posts.delete('/:id', async (req, res) => {
 // Not reacted yet -> add it; the same reaction again -> take it back; another one -> switch to it.
 // The like and its notification change together in one transaction.
 posts.post('/:id/like', async (req, res) => {
-  const post = await findPost(req.params.id);
+  const post = await findPost(req.params.id, req.userId);
   const type = req.body?.type ?? 'like';
   if (!REACTIONS.includes(type)) throw new HttpError(400, 'Unknown reaction');
 
@@ -387,7 +367,7 @@ posts.post('/:id/like', async (req, res) => {
 
 // oldest first, like a conversation
 posts.get('/:id/comments', async (req, res) => {
-  const post = await findPost(req.params.id);
+  const post = await findPost(req.params.id, req.userId);
   const rows = await q('SELECT * FROM comments WHERE post_id = $1 ORDER BY created_at, id', [post.id]);
   const list = [];
   for (const row of rows) list.push(await commentView(row, req.userId));
@@ -396,18 +376,17 @@ posts.get('/:id/comments', async (req, res) => {
 
 // a comment, or a reply when parentId is given. Checks "Comment settings" first
 posts.post('/:id/comments', async (req, res) => {
-  const post = await findPost(req.params.id);
+  const post = await findPost(req.params.id, req.userId);
   if (!(await canComment(post, req.userId))) {
     throw new HttpError(403, post.comments_setting === 'off' ? 'Comments are turned off for this post' : 'Only the author\u2019s connections can comment');
   }
-  const body = text(req.body.text);
-  if (!body) throw new HttpError(400, 'Write a comment first', { text: 'Write a comment first' });
-  if (body.length > 1250) throw new HttpError(400, 'Keep it under 1250 characters', { text: 'Keep it under 1250 characters' });
+  const form = validate(commentSchema, req.body);
+  const body = form.text;
 
   // a reply to a reply goes under the same top comment: LinkedIn shows one level of replies
   let parentId = null;
-  if (req.body.parentId) {
-    const parent = await one('SELECT * FROM comments WHERE id = $1 AND post_id = $2', [Number(req.body.parentId), post.id]);
+  if (form.parentId) {
+    const parent = await one('SELECT * FROM comments WHERE id = $1 AND post_id = $2', [form.parentId, post.id]);
     if (!parent) throw new HttpError(404, 'Comment not found');
     parentId = parent.parent_id ?? parent.id;
   }
@@ -423,7 +402,7 @@ posts.post('/:id/comments', async (req, res) => {
 
 // like / unlike a comment: one button for both, like the post's
 posts.post('/:id/comments/:commentId/like', async (req, res) => {
-  const post = await findPost(req.params.id);
+  const post = await findPost(req.params.id, req.userId);
   const id = Number(req.params.commentId);
   const comment = Number.isInteger(id) ? await one('SELECT * FROM comments WHERE id = $1 AND post_id = $2', [id, post.id]) : null;
   if (!comment) throw new HttpError(404, 'Comment not found');
@@ -435,7 +414,7 @@ posts.post('/:id/comments/:commentId/like', async (req, res) => {
 
 // only the comment's author can delete it (there is no editing of comments)
 posts.delete('/:id/comments/:commentId', async (req, res) => {
-  const post = await findPost(req.params.id);
+  const post = await findPost(req.params.id, req.userId);
   const id = Number(req.params.commentId);
   const comment = Number.isInteger(id) ? await one('SELECT * FROM comments WHERE id = $1 AND post_id = $2', [id, post.id]) : null;
   if (!comment) throw new HttpError(404, 'Comment not found');
