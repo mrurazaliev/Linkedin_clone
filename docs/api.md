@@ -197,7 +197,8 @@ type Job = { id: number; title: string; company: string; location: string; type:
 | GET | /jobs | | `Job[]` newest first (without `description` is fine) |
 | GET | /jobs/:id | | `Job`; 404. Opening it marks the job "Viewed" for me |
 | POST | /jobs/:id/save | | `{ saved }`: saves the job, or takes it back ("Save" / "Saved", the Job tracker) |
-| POST | /jobs/:id/apply | `{ coverLetter, cvUrl }` | `201 { ok: true }`; 400 "You already applied" |
+| GET | /jobs/:id/application | | my application `{ fullName, email, phone, coverLetter, resumeName, createdAt }`; 404 when I haven't applied |
+| POST | /jobs/:id/apply | `{ fullName, email, phone, coverLetter, resumeUrl, resumeName }` (resumeUrl = data URL of a pdf/doc/docx, ~2 MB at most) | `201 { ok: true }`; 400 with `errors` per field, or "You already applied" |
 
 ### Messages (D2, 11-messaging)
 

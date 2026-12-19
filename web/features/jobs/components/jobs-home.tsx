@@ -5,14 +5,14 @@ import { Card } from "@/shared/ui/card";
 import { BookmarkIcon, BriefcaseArt, ListIcon } from "@/shared/ui/icons";
 import { SiteFooter } from "@/shared/layout/site-footer";
 import { CompanyLogo, placeText, postedAgo } from "./job-card";
-import { FocusSearchButton } from "./focus-search-button";
+import { JobSearchForm } from "./job-search-form";
 import { RecentSearches } from "./recent-searches";
 import { getT } from "@/shared/lib/i18n-server";
 
 type Props = { me: Profile; jobs: Job[] };
 
 // /jobs with no search, like LinkedIn's Jobs home: my card and the job menu on the left;
-// recent searches, "Search for jobs" and the newest jobs on the right
+// recent searches, "Search for jobs" (its Search button opens the results page) and the newest jobs on the right
 export async function JobsHome({ me, jobs }: Props) {
   const t = await getT();
   const trackerCount = jobs.filter((job) => job.saved || job.applied).length;
@@ -35,7 +35,7 @@ export async function JobsHome({ me, jobs }: Props) {
           <BriefcaseArt className="h-16 w-20" />
           <h2 className="mt-4 text-2xl font-semibold">{t("Search for jobs")}</h2>
           <p className="mt-1 text-base">{t("Start a search and we’ll share opportunities that meet your search criteria.")}</p>
-          <FocusSearchButton />
+          <JobSearchForm className="mt-5 w-full max-w-2xl" />
         </Card>
 
         <Card>

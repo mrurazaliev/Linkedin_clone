@@ -27,7 +27,7 @@ export function JobFilters({ search, companies }: Props) {
         {t("Under 10 applicants")}
       </Link>
       {(search.posted || search.company || search.type || search.level || search.employment || search.few) && (
-        <Link href={searchHref({ q: search.q, tracker: search.tracker })} className="px-2 font-semibold text-muted-foreground hover:underline">
+        <Link href={searchHref({ q: search.q, where: search.where, tracker: search.tracker })} className="px-2 font-semibold text-muted-foreground hover:underline">
           {t("Clear all")}
         </Link>
       )}

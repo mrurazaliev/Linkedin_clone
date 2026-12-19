@@ -1,9 +1,10 @@
 import type { Job } from "@/shared/api/types";
 
 // the job search lives in the address, so a link or the back button keeps it:
-// /jobs?q=react&type=remote&level=entry&posted=week&company=EPAM&few=1   (tracker=1: the Job tracker, all=1: every job)
+// /jobs?q=react&where=dushanbe&type=remote&level=entry&posted=week&company=EPAM&few=1   (tracker=1: the Job tracker, all=1: every job)
 export type JobSearch = {
   q?: string;
+  where?: string; // the city box of the search form
   type?: string;
   employment?: string;
   level?: string;
@@ -36,6 +37,7 @@ export function filterJobs(jobs: Job[], search: JobSearch) {
   return jobs.filter((job) => {
     if (search.tracker && !job.saved && !job.applied) return false;
     if (words && !`${job.title} ${job.company} ${job.location}`.toLowerCase().includes(words)) return false;
+    if (search.where && !job.location.toLowerCase().includes(search.where.trim().toLowerCase())) return false;
     if (search.type && job.type !== search.type) return false;
     if (search.employment && job.employmentType !== search.employment) return false;
     if (search.level && job.level !== search.level) return false;

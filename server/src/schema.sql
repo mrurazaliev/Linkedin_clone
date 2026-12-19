@@ -225,3 +225,12 @@ CREATE TABLE IF NOT EXISTS poll_votes (
 -- a file sent in a chat (any type, about 2 MB at most), kept as a data URL with its name
 ALTER TABLE messages ADD COLUMN IF NOT EXISTS file_url text NOT NULL DEFAULT '';
 ALTER TABLE messages ADD COLUMN IF NOT EXISTS file_name text NOT NULL DEFAULT '';
+
+-- the job page's apply form (like a company's careers site): contacts and a resume file instead of a CV link.
+-- resume_url is a data URL (pdf, doc or docx, about 2 MB at most) with its file name; cv_url stays for old rows
+ALTER TABLE applications ALTER COLUMN cv_url SET DEFAULT '';
+ALTER TABLE applications ADD COLUMN IF NOT EXISTS full_name text NOT NULL DEFAULT '';
+ALTER TABLE applications ADD COLUMN IF NOT EXISTS email text NOT NULL DEFAULT '';
+ALTER TABLE applications ADD COLUMN IF NOT EXISTS phone text NOT NULL DEFAULT '';
+ALTER TABLE applications ADD COLUMN IF NOT EXISTS resume_url text NOT NULL DEFAULT '';
+ALTER TABLE applications ADD COLUMN IF NOT EXISTS resume_name text NOT NULL DEFAULT '';

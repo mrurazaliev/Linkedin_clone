@@ -44,6 +44,15 @@ const RU: Record<string, string> = {
   "Under 10 applicants": "Меньше 10 откликов", "Clear all": "Сбросить все", Apply: "Откликнуться", Applied: "Отклик отправлен",
   Save: "Сохранить", Saved: "Сохранено", Viewed: "Просмотрено", "About the job": "О вакансии", Requirements: "Требования",
   "Get job alerts for this search": "Получать уведомления о вакансиях", Any: "Любой",
+  // the jobs search form and a job's own page with the apply form
+  "Title, skill or company": "Должность, навык или компания", City: "Город",
+  "Back to results": "Все вакансии", Share: "Поделиться", "Link copied": "Ссылка скопирована",
+  "Apply for this job": "Откликнуться на вакансию", "Your application": "Ваш отклик", "Application sent": "Отклик отправлен",
+  "Office address": "Адрес офиса", Posted: "Опубликовано",
+  "Full name": "ФИО", Phone: "Телефон", "Cover letter": "Сопроводительное письмо", Resume: "Резюме",
+  "Enter your full name": "Введите ФИО", "Tell us about yourself": "Расскажите о себе",
+  "Drag a file here or upload it": "Перетащите или загрузите файл", "pdf, doc or docx, up to 2 MB": "Файлы pdf, doc, docx размером не более 2 МБ",
+  "Choose a pdf, doc or docx file": "Выберите файл pdf, doc или docx", "Send application": "Отправить отклик",
   // messaging
   "Search messages": "Поиск сообщений", Focused: "Отсортированные", Other: "Другие", Unread: "Непрочитанные",
   Starred: "Помеченные", "Write a message…": "Напишите сообщение…", "Choose a conversation to start messaging.": "Выберите беседу, чтобы начать переписку.",
