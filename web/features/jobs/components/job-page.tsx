@@ -63,7 +63,7 @@ export async function JobPage({ job, me, application, search }: Props) {
         </div>
       </Card>
 
-      <div className="grid items-start gap-4 lg:grid-cols-[1fr_320px]">
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-[1fr_320px]">
         <Card className="p-4 sm:p-8">
           <h2 className="text-2xl font-semibold">{t("About the job")}</h2>
           <p className="mt-3 text-base whitespace-pre-line">{job.description}</p>

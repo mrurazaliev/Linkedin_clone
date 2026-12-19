@@ -17,7 +17,7 @@ export async function JobsHome({ me, jobs }: Props) {
   const trackerCount = jobs.filter((job) => job.saved || job.applied).length;
 
   return (
-    <div className="grid items-start gap-6 lg:grid-cols-[300px_1fr]">
+    <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[300px_1fr]">
       <aside className="space-y-2 lg:sticky lg:top-[68px]">
         <div className="hidden lg:block"><ProfileMini me={me} /></div>
         <Card className="py-2">

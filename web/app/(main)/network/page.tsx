@@ -30,7 +30,7 @@ export default async function NetworkPage({ searchParams }: Props) {
   else main = <GrowView requests={requests} suggestions={suggestions} />;
 
   return (
-    <div className="grid items-start gap-6 lg:grid-cols-[300px_1fr]">
+    <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[300px_1fr]">
       <aside className="space-y-2 lg:sticky lg:top-[68px]">
         <NetworkOverview invitesSent={sent.length} connections={connections.length} following={follows.following.length} tab={tab} />
         <div className="hidden lg:block"><SiteFooter /></div>

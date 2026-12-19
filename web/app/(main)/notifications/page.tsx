@@ -37,7 +37,7 @@ export default async function NotificationsPage({ searchParams }: { searchParams
   const shown = filterItems(items, filter);
 
   return (
-    <div className="grid items-start gap-6 lg:grid-cols-[225px_minmax(0,555px)_300px] lg:justify-center">
+    <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[225px_minmax(0,555px)_300px] lg:justify-center">
       <aside className="hidden space-y-2 lg:sticky lg:top-[68px] lg:block">
         <ProfileMini me={profile} />
         <Card className="flex items-center justify-between px-4 py-4 text-base font-semibold">

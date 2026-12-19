@@ -4,7 +4,7 @@ import { Skeleton } from "@/shared/ui/skeleton";
 // the network page's shape while it loads: the small left card, then lists of people
 export default function NetworkLoading() {
   return (
-    <div className="grid items-start gap-6 lg:grid-cols-[300px_1fr]">
+    <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[300px_1fr]">
       <Card className="space-y-2 p-4">
         <Skeleton className="h-4 w-2/3" />
         <Skeleton className="h-3 w-full" />

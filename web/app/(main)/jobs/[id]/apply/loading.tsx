@@ -11,7 +11,7 @@ export default function JobApplyLoading() {
         <Skeleton className="h-9 w-2/3" />
         <Skeleton className="h-10 w-56 rounded-full" />
       </Card>
-      <div className="grid gap-4 lg:grid-cols-[1fr_320px]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[1fr_320px]">
         <Card className="space-y-3 p-8">
           <Skeleton className="h-6 w-1/3" />
           <Skeleton className="h-3 w-full" />

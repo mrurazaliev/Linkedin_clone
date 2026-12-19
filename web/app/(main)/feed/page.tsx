@@ -16,8 +16,10 @@ export default async function FeedPage() {
     api<UserCard[]>("/api/users/suggestions"),
   ]);
 
+  // minmax(0,1fr) on phones: without it the one column grows to its widest line
+  // (a long RU "+ Отслеживать") and the page scrolls sideways
   return (
-    <div className="grid items-start gap-4 lg:grid-cols-[225px_minmax(0,555px)_300px] lg:justify-center">
+    <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-[225px_minmax(0,555px)_300px] lg:justify-center">
       <aside className="hidden lg:sticky lg:top-[68px] lg:block">
         <ProfileMini me={profile} />
       </aside>
