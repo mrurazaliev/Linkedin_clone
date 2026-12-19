@@ -42,7 +42,7 @@ export async function areConnected(a, b) {
   return Boolean(row);
 }
 
-const TABLES = 'languages, starred_chats, job_views, saved_jobs, follows, comment_likes, refresh_tokens, notifications, messages, applications, jobs, connections, comments, post_likes, posts, education, experience, users';
+const TABLES = 'poll_votes, poll_options, languages, starred_chats, job_views, saved_jobs, follows, comment_likes, refresh_tokens, notifications, messages, applications, jobs, connections, comments, post_likes, posts, education, experience, users';
 
 // Creates missing tables; fills them with the sample data when the database is empty.
 // reset: true drops everything first (npm run seed).

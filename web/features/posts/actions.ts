@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { api, ApiError } from "@/shared/api/server";
-import type { Comment, Connection, FormState, Reaction } from "@/shared/api/types";
+import type { Comment, Connection, FormState, Poll, Post, Reaction } from "@/shared/api/types";
 
 // the form's text fields as a plain object: what we send and what we show again on an error
 function formValues(formData: FormData) {
@@ -95,4 +95,15 @@ export async function sendPost(postId: number, userIds: number[], note: string) 
 // my connections, for the Send window's list
 export async function loadConnections() {
   return api<Connection[]>("/api/connections");
+}
+
+// a vote in a poll; the card shows the new numbers without reloading the feed
+export async function votePoll(postId: number, optionId: number): Promise<{ poll?: Poll; error?: string }> {
+  try {
+    const post = await api<Post>(`/api/posts/${postId}/vote`, { method: "POST", body: { optionId } });
+    return { poll: post.poll ?? undefined };
+  } catch (error) {
+    if (error instanceof ApiError) return { error: error.message };
+    throw error;
+  }
 }

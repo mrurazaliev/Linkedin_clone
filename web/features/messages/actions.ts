@@ -15,10 +15,13 @@ export async function loadConversations() {
 }
 
 // the saved message, or the API's error text ("You can only message your connections").
-// imageUrl: a photo picked on the computer, already made smaller in the browser
-export async function sendMessage(userId: number, text: string, imageUrl = ""): Promise<{ message?: Message; error?: string }> {
+// imageUrl: a photo picked on the computer, already made smaller in the browser; file: any file as a data URL
+export async function sendMessage(
+  userId: number, text: string, imageUrl = "", file: { url: string; name: string } | null = null,
+): Promise<{ message?: Message; error?: string }> {
+  const body = { text, imageUrl, fileUrl: file?.url ?? "", fileName: file?.name ?? "" };
   try {
-    return { message: await api<Message>(`/api/conversations/${userId}/messages`, { method: "POST", body: { text, imageUrl } }) };
+    return { message: await api<Message>(`/api/conversations/${userId}/messages`, { method: "POST", body }) };
   } catch (error) {
     return { error: error instanceof Error ? error.message : "Couldn't send the message" };
   }

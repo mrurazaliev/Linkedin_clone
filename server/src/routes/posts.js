@@ -21,6 +21,48 @@ const COMMENTS_SETTINGS = ['anyone', 'connections', 'off'];
 
 // ---------- helpers ----------
 
+// The post window's extra tools. Each returns null when the post doesn't have it.
+
+function eventView(row) {
+  if (!row.event_title) return null;
+  return { title: row.event_title, startsAt: row.event_starts_at, place: row.event_place };
+}
+
+async function jobView(row) {
+  if (!row.job_id) return null;
+  const job = await one('SELECT id, title, company, location, type FROM jobs WHERE id = $1', [row.job_id]);
+  return job ?? null;
+}
+
+// the answers with their vote counts, my vote, and whether the poll has ended
+async function pollView(row, meId) {
+  if (!row.poll_question) return null;
+  const options = await q('SELECT id, text FROM poll_options WHERE post_id = $1 ORDER BY id', [row.id]);
+  const votes = await q('SELECT user_id, option_id FROM poll_votes WHERE post_id = $1', [row.id]);
+  const mine = votes.find((vote) => vote.user_id === meId);
+  return {
+    question: row.poll_question,
+    endsAt: row.poll_ends_at,
+    ended: new Date(row.poll_ends_at) < new Date(),
+    totalVotes: votes.length,
+    myVote: mine ? mine.option_id : null,
+    options: options.map((option) => ({
+      id: option.id,
+      text: option.text,
+      votes: votes.filter((vote) => vote.option_id === option.id).length,
+    })),
+  };
+}
+
+function documentView(row) {
+  if (!row.document_url) return null;
+  return { url: row.document_url, name: row.document_name };
+}
+
+async function extras(row, meId) {
+  return { event: eventView(row), job: await jobView(row), poll: await pollView(row, meId), document: documentView(row) };
+}
+
 // A row from the posts table has only author_id. The card also needs the author,
 // the counts and "did I like it / is it mine", so we load them with a few small queries.
 async function postView(row, meId) {
@@ -51,7 +93,7 @@ async function postView(row, meId) {
   if (row.repost_of) {
     const original = await one('SELECT * FROM posts WHERE id = $1', [row.repost_of]);
     const originalAuthor = await one(`SELECT ${USER_CARD} FROM users WHERE id = $1`, [original.author_id]);
-    repostOf = { id: original.id, text: original.text, imageUrl: original.image_url, createdAt: original.created_at, author: originalAuthor };
+    repostOf = { id: original.id, text: original.text, imageUrl: original.image_url, createdAt: original.created_at, author: originalAuthor, ...(await extras(original, meId)) };
   }
 
   return {
@@ -70,6 +112,7 @@ async function postView(row, meId) {
     repostsCount: reposts.n,
     repostedByMe: Boolean(myRepost),
     repostOf,
+    ...(await extras(row, meId)),
     visibility: row.visibility,
     commentsSetting: row.comments_setting,
     canComment: await canComment(row, meId),
@@ -139,6 +182,63 @@ function postForm(body, { isRepost = false } = {}) {
   return form;
 }
 
+const EMPLOYMENT = ['full-time', 'part-time', 'contract', 'internship'];
+const LEVELS = ['internship', 'entry', 'associate', 'mid-senior'];
+const WORKPLACES = ['office', 'hybrid', 'remote'];
+// a PDF of about 2 MB at most
+const MAX_DOCUMENT_LENGTH = 3_000_000;
+
+// what the post window adds besides text and picture: kind = 'event' | 'job' | 'poll' | 'document' | ''.
+// Errors are thrown like postForm's, with the field name as the key
+function extraForm(body) {
+  const kind = text(body.kind);
+  const errors = {};
+  const form = { kind };
+
+  if (kind === 'event') {
+    form.title = text(body.eventTitle);
+    form.startsAt = new Date(text(body.eventStartsAt));
+    form.place = text(body.eventPlace) || 'Online';
+    if (!form.title) errors.eventTitle = 'Give the event a name';
+    if (form.title.length > 100) errors.eventTitle = 'Keep the name under 100 characters';
+    if (Number.isNaN(form.startsAt.getTime())) errors.eventStartsAt = 'Choose the date and time';
+  } else if (kind === 'job') {
+    form.title = text(body.jobTitle);
+    form.company = text(body.jobCompany);
+    form.location = text(body.jobLocation);
+    form.type = text(body.jobType) || 'office';
+    form.employment = text(body.jobEmployment) || 'full-time';
+    form.level = text(body.jobLevel) || 'entry';
+    form.description = text(body.jobDescription);
+    if (!form.title) errors.jobTitle = 'Write the job title';
+    if (!form.company) errors.jobCompany = 'Write the company';
+    if (!form.location) errors.jobLocation = 'Write the city';
+    if (!WORKPLACES.includes(form.type)) errors.jobType = 'Choose on-site, hybrid or remote';
+    if (!EMPLOYMENT.includes(form.employment)) errors.jobEmployment = 'Choose the job type';
+    if (!LEVELS.includes(form.level)) errors.jobLevel = 'Choose the experience level';
+  } else if (kind === 'poll') {
+    form.question = text(body.pollQuestion);
+    // pollOption1 ... pollOption4: the empty ones are left out
+    form.options = [1, 2, 3, 4].map((n) => text(body[`pollOption${n}`])).filter(Boolean);
+    form.days = Number(body.pollDays) || 7;
+    if (!form.question) errors.pollQuestion = 'Write your question';
+    if (form.question.length > 140) errors.pollQuestion = 'Keep the question under 140 characters';
+    if (form.options.length < 2) errors.pollOption1 = 'Add at least 2 options';
+    if (form.options.some((option) => option.length > 30)) errors.pollOption1 = 'Keep each option under 30 characters';
+    if (![1, 3, 7, 14].includes(form.days)) errors.pollDays = 'Choose how long the poll runs';
+  } else if (kind === 'document') {
+    form.url = text(body.documentUrl);
+    form.name = text(body.documentName) || 'Document.pdf';
+    if (!/^data:application\/pdf;base64,/.test(form.url)) errors.documentUrl = 'Choose a PDF file';
+    if (form.url.length > MAX_DOCUMENT_LENGTH) errors.documentUrl = 'This file is too big. Choose a PDF under 2 MB';
+  } else if (kind) {
+    errors.kind = 'Unknown post type';
+  }
+
+  if (Object.keys(errors).length) throw new HttpError(400, Object.values(errors)[0], errors);
+  return form;
+}
+
 // ---------- posts ----------
 
 // everyone's posts I may see, newest first (sorted here, not on the page)
@@ -152,11 +252,41 @@ posts.get('/', async (req, res) => {
 });
 
 posts.post('/', async (req, res) => {
-  const form = postForm(req.body);
-  const row = await one(
-    'INSERT INTO posts (author_id, text, image_url, visibility, comments_setting) VALUES ($1, $2, $3, $4, $5) RETURNING *',
-    [req.userId, form.text, form.imageUrl, form.visibility, form.commentsSetting],
-  );
+  const extra = extraForm(req.body);
+  // an event, job, poll or document is enough, even with no text
+  const form = postForm(req.body, { isRepost: Boolean(extra.kind) });
+  if (extra.kind) form.imageUrl = '';
+
+  // the post and its job or poll answers go in together, or not at all
+  const row = await transaction(async (client) => {
+    let jobId = null;
+    if (extra.kind === 'job') {
+      const job = await client.query(
+        'INSERT INTO jobs (title, company, location, type, description, employment_type, level) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id',
+        [extra.title, extra.company, extra.location, extra.type, extra.description, extra.employment, extra.level],
+      );
+      jobId = job.rows[0].id;
+    }
+    const result = await client.query(
+      `INSERT INTO posts (author_id, text, image_url, visibility, comments_setting,
+         event_title, event_starts_at, event_place, job_id, poll_question, poll_ends_at, document_url, document_name)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13) RETURNING *`,
+      [
+        req.userId, form.text, form.imageUrl, form.visibility, form.commentsSetting,
+        extra.kind === 'event' ? extra.title : '', extra.kind === 'event' ? extra.startsAt : null, extra.kind === 'event' ? extra.place : '',
+        jobId,
+        extra.kind === 'poll' ? extra.question : '', extra.kind === 'poll' ? new Date(Date.now() + extra.days * 86_400_000) : null,
+        extra.kind === 'document' ? extra.url : '', extra.kind === 'document' ? extra.name : '',
+      ],
+    );
+    const post = result.rows[0];
+    if (extra.kind === 'poll') {
+      for (const option of extra.options) {
+        await client.query('INSERT INTO poll_options (post_id, text) VALUES ($1, $2)', [post.id, option]);
+      }
+    }
+    return post;
+  });
   res.status(201).json(await postView(row, req.userId));
 });
 
@@ -177,6 +307,21 @@ posts.post('/:id/repost', async (req, res) => {
   res.status(201).json(await postView(row, req.userId));
 });
 
+// a vote in a poll: { optionId }. Voting again moves my vote; an ended poll takes no votes
+posts.post('/:id/vote', async (req, res) => {
+  const post = await findPost(req.params.id);
+  if (!(await canSee(post, req.userId))) throw new HttpError(404, 'Post not found');
+  if (!post.poll_question) throw new HttpError(400, 'This post has no poll');
+  if (new Date(post.poll_ends_at) < new Date()) throw new HttpError(400, 'This poll has ended');
+  const option = await one('SELECT id FROM poll_options WHERE id = $1 AND post_id = $2', [Number(req.body.optionId), post.id]);
+  if (!option) throw new HttpError(400, 'Choose one of the options');
+  await q(
+    'INSERT INTO poll_votes (post_id, user_id, option_id) VALUES ($1, $2, $3) ON CONFLICT (post_id, user_id) DO UPDATE SET option_id = $3',
+    [post.id, req.userId, option.id],
+  );
+  res.json(await postView(post, req.userId));
+});
+
 // "Undo repost": deletes my quick repost of this post (or of its original)
 posts.delete('/:id/repost', async (req, res) => {
   const post = await findPost(req.params.id);
@@ -189,8 +334,10 @@ posts.delete('/:id/repost', async (req, res) => {
 posts.put('/:id', async (req, res) => {
   const post = await findPost(req.params.id);
   if (post.author_id !== req.userId) throw new HttpError(403, 'Not your post');
-  // a repost keeps the original inside, so it may have no text and no picture of its own
-  const form = postForm(req.body, { isRepost: Boolean(post.repost_of) });
+  // a repost keeps the original inside, and an event, job, poll or document stays as it was,
+  // so those may have no text and no picture of their own
+  const hasExtra = Boolean(post.event_title || post.job_id || post.poll_question || post.document_url);
+  const form = postForm(req.body, { isRepost: Boolean(post.repost_of) || hasExtra });
   const row = await one(
     'UPDATE posts SET text = $1, image_url = $2, visibility = $3, comments_setting = $4, updated_at = now() WHERE id = $5 RETURNING *',
     [form.text, form.imageUrl, form.visibility, form.commentsSetting, post.id],

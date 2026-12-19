@@ -14,9 +14,10 @@ import {
 import { MediaEditor } from "./media-editor";
 import { CommentsPicker, VisibilityPicker, type CommentsSetting, type Visibility } from "./audience-pickers";
 import { OccasionPicker } from "./occasion-picker";
+import { DocumentStep, EventStep, ExtraPreview, JobStep, PollStep, type Extra } from "./composer-tools";
 import { useT } from "@/shared/lib/i18n-client";
 
-type Step = "post" | "media" | "occasion";
+type Step = "post" | "media" | "occasion" | Extra["kind"];
 
 type Props = {
   me: UserCard;
@@ -39,6 +40,9 @@ export function Composer({ me, save, onClose, initial, startWith = "post", submi
   const [moreTools, setMoreTools] = useState(false);
   const [visibility, setVisibility] = useState<Visibility>(initial?.visibility ?? "anyone");
   const [commentsSetting, setCommentsSetting] = useState<CommentsSetting>(initial?.commentsSetting ?? "anyone");
+  // an event, job, poll or document; a post has one of them or a picture, so choosing one removes the other
+  const [extra, setExtra] = useState<Extra | null>(null);
+  const editing = Boolean(initial);
 
   const [state, formAction, pending] = useActionState(async (prev: FormState, formData: FormData) => {
     const result = await save(prev, formData);
@@ -46,8 +50,15 @@ export function Composer({ me, save, onClose, initial, startWith = "post", submi
     return result;
   }, null);
 
-  const empty = !text.trim() && !imageUrl;
-  const error = state?.errors?.text ?? state?.errors?.imageUrl ?? state?.message;
+  const empty = !text.trim() && !imageUrl && !extra;
+  // the API names the field that is wrong; any of them is shown above the Post button
+  const error = state?.errors ? Object.values(state.errors)[0] : state?.message;
+
+  function chooseExtra(next: Extra) {
+    setExtra(next);
+    setImageUrl("");
+    setStep("post");
+  }
 
   return (
     // shadcn/ui Dialog: Esc, click outside, focus trap. Full screen on phones, 744 px wide from sm:
@@ -61,7 +72,7 @@ export function Composer({ me, save, onClose, initial, startWith = "post", submi
           <MediaEditor
             imageUrl={imageUrl}
             onBack={() => setStep("post")}
-            onDone={(url) => { setImageUrl(url); setStep("post"); }}
+            onDone={(url) => { setImageUrl(url); setExtra(null); setStep("post"); }}
           />
         )}
 
@@ -72,11 +83,18 @@ export function Composer({ me, save, onClose, initial, startWith = "post", submi
           />
         )}
 
+        {step === "event" && <EventStep initial={extra} onDone={chooseExtra} onBack={() => setStep("post")} />}
+        {step === "job" && <JobStep initial={extra} onDone={chooseExtra} onBack={() => setStep("post")} />}
+        {step === "poll" && <PollStep initial={extra} onDone={chooseExtra} onBack={() => setStep("post")} />}
+        {step === "document" && <DocumentStep initial={extra} onDone={chooseExtra} onBack={() => setStep("post")} />}
+
         {step === "post" && (
           <form action={formAction} className="flex min-h-0 flex-1 flex-col" noValidate>
             <input type="hidden" name="imageUrl" value={imageUrl} />
             <input type="hidden" name="visibility" value={visibility} />
             <input type="hidden" name="commentsSetting" value={commentsSetting} />
+            {extra && <input type="hidden" name="kind" value={extra.kind} />}
+            {extra && Object.entries(extra.fields).map(([name, value]) => <input key={name} type="hidden" name={name} value={value} />)}
 
             <div className="flex items-start gap-3 px-6 pt-6">
               <Avatar user={me} className="size-14 text-xl" />
@@ -119,18 +137,20 @@ export function Composer({ me, save, onClose, initial, startWith = "post", submi
                   </div>
                 </div>
               )}
+              {extra && <ExtraPreview extra={extra} onEdit={() => setStep(extra.kind)} onRemove={() => setExtra(null)} />}
             </div>
 
             {/* the tools row: two icons and "+", which opens the rest; "×" folds it back */}
             <div className="flex items-center gap-1 px-4 py-3 text-muted-foreground">
               <Tool label="Add media" onClick={() => setStep("media")}><ImageIcon /></Tool>
               <Tool label="Celebrate an occasion" onClick={() => setStep("occasion")}><CelebrateIcon /></Tool>
-              {moreTools && (
+              {/* editing a post changes its text and picture only, so these four are for new posts */}
+              {moreTools && !editing && (
                 <>
-                  <Tool label="Create an event (coming soon)"><CalendarIcon /></Tool>
-                  <Tool label="Share that you're hiring (coming soon)"><JobsIcon /></Tool>
-                  <Tool label="Create a poll (coming soon)"><PollIcon /></Tool>
-                  <Tool label="Add a document (coming soon)"><DocumentIcon /></Tool>
+                  <Tool label="Create an event" onClick={() => setStep("event")}><CalendarIcon /></Tool>
+                  <Tool label="Share that you're hiring" onClick={() => setStep("job")}><JobsIcon /></Tool>
+                  <Tool label="Create a poll" onClick={() => setStep("poll")}><PollIcon /></Tool>
+                  <Tool label="Add a document" onClick={() => setStep("document")}><DocumentIcon /></Tool>
                 </>
               )}
               <Tool label={moreTools ? "Fewer tools" : "More"} onClick={() => setMoreTools(!moreTools)}>

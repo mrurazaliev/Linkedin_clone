@@ -115,7 +115,13 @@ type Post = {
   degree: "you" | "1st" | "2nd"; // "• 1st" after the author's name
   repostsCount: number;     // reposts of the original (same number on the original and on its reposts)
   repostedByMe: boolean;    // I made a quick repost (no text): the menu shows "Undo repost"
-  repostOf: { id: number; text: string; imageUrl: string; createdAt: string; author: UserCard } | null; // a repost: the original
+  repostOf: (PostExtras & { id: number; text: string; imageUrl: string; createdAt: string; author: UserCard }) | null; // a repost: the original
+  // + PostExtras: at most one of them is not null
+  event: { title: string; startsAt: string; place: string } | null;                       // "Create an event"
+  job: { id: number; title: string; company: string; location: string; type: string } | null; // "Share that you're hiring" (also in /jobs)
+  poll: { question: string; endsAt: string; ended: boolean; totalVotes: number; myVote: number | null;
+          options: { id: number; text: string; votes: number }[] } | null;               // "Create a poll"
+  document: { url: string; name: string } | null;                                           // "Add a document": a PDF data URL
   visibility: "anyone" | "connections";          // "Post to Anyone / Connections only"
   commentsSetting: "anyone" | "connections" | "off"; // "Comment settings"
   canComment: boolean;      // may I comment, by commentsSetting ("off" closes comments for everyone)
@@ -133,7 +139,12 @@ type Comment = {
 | Method | Path | Body | Answer |
 |---|---|---|---|
 | GET | /posts | | `Post[]` newest first; posts for "Connections only" are left out unless I'm the author or connected to them |
-| POST | /posts | `{ text?, imageUrl?, visibility?, commentsSetting? }` (defaults "anyone") | `201 Post`; 400 "Write some text or add an image" (one of them is required; text up to 3000 characters) |
+| POST | /posts | `{ text?, imageUrl?, visibility?, commentsSetting?, kind? }` (defaults "anyone") | `201 Post`; 400 "Write some text or add an image" (one of them, or a `kind`, is required; text up to 3000 characters) |
+| | | `kind: "event"` + `eventTitle, eventStartsAt` (ISO), `eventPlace?` ("Online") | |
+| | | `kind: "job"` + `jobTitle, jobCompany, jobLocation, jobType?, jobEmployment?, jobLevel?, jobDescription?` | also adds the job to /jobs |
+| | | `kind: "poll"` + `pollQuestion, pollOption1…pollOption4` (2–4), `pollDays` (1, 3, 7, 14) | |
+| | | `kind: "document"` + `documentUrl` (data:application/pdf, ~2 MB), `documentName` | |
+| POST | /posts/:id/vote | `{ optionId }` | `Post` with the new numbers; voting again moves the vote; 400 "This poll has ended" |
 | PUT | /posts/:id | `{ text?, imageUrl?, visibility?, commentsSetting? }` | `Post` (same rules as POST; `updatedAt` changes, the web shows "• Edited"); 403 "Not your post"; 404 |
 | DELETE | /posts/:id | | `{ ok: true }`, also deletes its comments, likes and notifications (ON DELETE CASCADE); 403; 404 |
 | POST | /posts/:id/like | `{ type? }` (a `Reaction`, default "like") | `{ liked, reaction, likesCount }`. No reaction yet → adds it and notifies the author (not on my own post); the same type again → takes it back and deletes that notification; another type → switches to it (no new notification); 400 "Unknown reaction" |
@@ -193,7 +204,7 @@ type Job = { id: number; title: string; company: string; location: string; type:
 ```ts
 type Conversation = { user: UserCard; lastMessage: { text: string; createdAt: string; mine: boolean }; unread: number;
   starred: boolean; connected: boolean }; // for the Starred, Connections and InMail filters
-type Message = { id: number; text: string; imageUrl: string; createdAt: string; mine: boolean; read: boolean }; // imageUrl "" = no photo
+type Message = { id: number; text: string; imageUrl: string; fileUrl: string; fileName: string; createdAt: string; mine: boolean; read: boolean }; // "" = no photo / no file
 ```
 
 | Method | Path | Body | Answer |
@@ -201,7 +212,7 @@ type Message = { id: number; text: string; imageUrl: string; createdAt: string; 
 | GET | /conversations | | `Conversation[]` newest last message first |
 | GET | /conversations/:userId/messages | | `{ messages: Message[], canSend: boolean, starred: boolean }` oldest first; marks theirs as read. History stays readable after the connection is removed; `canSend` is false then |
 | GET | /conversations/unread | | `{ unread: number }` all unread messages to me, for the badge on the Messaging icon (bonus, not built yet) |
-| POST | /conversations/:userId/messages | `{ text?, imageUrl? }` (one is needed; imageUrl = data:image up to ~2 MB) | `201 Message`; 403 "You can only message your connections" |
+| POST | /conversations/:userId/messages | `{ text?, imageUrl?, fileUrl?, fileName? }` (one is needed; imageUrl = data:image, fileUrl = any data URL, each up to ~2 MB) | `201 Message`; 403 "You can only message your connections" |
 | POST | /conversations/:userId/star | | `{ starred }`: stars the chat, or takes the star off |
 
 ### Notifications (D2, 12-notifications)

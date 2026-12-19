@@ -5,6 +5,7 @@ import { Avatar } from "@/shared/ui/avatar";
 import { Card } from "@/shared/ui/card";
 import { GlobeIcon, NetworkIcon, RepostIcon } from "@/shared/ui/icons";
 import { PostImage } from "./post-image";
+import { PostExtras } from "./post-extras";
 import { PostFooter } from "./post-footer";
 import { PostMenu } from "./edit-post-modal";
 import { FollowButton } from "@/features/network/components/follow-button";
@@ -50,6 +51,8 @@ export function PostCard({ post, me }: { post: Post; me: UserCard }) {
 
       {shown.text && <p className="px-4 pt-3 pb-2 break-words whitespace-pre-line">{shown.text}</p>}
       {shown.imageUrl && <PostImage src={shown.imageUrl} />}
+      {/* an event, job, poll or document; a poll's votes go to the post that has it (the original of a repost) */}
+      <PostExtras postId={shown.id} extras={shown} />
 
       {/* a repost with my words: the original as a small card inside mine */}
       {post.repostOf && !plainRepost && (
@@ -63,6 +66,7 @@ export function PostCard({ post, me }: { post: Post; me: UserCard }) {
           </div>
           {post.repostOf.text && <p className="line-clamp-4 px-3 py-2 whitespace-pre-line">{post.repostOf.text}</p>}
           {post.repostOf.imageUrl && <PostImage src={post.repostOf.imageUrl} />}
+          <PostExtras postId={post.repostOf.id} extras={post.repostOf} readOnly />
         </Link>
       )}
 
