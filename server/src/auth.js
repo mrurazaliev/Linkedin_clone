@@ -10,9 +10,10 @@ const env = {
 };
 
 // called once when the API starts: fail fast instead of signing tokens with an empty secret
+// The example value from .env.example is refused too: it is public on GitHub, so anyone could sign tokens with it
 export function checkJwtConfig() {
-  if (env.JWT_SECRET.length < 32) {
-    throw new Error('JWT_SECRET in server/.env is missing or shorter than 32 characters (see .env.example). '
+  if (env.JWT_SECRET.length < 32 || env.JWT_SECRET.includes('change-me')) {
+    throw new Error('JWT_SECRET in server/.env is missing, shorter than 32 characters or still the example value (see .env.example). '
       + `Make one with: node -e "console.log(require('crypto').randomBytes(48).toString('base64'))"`);
   }
 }
