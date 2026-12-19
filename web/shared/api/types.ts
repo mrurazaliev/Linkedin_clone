@@ -42,7 +42,11 @@ export type Profile = UserCard & {
   connectionsCount: number;
   connection: ConnectionState | null;
   createdAt: string;
+  openTo: JobPreferences; // "Open to work"; empty lists = not looking
 };
+
+// the onboarding's "What kind of jobs are you interested in?"
+export type JobPreferences = { titles: string[]; locations: string[]; remote: boolean };
 
 // one row of the profile's Languages section
 export type Language = { id: number; name: string; level: string };
@@ -65,6 +69,9 @@ export type Job = {
   applicantsCount: number; // "16 people clicked apply"
 };
 
+// my application to a job (GET /api/jobs/:id/application), shown on the job page after I applied
+export type JobApplication = { fullName: string; email: string; phone: string; coverLetter: string; resumeName: string; createdAt: string };
+
 // what a form's server action returns: a message on top, one per field,
 // and what was typed (React clears the form after an action, so it is filled back from here)
 export type FormState = { message?: string; errors?: Record<string, string>; values?: Record<string, string> } | null;
@@ -75,7 +82,15 @@ export type Reaction = "like" | "celebrate" | "support" | "love" | "insightful" 
 // /api/posts (task 10). imageUrl is "" when the post has no picture, a link or an uploaded data:image.
 // myReaction = what I reacted with; topReactions = up to 3 most used, for the icons by the count;
 // degree = "you" (my post), "1st" (connected) or "2nd"
-export type Post = {
+// what the post window's extra tools add to a post (at most one of them)
+export type PostEvent = { title: string; startsAt: string; place: string };
+export type PostJob = { id: number; title: string; company: string; location: string; type: "office" | "hybrid" | "remote" };
+export type PollOption = { id: number; text: string; votes: number };
+export type Poll = { question: string; endsAt: string; ended: boolean; totalVotes: number; myVote: number | null; options: PollOption[] };
+export type PostDocument = { url: string; name: string };
+export type PostExtras = { event: PostEvent | null; job: PostJob | null; poll: Poll | null; document: PostDocument | null };
+
+export type Post = PostExtras & {
   id: number;
   text: string;
   imageUrl: string;
@@ -91,13 +106,17 @@ export type Post = {
   repostsCount: number;
   repostedByMe: boolean;
   // a repost shows this original inside its card
-  repostOf: { id: number; text: string; imageUrl: string; createdAt: string; author: UserCard } | null;
+  repostOf: (PostExtras & { id: number; text: string; imageUrl: string; createdAt: string; author: UserCard }) | null;
   visibility: "anyone" | "connections"; // "Post to Anyone / Connections only"
   commentsSetting: "anyone" | "connections" | "off";
   canComment: boolean; // what commentsSetting means for me
   followingAuthor: boolean;
   mine: boolean;
+  canRepost: boolean; // only public posts can be reposted
 };
+
+// GET /api/posts?offset=0: one page of the feed (10 posts) and whether older ones are left
+export type FeedPage = { posts: Post[]; hasMore: boolean };
 
 // /api/posts/:id/comments; parentId = the comment a reply answers (null for a comment); mine = I wrote it, so I can delete it
 export type Comment = {
@@ -130,6 +149,6 @@ export type Notification = {
 // starred: ☆ in the chat header (the Starred filter); connected: for the Connections filter
 export type Conversation = { user: UserCard; lastMessage: { text: string; createdAt: string; mine: boolean }; unread: number; starred: boolean; connected: boolean };
 // imageUrl: a photo sent from the computer (data:image/…), "" for none
-export type Message = { id: number; text: string; imageUrl: string; createdAt: string; mine: boolean; read: boolean };
+export type Message = { id: number; text: string; imageUrl: string; fileUrl: string; fileName: string; createdAt: string; mine: boolean; read: boolean };
 // one chat: canSend is false when we are not (or no longer) connected
 export type Chat = { messages: Message[]; canSend: boolean; starred: boolean };

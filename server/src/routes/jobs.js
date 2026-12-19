@@ -1,12 +1,11 @@
 import { Router } from 'express';
 import { one, q } from '../db.js';
 import { requireAuth } from '../auth.js';
-import { HttpError } from '../http.js';
+import { HttpError, validate } from '../http.js';
+import { applySchema } from '../schemas.js';
 
 export const jobs = Router();
 jobs.use(requireAuth);
-
-const text = (value) => String(value ?? '').trim();
 
 // for me ($1): applied (shows "Applied"), saved (the Save button), viewed ("Viewed" in the list),
 // and how many people applied ("16 people clicked apply")
@@ -19,7 +18,8 @@ const JOB = `SELECT id, title, company, location, type, employment_type AS "empl
   FROM jobs`;
 
 async function findJob(id, meId) {
-  const job = Number.isInteger(Number(id)) ? await one(`${JOB} WHERE id = $2`, [meId, Number(id)]) : null;
+  const jobId = Number(id);
+  const job = Number.isInteger(jobId) && jobId > 0 && jobId < 2 ** 31 ? await one(`${JOB} WHERE id = $2`, [meId, jobId]) : null;
   if (!job) throw new HttpError(404, 'Job not found');
   return job;
 }
@@ -44,17 +44,28 @@ jobs.post('/:id/save', async (req, res) => {
   res.json({ saved: !removed.length });
 });
 
-// one application per job and user (the table has UNIQUE (job_id, user_id) too)
+// my application to this job, for the job page after I applied ("You applied on …", my resume). 404 when I didn't
+jobs.get('/:id/application', async (req, res) => {
+  const job = await findJob(req.params.id, req.userId);
+  const application = await one(
+    `SELECT full_name AS "fullName", email, phone, cover_letter AS "coverLetter", resume_name AS "resumeName",
+       created_at AS "createdAt"
+     FROM applications WHERE job_id = $1 AND user_id = $2`, [job.id, req.userId]);
+  if (!application) throw new HttpError(404, 'You have not applied to this job');
+  res.json(application);
+});
+
+// one application per job and user (the table has UNIQUE (job_id, user_id) too):
+// name, e-mail, phone, a cover letter and the resume file
 jobs.post('/:id/apply', async (req, res) => {
   const job = await findJob(req.params.id, req.userId);
-  const form = { coverLetter: text(req.body.coverLetter), cvUrl: text(req.body.cvUrl) };
-  const errors = {};
-  if (!form.coverLetter) errors.coverLetter = 'Write a few words about yourself';
-  if (!/^https?:\/\//.test(form.cvUrl)) errors.cvUrl = 'Add a link to your CV (http:// or https://)';
-  if (Object.keys(errors).length) throw new HttpError(400, 'Check the form', errors);
+  // name, e-mail, phone, cover letter and a pdf/doc/docx resume: the rules are in schemas.js
+  const form = validate(applySchema, req.body);
   if (job.applied) throw new HttpError(400, 'You already applied');
 
-  await q('INSERT INTO applications (job_id, user_id, cover_letter, cv_url) VALUES ($1, $2, $3, $4)',
-    [job.id, req.userId, form.coverLetter, form.cvUrl]);
+  await q(
+    `INSERT INTO applications (job_id, user_id, full_name, email, phone, cover_letter, resume_url, resume_name)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
+    [job.id, req.userId, form.fullName, form.email, form.phone, form.coverLetter, form.resumeUrl, form.resumeName]);
   res.status(201).json({ ok: true });
 });

@@ -9,7 +9,9 @@ import { Field, Input, Textarea } from "@/shared/ui/input";
 import { Modal } from "@/shared/ui/modal";
 import { deleteExperience, saveExperience } from "../actions";
 import { DeleteButton } from "./delete-button";
-import { useT } from "@/shared/lib/i18n-client";
+import { useLang, useT } from "@/shared/lib/i18n-client";
+import { OrgLogo } from "@/shared/ui/org-logo";
+import { countText, translate, type Lang } from "@/shared/lib/i18n";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
@@ -20,26 +22,27 @@ function monthLabel(value: string) {
 }
 
 // how long, LinkedIn style: "1 yr 9 mos", "4 mos". Both months count, so Mar–May is 3 mos
-function duration(from: string, to: string | null) {
+function duration(lang: Lang, from: string, to: string | null) {
   const [fromYear, fromMonth] = from.split("-").map(Number);
   const end = to ? to.split("-").map(Number) : [new Date().getFullYear(), new Date().getMonth() + 1];
   const months = (end[0] - fromYear) * 12 + (end[1] - fromMonth) + 1;
   const years = Math.floor(months / 12);
   const rest = months % 12;
   const parts = [];
-  if (years) parts.push(`${years} yr${years > 1 ? "s" : ""}`);
-  if (rest) parts.push(`${rest} mo${rest > 1 ? "s" : ""}`);
+  if (years) parts.push(countText(lang, years, "yr", "yrs"));
+  if (rest) parts.push(countText(lang, rest, "mo", "mos"));
   return parts.join(" ");
 }
 
 // "Mar 2024 – Present · 1 yr 10 mos"; null = "Present" (still working there)
-function period(item: Experience) {
-  return `${monthLabel(item.from)} – ${item.to ? monthLabel(item.to) : "Present"} · ${duration(item.from, item.to)}`;
+function period(item: Experience, lang: Lang) {
+  return `${monthLabel(item.from)} – ${item.to ? monthLabel(item.to) : translate(lang, "Present")} · ${duration(lang, item.from, item.to)}`;
 }
 
 // "editing" is the position in the modal: "new" for the add form, or the one being changed
 export function ExperienceSection({ items, isMe }: { items: Experience[]; isMe: boolean }) {
   const t = useT();
+  const lang = useLang();
   const [editing, setEditing] = useState<Experience | "new" | null>(null);
   if (!isMe && !items.length) return null;
 
@@ -59,13 +62,11 @@ export function ExperienceSection({ items, isMe }: { items: Experience[]; isMe: 
       <ul className="mt-2 divide-y">
         {items.map((item) => (
           <li key={item.id} className="flex gap-3 py-3">
-            <span className="flex size-12 shrink-0 items-center justify-center rounded bg-muted text-lg font-semibold text-muted-foreground" aria-hidden>
-              {item.company[0]?.toUpperCase()}
-            </span>
+            <OrgLogo name={item.company} />
             <div className="min-w-0 flex-1">
               <h3 className="text-base font-semibold">{item.title}</h3>
               <p>{item.company}</p>
-              <p className="text-muted-foreground">{period(item)}</p>
+              <p className="text-muted-foreground">{period(item, lang)}</p>
               {item.description && <p className="mt-2 whitespace-pre-line">{item.description}</p>}
             </div>
             {isMe && (

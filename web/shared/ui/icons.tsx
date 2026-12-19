@@ -37,6 +37,7 @@ export const PollIcon = (p: IconProps) => <Icon {...p}><rect x="4" y="4" width="
 export const DocumentIcon = (p: IconProps) => <Icon {...p}><path d="M5 4h14v11l-5 5H5z" /><path d="M14 20v-5h5M8 8h8M8 11h6" /></Icon>;
 export const ClockIcon = (p: IconProps) => <Icon {...p}><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></Icon>;
 export const EyeIcon = (p: IconProps) => <Icon {...p}><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12" /><circle cx="12" cy="12" r="3" /></Icon>;
+export const EyeOffIcon = (p: IconProps) => <Icon {...p}><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12" /><circle cx="12" cy="12" r="3" /><path d="M3 3l18 18" /></Icon>;
 export const CopyIcon = (p: IconProps) => <Icon {...p}><rect x="8" y="8" width="12" height="13" rx="2" /><path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h2" /></Icon>;
 export const UserIcon = (p: IconProps) => <Icon {...p}><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></Icon>;
 export const TwoRingsIcon = (p: IconProps) => <Icon {...p}><circle cx="9" cy="12" r="5" /><circle cx="15" cy="12" r="5" /></Icon>;
@@ -80,4 +81,10 @@ export const BriefcaseArt = (p: IconProps) => (
     <rect x="35" y="29" width="10" height="8" rx="1.5" fill="#fff" />
   </svg>
 );
+// the jobs search's city box, the job page's apply form (resume upload) and its Share button
+export const PinIcon = (p: IconProps) => <Icon {...p}><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></Icon>;
+export const UploadIcon = (p: IconProps) => <Icon {...p}><path d="M12 15V4M7 9l5-5 5 5" /><path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4" /></Icon>;
+export const ShareIcon = (p: IconProps) => <Icon {...p}><circle cx="18" cy="5.5" r="2.5" /><circle cx="6" cy="12" r="2.5" /><circle cx="18" cy="18.5" r="2.5" /><path d="m8.2 10.8 7.6-4.1M8.2 13.2l7.6 4.1" /></Icon>;
+export const ChevronLeftIcon = (p: IconProps) => <Icon {...p}><path d="m15 6-6 6 6 6" /></Icon>;
 export const LockIcon = (p: IconProps) => <Icon {...p}><rect x="5" y="10" width="14" height="11" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3" /></Icon>;
+export const CameraIcon = (p: IconProps) => <Icon {...p}><path d="M4 8h3l2-3h6l2 3h3v11H4z" /><circle cx="12" cy="13" r="3.5" /></Icon>;

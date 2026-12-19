@@ -32,9 +32,9 @@ Each developer shows their own modules in the browser, then opens their code and
 
 **Explain the code (1 min)**
 
-- `server/src/routes/posts.js`, `posts.post('/:id/like')` (around line 214): "One endpoint for all reactions. The same reaction again removes it, a different one replaces it, a new one is added and `createNotification` tells the author, all inside one transaction."
+- `server/src/routes/posts.js`, `posts.post('/:id/like')` (around line 341): "One endpoint for all reactions. The same reaction again removes it, a different one replaces it, a new one is added and `createNotification` tells the author, all inside one transaction."
 - `server/src/notify.js`: "One function for all notifications: like, comment, connection request, accept. It skips notifying yourself."
-- `server/src/routes/conversations.js`, `post('/:userId/messages')` (around line 78): "`areConnected` is checked first, so you can only message your connections. Otherwise 403."
+- `server/src/routes/conversations.js`, `post('/:userId/messages')` (around line 80): "`areConnected` is checked first, so you can only message your connections. Otherwise 403."
 - `web/features/messages/components/chat-window.tsx`: "`setInterval` with `POLL_MS = 4000` calls a server action that fetches new messages. The interval is cleared when you leave the chat."
 
 ## 3:15–5:45 · Fotima: Profile, Network, Search, Jobs
@@ -44,13 +44,13 @@ Each developer shows their own modules in the browser, then opens their code and
 1. **Window B, Me → View profile:** avatar, cover, headline, about, connections count. Click the pencil, change the headline, save. Add an experience entry and a skill, delete the skill.
 2. **Window B, /network:** Nilufar's request is waiting. Accept it: the connections count goes up, and Nilufar gets a notification.
 3. Header search: type `dev`. The **/search** page lists people by name and headline; open Rustam's profile ("Mobile developer") and press **Connect** (it becomes Pending).
-4. **/jobs:** the list (title, company, location, remote / office / hybrid, date). Open a job, press **Apply**, fill in the cover letter and CV link, send. The button changes to "Applied". Reload: it stays, you can't apply twice.
+4. **/jobs:** the list (title, company, location, remote / office / hybrid, date). Open a job, press **Apply**: the apply page opens. Fill in the cover letter and CV link, send. The job now shows "Applied". Reload: it stays, you can't apply twice.
 
 **Explain the code (1 min)**
 
-- `server/src/routes/users.js`, `users.get('/search')` (around line 68): "`ILIKE` on full name and headline with `?q=`, so the search is not case sensitive. `users.put('/me')` only changes the logged-in user, the id comes from the token."
-- `server/src/routes/connections.js`, `put('/:id/accept')` (around line 97): "Only the receiver can accept. The status becomes `accepted` and the sender gets a notification."
-- `server/src/routes/jobs.js`, `post('/:id/apply')` (around line 48): "If you already applied, the API returns 400 'You already applied', so a second apply is blocked on the server, not just by the button."
+- `server/src/routes/users.js`, `users.get('/search')` (around line 59): "`ILIKE` on full name and headline with `?q=`, so the search is not case sensitive. `users.put('/me')` only changes the logged-in user, the id comes from the token."
+- `server/src/routes/connections.js`, `put('/:id/accept')` (around line 99): "Only the receiver can accept. The status becomes `accepted` and the sender gets a notification."
+- `server/src/routes/jobs.js`, `post('/:id/apply')` (around line 60): "If you already applied, the API returns 400 'You already applied', so a second apply is blocked on the server, not just by the button."
 
 ## 5:45–6:30 · Wrap-up (both)
 
@@ -68,7 +68,7 @@ Each developer shows their own modules in the browser, then opens their code and
 | Why no WebSocket for chat? | The ТЗ asks for polling every 3–5 seconds. We poll every 4 seconds through a server action. |
 | Why PostgreSQL and not JSON files? | The JSON version was the first demo. A real database keeps the data safe when two requests write at once, and `transaction()` keeps a like and its notification together. The JSON data lives on as the seed. |
 | Who can edit a post? | Only its author: the API compares `author_id` with the user id from the token and returns 403 otherwise. |
-| How is input checked? | On the server before writing to the database (400 with a message per field), and in the server action before calling the API. |
+| How is input checked? | Zod on both sides: `server/src/schemas.js` checks `req.body` before writing to the database (400 with a message per field), and `web/shared/lib/schemas.ts` checks the form in the server action before calling the API. |
 
 ## If something goes wrong
 

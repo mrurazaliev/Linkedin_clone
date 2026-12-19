@@ -4,20 +4,23 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import type { Chat, Message, UserCard } from "@/shared/api/types";
 import { fullName } from "@/shared/lib/format";
-import { shrinkImage } from "@/shared/lib/image";
+import { readFile, shrinkImage } from "@/shared/lib/image";
 import { Avatar } from "@/shared/ui/avatar";
 import { Button } from "@/shared/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/shared/ui/dropdown-menu";
-import { CloseIcon, DotsIcon, ImageIcon, StarIcon, StarSolidIcon, UserIcon } from "@/shared/ui/icons";
+import { CloseIcon, DocumentIcon, DotsIcon, ImageIcon, PaperclipIcon, StarIcon, StarSolidIcon, UserIcon } from "@/shared/ui/icons";
 import { TooltipButton } from "@/shared/ui/tooltip-button";
 import { loadMessages, sendMessage, toggleStar } from "../actions";
 import { DayLine, MessageRow } from "./message-row";
+import { EmojiPicker } from "./emoji-picker";
 import { useT } from "@/shared/lib/i18n-client";
 
 const POLL_MS = 4000; // docs/tz.md §3.10: the chat refreshes every 4 seconds
 
 // a message I typed that the server hasn't saved yet
-type Sending = { key: number; text: string; imageUrl: string; createdAt: string };
+type Sending = { key: number; text: string; imageUrl: string; fileUrl: string; fileName: string; createdAt: string };
+// a file picked for the next message
+type Attachment = { url: string; name: string };
 
 // a new run starts when the author changes or 10 minutes pass; a new day gets a "SEP 24" line
 const RUN_GAP_MS = 10 * 60_000;
@@ -26,13 +29,15 @@ function sameDay(a: string, b: string) {
 }
 
 // The open chat. The first messages come from the page (server); then every 4 s we ask the server
-// for the whole list again and replace ours with it, so nothing is ever shown twice.
+// only for messages newer than the last one we show, and add the ones we don't have yet.
 export function ChatWindow({ user, me, initial }: { user: UserCard; me: UserCard; initial: Chat }) {
   const t = useT();
   const [messages, setMessages] = useState<Message[]>(initial.messages);
   const [starred, setStarred] = useState(initial.starred);
   const [photo, setPhoto] = useState(""); // a picture picked for the next message
   const fileRef = useRef<HTMLInputElement>(null);
+  const [attachment, setAttachment] = useState<Attachment | null>(null);
+  const attachRef = useRef<HTMLInputElement>(null);
   const [canSend, setCanSend] = useState(initial.canSend);
   const [sending, setSending] = useState<Sending[]>([]);
   const [text, setText] = useState("");
@@ -45,6 +50,10 @@ export function ChatWindow({ user, me, initial }: { user: UserCard; me: UserCard
   const atBottom = useRef(true); // was the user at the bottom before the list changed?
   const busy = useRef(false); // a poll is still waiting for the server: skip the next tick
   const version = useRef(0); // goes up after each send; a poll that started before it is out of date
+  const lastId = useRef(0); // the newest message id we show: the poll asks only for newer ones
+  useEffect(() => {
+    lastId.current = messages.length ? Math.max(...messages.map((m) => m.id)) : 0;
+  }, [messages]);
 
   // ---------- polling ----------
   useEffect(() => {
@@ -54,10 +63,14 @@ export function ChatWindow({ user, me, initial }: { user: UserCard; me: UserCard
       busy.current = true;
       const startedAt = version.current;
       try {
-        const chat = await loadMessages(user.id);
+        const chat = await loadMessages(user.id, lastId.current);
         // a message was sent while we waited: this answer may not have it, so wait for the next one
         if (startedAt === version.current) {
-          setMessages(chat.messages);
+          // add only the ones we don't have (my own sent message may be there already)
+          setMessages((list) => {
+            const fresh = chat.messages.filter((m) => !list.some((old) => old.id === m.id));
+            return fresh.length ? [...list, ...fresh] : list;
+          });
           setCanSend(chat.canSend);
         }
       } catch {
@@ -94,16 +107,18 @@ export function ChatWindow({ user, me, initial }: { user: UserCard; me: UserCard
   // ---------- sending ----------
   async function send() {
     const body = text.trim();
-    if (!body && !photo) return;
+    if (!body && !photo && !attachment) return;
     const image = photo;
+    const file = attachment;
     setText("");
     setPhoto("");
+    setAttachment(null);
     setError("");
-    const item = { key: Date.now(), text: body, imageUrl: image, createdAt: new Date().toISOString() };
+    const item = { key: Date.now(), text: body, imageUrl: image, fileUrl: file?.url ?? "", fileName: file?.name ?? "", createdAt: new Date().toISOString() };
     atBottom.current = true; // my own message: always scroll down to it
     setSending((list) => [...list, item]);
 
-    const result = await sendMessage(user.id, body, image);
+    const result = await sendMessage(user.id, body, image, file);
     version.current += 1;
     if (result.message) {
       const saved = result.message;
@@ -113,6 +128,7 @@ export function ChatWindow({ user, me, initial }: { user: UserCard; me: UserCard
       setError(result.error ?? "Couldn't send the message");
       setText(body); // give the text and the photo back so they aren't lost
       setPhoto(image);
+      setAttachment(file);
       if (result.error === "You can only message your connections") setCanSend(false);
     }
     setSending((list) => list.filter((s) => s.key !== item.key));
@@ -126,6 +142,18 @@ export function ChatWindow({ user, me, initial }: { user: UserCard; me: UserCard
       setPhoto(await shrinkImage(file));
     } catch (problem) {
       setError(problem instanceof Error ? problem.message : "Couldn't read this picture");
+    }
+  }
+
+  // the paperclip: any file up to 2 MB, sent as it is
+  async function onAttach(event: React.ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    try {
+      setAttachment({ url: await readFile(file), name: file.name });
+    } catch (problem) {
+      setError(problem instanceof Error ? problem.message : "Couldn't read this file");
     }
   }
 
@@ -213,6 +241,15 @@ export function ChatWindow({ user, me, initial }: { user: UserCard; me: UserCard
               </TooltipButton>
             </div>
           )}
+          {attachment && (
+            <div className="mb-2 flex items-center gap-2 rounded-lg border px-3 py-2">
+              <DocumentIcon className="size-5 shrink-0 text-muted-foreground" />
+              <span className="min-w-0 flex-1 truncate font-semibold">{attachment.name}</span>
+              <TooltipButton label="Remove file" onClick={() => setAttachment(null)} className="p-1 text-muted-foreground">
+                <CloseIcon className="size-4" />
+              </TooltipButton>
+            </div>
+          )}
           <textarea
             value={text}
             onChange={(event) => setText(event.target.value)}
@@ -228,8 +265,13 @@ export function ChatWindow({ user, me, initial }: { user: UserCard; me: UserCard
               <ImageIcon className="size-5" />
             </TooltipButton>
             <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={onPhoto} className="hidden" />
+            <TooltipButton label="Attach a file" onClick={() => attachRef.current?.click()} className="p-2 text-muted-foreground">
+              <PaperclipIcon className="size-5" />
+            </TooltipButton>
+            <input ref={attachRef} type="file" onChange={onAttach} className="hidden" />
+            <EmojiPicker onPick={(emoji) => setText((now) => now + emoji)} />
             <span className="ml-auto hidden text-xs text-muted-foreground sm:inline">Enter to send · Shift+Enter for a new line</span>
-            <Button type="submit" disabled={!text.trim() && !photo} className="ml-2">{t("Send")}</Button>
+            <Button type="submit" disabled={!text.trim() && !photo && !attachment} className="ml-2">{t("Send")}</Button>
           </div>
         </form>
       ) : (

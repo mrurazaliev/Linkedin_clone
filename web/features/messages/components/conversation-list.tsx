@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import type { Conversation } from "@/shared/api/types";
-import { fullName, timeAgo } from "@/shared/lib/format";
+import { fullName } from "@/shared/lib/format";
 import { cn } from "@/shared/lib/utils";
 import { Avatar } from "@/shared/ui/avatar";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/shared/ui/dropdown-menu";
@@ -11,6 +11,7 @@ import { CaretDownIcon, ComposeIcon, SearchIcon, StarSolidIcon } from "@/shared/
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/shared/ui/tooltip";
 import { loadConversations } from "../actions";
 import { useT } from "@/shared/lib/i18n-client";
+import { TimeAgo } from "@/shared/ui/time-ago";
 
 // the pills under the search, like LinkedIn's. "Other" and InMail are chats with people I'm not connected to;
 // Jobs are chats with recruiters (their headline says HR, recruiter or hiring)
@@ -80,7 +81,8 @@ export function ConversationList({ initial, activeId }: Props) {
             <TooltipContent>Compose a new message</TooltipContent>
           </Tooltip>
         </div>
-        <div className="flex gap-2 overflow-x-auto border-b px-3 py-2">
+        {/* the pills scroll sideways; no scrollbar, and the right edge fades so it is clear there are more */}
+        <div className="no-scrollbar flex gap-2 overflow-x-auto border-b px-3 py-2 [mask-image:linear-gradient(to_right,black_85%,transparent)]">
           <DropdownMenu>
             <DropdownMenuTrigger className={cn(pill, "flex items-center gap-1", (filter === "focused" || filter === "other") && on)}>
               {filter === "other" ? "Other" : "Focused"} <CaretDownIcon className="size-4" />
@@ -121,7 +123,7 @@ export function ConversationList({ initial, activeId }: Props) {
                   <div className="flex items-baseline gap-2">
                     <span className={cn("truncate", count > 0 ? "font-bold" : "font-semibold")}>{fullName(user)}</span>
                     {starred && <StarSolidIcon className="size-3.5 shrink-0 text-[#c37d16]" aria-label={t("Starred")} />}
-                    <time dateTime={lastMessage.createdAt} className="ml-auto shrink-0 text-xs text-muted-foreground">{timeAgo(lastMessage.createdAt)}</time>
+                    <TimeAgo iso={lastMessage.createdAt} className="ml-auto shrink-0 text-xs text-muted-foreground" />
                   </div>
                   <div className="flex items-center gap-2">
                     <p className={cn("truncate text-muted-foreground", count > 0 && "font-semibold text-foreground")}>

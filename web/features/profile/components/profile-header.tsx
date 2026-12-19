@@ -1,15 +1,18 @@
 import Link from "next/link";
-import type { Profile } from "@/shared/api/types";
+import type { JobPreferences, Profile } from "@/shared/api/types";
 import { fullName } from "@/shared/lib/format";
 import { Avatar } from "@/shared/ui/avatar";
 import { Card } from "@/shared/ui/card";
 import { Button } from "@/shared/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/shared/ui/dropdown-menu";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/shared/ui/tooltip";
 import { EditProfileButton } from "./edit-profile-modal";
+import { PictureEditor } from "./picture-editor";
+import { OpenToButton, OpenToWorkCard } from "./open-to-work";
 import { ContactInfo } from "./contact-info";
 import { ProfileMoreMenu } from "./profile-more-menu";
-import { getT } from "@/shared/lib/i18n-server";
+import { getLang, getT } from "@/shared/lib/i18n-server";
+import { Cover } from "@/shared/ui/cover";
+import { countText } from "@/shared/lib/i18n";
 
 type Props = {
   profile: Profile;
@@ -19,19 +22,18 @@ type Props = {
 };
 
 // top card: cover, round photo over it, name, headline, location, connections, buttons
-export function ProfileHeader({ profile, isMe, actions }: Props) {
-  const count = `${profile.connectionsCount} connection${profile.connectionsCount === 1 ? "" : "s"}`;
+export async function ProfileHeader({ profile, isMe, actions }: Props) {
+  const count = countText(await getLang(), profile.connectionsCount, "connection", "connections");
 
   return (
     <Card className="overflow-hidden">
-      {/* a background image, so a broken cover link just leaves the grey strip */}
-      <div
-        className="h-24 bg-[#a0b4b7] bg-cover bg-center sm:h-50"
-        style={profile.coverUrl ? { backgroundImage: `url(${JSON.stringify(profile.coverUrl)})` } : undefined}
-      />
+      {/* my own cover and photo open "change picture" on click, like LinkedIn */}
+      {isMe ? <PictureEditor profile={profile} kind="cover" /> : <Cover url={profile.coverUrl} seed={profile.id} className="h-24 sm:h-50" />}
       {/* flow-root: the photo's negative margin pulls only the photo up, not this whole block */}
       <div className="relative flow-root px-4 pb-5 sm:px-6">
-        <Avatar user={profile} className="-mt-14 size-28 border-4 border-white text-3xl sm:-mt-28 sm:size-38 sm:text-5xl" />
+        {isMe
+          ? <PictureEditor profile={profile} kind="avatar" className="-mt-14 size-28 sm:-mt-28 sm:size-38" />
+          : <Avatar user={profile} className="-mt-14 size-28 border-4 border-white text-3xl sm:-mt-28 sm:size-38 sm:text-5xl" />}
         {isMe && (
           <div className="absolute top-3 right-3 sm:right-4">
             <EditProfileButton profile={profile} />
@@ -50,23 +52,19 @@ export function ProfileHeader({ profile, isMe, actions }: Props) {
           <p className="mt-1 font-semibold text-primary">{count}</p>
         )}
 
-        <div className="mt-4 flex flex-wrap gap-2">{isMe ? <OwnActions /> : actions}</div>
+        <div className="mt-4 flex flex-wrap gap-2">{isMe ? <OwnActions openTo={profile.openTo} /> : actions}</div>
+        <OpenToWorkCard openTo={profile.openTo} isMe={isMe} />
       </div>
     </Card>
   );
 }
 
-// my own profile, like LinkedIn: "Open to" (shown only), "Add profile section" that jumps to a section, "More"
-async function OwnActions() {
+// my own profile, like LinkedIn: "Open to" (the jobs I want), "Add profile section" that jumps to a section, "More"
+async function OwnActions({ openTo }: { openTo: JobPreferences }) {
   const t = await getT();
   return (
     <>
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <Button size="md" aria-disabled className="cursor-not-allowed">{t("Open to")}</Button>
-        </TooltipTrigger>
-        <TooltipContent>Open to work: coming soon</TooltipContent>
-      </Tooltip>
+      <OpenToButton openTo={openTo} />
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button variant="outline" size="md">{t("Add profile section")}</Button>

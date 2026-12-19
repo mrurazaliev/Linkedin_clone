@@ -4,7 +4,7 @@ import { useEffect, useState, useTransition } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import type { Connection, Conversation, Me, UserCard } from "@/shared/api/types";
-import { fullName, timeAgo } from "@/shared/lib/format";
+import { fullName } from "@/shared/lib/format";
 import { cn } from "@/shared/lib/utils";
 import { useT } from "@/shared/lib/i18n-client";
 import { Avatar } from "@/shared/ui/avatar";
@@ -12,6 +12,7 @@ import { Button } from "@/shared/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/shared/ui/dropdown-menu";
 import { ChevronUpIcon, CloseIcon, ComposeIcon, DotsIcon, SearchIcon } from "@/shared/ui/icons";
 import { loadConnections, loadConversations, sendMessage } from "../actions";
+import { TimeAgo } from "@/shared/ui/time-ago";
 
 const BOX = "overflow-hidden rounded-t-lg bg-card shadow-[0_0_0_1px_rgba(0,0,0,0.08),0_4px_12px_rgba(0,0,0,0.15)]";
 
@@ -109,7 +110,7 @@ export function MessagingDock({ me }: { me: Me }) {
                       <span className="min-w-0 flex-1">
                         <span className="flex items-baseline gap-2">
                           <span className={cn("truncate", unread ? "font-bold" : "font-semibold")}>{fullName(user)}</span>
-                          <span className="ml-auto shrink-0 text-xs text-muted-foreground">{timeAgo(lastMessage.createdAt)}</span>
+                          <TimeAgo iso={lastMessage.createdAt} className="ml-auto shrink-0 text-xs text-muted-foreground" />
                         </span>
                         <span className={cn("block truncate text-sm text-muted-foreground", unread > 0 && "font-semibold text-foreground")}>
                           {lastMessage.mine && `${t("You")}: `}{lastMessage.text}

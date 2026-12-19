@@ -42,15 +42,19 @@ export async function areConnected(a, b) {
   return Boolean(row);
 }
 
-const TABLES = 'languages, starred_chats, job_views, saved_jobs, follows, comment_likes, refresh_tokens, notifications, messages, applications, jobs, connections, comments, post_likes, posts, education, experience, users';
+const TABLES = 'poll_votes, poll_options, languages, starred_chats, job_views, saved_jobs, follows, comment_likes, refresh_tokens, notifications, messages, applications, jobs, connections, comments, post_likes, posts, education, experience, users';
+
+const isProduction = process.env.NODE_ENV === 'production';
 
 // Creates missing tables; fills them with the sample data when the database is empty.
 // reset: true drops everything first (npm run seed).
+// On the real site (NODE_ENV=production) an empty database stays empty: the sample users all share one
+// password, and anyone who read the README could log in as them. `npm run seed` still fills it on purpose.
 export async function setupDb({ reset = false } = {}) {
   if (reset) await pool.query(`DROP TABLE IF EXISTS ${TABLES} CASCADE`);
   await pool.query(await readFile(new URL('./schema.sql', import.meta.url), 'utf8'));
   const { count } = await one('SELECT count(*)::int AS count FROM users');
-  if (count === 0) await seed();
+  if (count === 0 && (reset || !isProduction)) await seed();
 }
 
 async function seed() {

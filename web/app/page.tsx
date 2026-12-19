@@ -1,6 +1,6 @@
-import { redirect } from "next/navigation";
+import { LandingPage } from "@/features/landing";
 
-// the app starts at the feed; proxy.ts sends guests to /login first
+// "/": the front page for guests. proxy.ts sends a logged-in user straight on to /feed
 export default function Home() {
-  redirect("/feed");
+  return <LandingPage />;
 }

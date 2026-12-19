@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const lang = await getLang();
   return (
-    <html lang={lang}>
+    <html lang={lang} data-scroll-behavior="smooth">
       <body className="min-h-screen font-sans">
         {/* one provider for every shadcn/ui Tooltip; a short wait like LinkedIn's */}
         <LangProvider lang={lang}>

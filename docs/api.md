@@ -70,13 +70,15 @@ await createNotification({ userId, type, fromUserId, postId }, db)
 | Method | Path | Body | Answer |
 |---|---|---|---|
 | POST | /auth/register | `{ firstName, lastName, email, password, headline }` | `201 { accessToken, refreshToken, user }`; 400 "Email is already taken", 400 per bad field |
-| POST | /auth/login | `{ email, password }` | `{ accessToken, refreshToken, user }`; 401 "Wrong email or password" |
+| POST | /auth/login | `{ email, password }` | `{ accessToken, refreshToken, user }`; 401 "Wrong email or password"; after 5 wrong passwords for one email, 429 "Too many wrong tries. Try again in N min" for 15 minutes |
 | POST | /auth/refresh | `{ refreshToken }` | `{ accessToken, refreshToken }`, a new pair; the old refresh token stops working (10 s of grace); 401 if expired, revoked or already used |
 | POST | /auth/logout | `{ refreshToken }` | `204`; the refresh token is deleted from the database |
 | GET | /auth/me | | `user` (UserCard + email) |
-| PUT | /auth/password | `{ currentPassword, newPassword }` | `{ ok: true }`; 400 with `errors.currentPassword` ("This is not your current password") or `errors.newPassword` (under 6 characters) |
+| PUT | /auth/password | `{ currentPassword, newPassword, refreshToken }` | `{ ok: true }` and every other device is signed out (all refresh tokens except `refreshToken`, this browser's); 400 with `errors.currentPassword` ("This is not your current password") or `errors.newPassword` (under 6 characters) |
 | GET | /auth/sessions | | `{ id, createdAt, expiresAt }[]`: refresh tokens that still work ("Where you're signed in") |
 | DELETE | /auth/sessions | | `204`; every refresh token of mine is deleted ("Sign out of all sessions") |
+
+Every form is checked with Zod (`server/src/schemas.js`, the same rules in `web/shared/lib/schemas.ts`); a failure is `400 { message: the first problem, errors: { field: message } }`. A post, comment, like or comment list of a "Connections only" post I can't see answers 404, as if it didn't exist.
 
 Tokens (docs/tz.md → «Токены»): `accessToken` is a JWT for 15 min (`JWT_ACCESS_TTL`) that goes in `Authorization: Bearer`. `refreshToken` is a JWT for 7 days (`JWT_REFRESH_TTL`), only for `/auth/refresh` and `/auth/logout`; the table `refresh_tokens` keeps its sha256 hash. A refresh token in `Authorization` gives 401.
 
@@ -99,8 +101,9 @@ Field errors: `400 { message, errors: { email: "..." } }` so the form can show e
 | DELETE | /users/me/skills | `{ skill }` | `Profile` |
 | POST | /users/me/languages | `{ name, level }` | `Profile`; level is one of Elementary, Limited working, Professional working, Full professional, Native or bilingual; 400 if already there |
 | DELETE | /users/me/languages/:langId | | `Profile` |
+| PUT | /users/me/job-preferences | `{ titles, locations, remote }` | `Profile`. Up to 5 titles and 5 places; empty lists turn "Open to work" off |
 
-`Profile` has `languages: { id, name, level }[]` too.
+`Profile` has `languages: { id, name, level }[]` and `openTo: { titles: string[], locations: string[], remote: boolean }` too.
 
 `/users/search` and `/users/suggestions` are mounted before `/users/:id`.
 
@@ -115,7 +118,13 @@ type Post = {
   degree: "you" | "1st" | "2nd"; // "• 1st" after the author's name
   repostsCount: number;     // reposts of the original (same number on the original and on its reposts)
   repostedByMe: boolean;    // I made a quick repost (no text): the menu shows "Undo repost"
-  repostOf: { id: number; text: string; imageUrl: string; createdAt: string; author: UserCard } | null; // a repost: the original
+  repostOf: (PostExtras & { id: number; text: string; imageUrl: string; createdAt: string; author: UserCard }) | null; // a repost: the original
+  // + PostExtras: at most one of them is not null
+  event: { title: string; startsAt: string; place: string } | null;                       // "Create an event"
+  job: { id: number; title: string; company: string; location: string; type: string } | null; // "Share that you're hiring" (also in /jobs)
+  poll: { question: string; endsAt: string; ended: boolean; totalVotes: number; myVote: number | null;
+          options: { id: number; text: string; votes: number }[] } | null;               // "Create a poll"
+  document: { url: string; name: string } | null;                                           // "Add a document": a PDF data URL
   visibility: "anyone" | "connections";          // "Post to Anyone / Connections only"
   commentsSetting: "anyone" | "connections" | "off"; // "Comment settings"
   canComment: boolean;      // may I comment, by commentsSetting ("off" closes comments for everyone)
@@ -132,12 +141,17 @@ type Comment = {
 
 | Method | Path | Body | Answer |
 |---|---|---|---|
-| GET | /posts | | `Post[]` newest first; posts for "Connections only" are left out unless I'm the author or connected to them |
-| POST | /posts | `{ text?, imageUrl?, visibility?, commentsSetting? }` (defaults "anyone") | `201 Post`; 400 "Write some text or add an image" (one of them is required; text up to 3000 characters) |
+| GET | /posts?offset=0&limit=10 | | `{ posts: Post[], hasMore }`, newest first, `limit` posts (default 10, at most 50) after the first `offset`. The feed loads the next page while you scroll. Posts for "Connections only" are left out unless I'm the author or connected to them, and so are reposts of them |
+| POST | /posts | `{ text?, imageUrl?, visibility?, commentsSetting?, kind? }` (defaults "anyone") | `201 Post`; 400 "Write some text or add an image" (one of them, or a `kind`, is required; text up to 3000 characters) |
+| | | `kind: "event"` + `eventTitle, eventStartsAt` (ISO), `eventPlace?` ("Online") | |
+| | | `kind: "job"` + `jobTitle, jobCompany, jobLocation, jobType?, jobEmployment?, jobLevel?, jobDescription?` | also adds the job to /jobs |
+| | | `kind: "poll"` + `pollQuestion, pollOption1…pollOption4` (2–4), `pollDays` (1, 3, 7, 14) | |
+| | | `kind: "document"` + `documentUrl` (data:application/pdf, ~2 MB), `documentName` | |
+| POST | /posts/:id/vote | `{ optionId }` | `Post` with the new numbers; voting again moves the vote; 400 "This poll has ended" |
 | PUT | /posts/:id | `{ text?, imageUrl?, visibility?, commentsSetting? }` | `Post` (same rules as POST; `updatedAt` changes, the web shows "• Edited"); 403 "Not your post"; 404 |
 | DELETE | /posts/:id | | `{ ok: true }`, also deletes its comments, likes and notifications (ON DELETE CASCADE); 403; 404 |
 | POST | /posts/:id/like | `{ type? }` (a `Reaction`, default "like") | `{ liked, reaction, likesCount }`. No reaction yet → adds it and notifies the author (not on my own post); the same type again → takes it back and deletes that notification; another type → switches to it (no new notification); 400 "Unknown reaction" |
-| POST | /posts/:id/repost | `{ text? }` | `201 Post` with `repostOf`. No text = plain "X reposted this"; reposting a repost points at the original. A quick repost happens once: again → `200` with the same repost |
+| POST | /posts/:id/repost | `{ text? }` | `201 Post` with `repostOf`; 403 "Only public posts can be reposted" (`Post.canRepost` says it beforehand). No text = plain "X reposted this"; reposting a repost points at the original. A quick repost happens once: again → `200` with the same repost |
 | DELETE | /posts/:id/repost | | `{ reposted: false }`: "Undo repost", deletes my quick repost |
 | GET | /posts/:id/comments | | `Comment[]` oldest first |
 | POST | /posts/:id/comments | `{ text, parentId? }` | `201 Comment`; 400 if empty or over 1250 characters; 403 when the post's comment settings don't let me; notifies the author (not on my own post) |
@@ -186,22 +200,23 @@ type Job = { id: number; title: string; company: string; location: string; type:
 | GET | /jobs | | `Job[]` newest first (without `description` is fine) |
 | GET | /jobs/:id | | `Job`; 404. Opening it marks the job "Viewed" for me |
 | POST | /jobs/:id/save | | `{ saved }`: saves the job, or takes it back ("Save" / "Saved", the Job tracker) |
-| POST | /jobs/:id/apply | `{ coverLetter, cvUrl }` | `201 { ok: true }`; 400 "You already applied" |
+| GET | /jobs/:id/application | | my application `{ fullName, email, phone, coverLetter, resumeName, createdAt }`; 404 when I haven't applied |
+| POST | /jobs/:id/apply | `{ fullName, email, phone, coverLetter, resumeUrl, resumeName }` (resumeUrl = data URL of a pdf/doc/docx, ~2 MB at most) | `201 { ok: true }`; 400 with `errors` per field, or "You already applied" |
 
 ### Messages (D2, 11-messaging)
 
 ```ts
 type Conversation = { user: UserCard; lastMessage: { text: string; createdAt: string; mine: boolean }; unread: number;
   starred: boolean; connected: boolean }; // for the Starred, Connections and InMail filters
-type Message = { id: number; text: string; imageUrl: string; createdAt: string; mine: boolean; read: boolean }; // imageUrl "" = no photo
+type Message = { id: number; text: string; imageUrl: string; fileUrl: string; fileName: string; createdAt: string; mine: boolean; read: boolean }; // "" = no photo / no file
 ```
 
 | Method | Path | Body | Answer |
 |---|---|---|---|
 | GET | /conversations | | `Conversation[]` newest last message first |
-| GET | /conversations/:userId/messages | | `{ messages: Message[], canSend: boolean, starred: boolean }` oldest first; marks theirs as read. History stays readable after the connection is removed; `canSend` is false then |
+| GET | /conversations/:userId/messages?after=0 | | `{ messages: Message[], canSend: boolean, starred: boolean }` oldest first; with `after` = a message id, only the newer messages (the chat's 4-second poll); marks theirs as read. History stays readable after the connection is removed; `canSend` is false then |
 | GET | /conversations/unread | | `{ unread: number }` all unread messages to me, for the badge on the Messaging icon (bonus, not built yet) |
-| POST | /conversations/:userId/messages | `{ text?, imageUrl? }` (one is needed; imageUrl = data:image up to ~2 MB) | `201 Message`; 403 "You can only message your connections" |
+| POST | /conversations/:userId/messages | `{ text?, imageUrl?, fileUrl?, fileName? }` (one is needed; imageUrl = data:image, fileUrl = any data URL, each up to ~2 MB) | `201 Message`; 403 "You can only message your connections" |
 | POST | /conversations/:userId/star | | `{ starred }`: stars the chat, or takes the star off |
 
 ### Notifications (D2, 12-notifications)

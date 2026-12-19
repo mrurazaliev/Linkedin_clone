@@ -60,6 +60,11 @@ CREATE TABLE IF NOT EXISTS post_likes (
 -- databases made before reactions existed get the column too
 ALTER TABLE post_likes ADD COLUMN IF NOT EXISTS type text NOT NULL DEFAULT 'like';
 
+-- "Open to work" (the onboarding's second step): job titles and cities I want, and whether remote is fine
+ALTER TABLE users ADD COLUMN IF NOT EXISTS open_to_titles text[] NOT NULL DEFAULT '{}';
+ALTER TABLE users ADD COLUMN IF NOT EXISTS open_to_locations text[] NOT NULL DEFAULT '{}';
+ALTER TABLE users ADD COLUMN IF NOT EXISTS open_to_remote boolean NOT NULL DEFAULT false;
+
 CREATE TABLE IF NOT EXISTS comments (
   id         serial PRIMARY KEY,
   post_id    integer NOT NULL REFERENCES posts ON DELETE CASCADE, -- deleting a post deletes its comments
@@ -197,3 +202,40 @@ CREATE TABLE IF NOT EXISTS languages (
   name    text NOT NULL,
   level   text NOT NULL
 );
+
+-- the post window's other tools: an event, a job ("Share that you're hiring"), a poll or a PDF document.
+-- A post has at most one of them (or a picture), like LinkedIn
+ALTER TABLE posts ADD COLUMN IF NOT EXISTS event_title text NOT NULL DEFAULT '';
+ALTER TABLE posts ADD COLUMN IF NOT EXISTS event_starts_at timestamptz;
+ALTER TABLE posts ADD COLUMN IF NOT EXISTS event_place text NOT NULL DEFAULT '';     -- an address or "Online"
+ALTER TABLE posts ADD COLUMN IF NOT EXISTS job_id integer REFERENCES jobs ON DELETE SET NULL;
+ALTER TABLE posts ADD COLUMN IF NOT EXISTS poll_question text NOT NULL DEFAULT '';
+ALTER TABLE posts ADD COLUMN IF NOT EXISTS poll_ends_at timestamptz;
+ALTER TABLE posts ADD COLUMN IF NOT EXISTS document_url text NOT NULL DEFAULT '';    -- data:application/pdf;base64,...
+ALTER TABLE posts ADD COLUMN IF NOT EXISTS document_name text NOT NULL DEFAULT '';
+
+-- a poll's 2 to 4 answers, and one vote per person (a new vote replaces the old one)
+CREATE TABLE IF NOT EXISTS poll_options (
+  id      serial PRIMARY KEY,
+  post_id integer NOT NULL REFERENCES posts ON DELETE CASCADE,
+  text    text NOT NULL
+);
+CREATE TABLE IF NOT EXISTS poll_votes (
+  post_id   integer NOT NULL REFERENCES posts ON DELETE CASCADE,
+  user_id   integer NOT NULL REFERENCES users ON DELETE CASCADE,
+  option_id integer NOT NULL REFERENCES poll_options ON DELETE CASCADE,
+  PRIMARY KEY (post_id, user_id)
+);
+
+-- a file sent in a chat (any type, about 2 MB at most), kept as a data URL with its name
+ALTER TABLE messages ADD COLUMN IF NOT EXISTS file_url text NOT NULL DEFAULT '';
+ALTER TABLE messages ADD COLUMN IF NOT EXISTS file_name text NOT NULL DEFAULT '';
+
+-- the job page's apply form (like a company's careers site): contacts and a resume file instead of a CV link.
+-- resume_url is a data URL (pdf, doc or docx, about 2 MB at most) with its file name; cv_url stays for old rows
+ALTER TABLE applications ALTER COLUMN cv_url SET DEFAULT '';
+ALTER TABLE applications ADD COLUMN IF NOT EXISTS full_name text NOT NULL DEFAULT '';
+ALTER TABLE applications ADD COLUMN IF NOT EXISTS email text NOT NULL DEFAULT '';
+ALTER TABLE applications ADD COLUMN IF NOT EXISTS phone text NOT NULL DEFAULT '';
+ALTER TABLE applications ADD COLUMN IF NOT EXISTS resume_url text NOT NULL DEFAULT '';
+ALTER TABLE applications ADD COLUMN IF NOT EXISTS resume_name text NOT NULL DEFAULT '';

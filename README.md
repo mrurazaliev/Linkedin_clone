@@ -2,21 +2,24 @@
 
 Linkup is a LinkedIn-style professional network, built by two developers in two days for a course. People sign up, fill in a profile, connect with each other, post and comment in a feed, chat, get notifications and apply for jobs.
 
+Live: _(link after deploy)_
+
 - **web/**: Next.js 16 (App Router), TypeScript, Tailwind CSS 4, shadcn/ui-style components
 - **server/**: Node.js 22, Express 5 REST API, plain JavaScript (ES modules)
 - **Data:** PostgreSQL (tables in [server/src/schema.sql](server/src/schema.sql), plain SQL, no ORM). Sample data lives in [server/src/seed-data.js](server/src/seed-data.js).
+- **Validation:** Zod on both sides (`server/src/schemas.js`, `web/shared/lib/schemas.ts`)
 - **Auth:** bcrypt password hashes, access JWT (15 min) + refresh JWT (7 days, stored as a sha256 hash and rotated on every refresh), both in httpOnly cookies
 
 ## Features
 
 | Module | What works |
 |---|---|
-| Auth | Register, login (always lands on /feed), logout, protected pages, refresh tokens, change password, sign out of all sessions |
-| Profile | Avatar, cover, headline, location, about; edit modal; experience (add, edit, delete), education, skills, languages; connections count; Connect / Message buttons on other profiles |
-| Feed | Create a post with text and a picture, like / unlike, comments (with likes), edit and delete your own post, repost, newest first; mini profile on the left, "People you may know" on the right |
+| Auth | Landing page for guests, register with a short onboarding, login (always lands on /feed), logout, protected pages, refresh tokens, change password, sign out of all sessions |
+| Profile | Avatar, cover, headline, location, about; edit modal; experience (add, edit, delete), education, skills, languages; connections count; "Open to work"; Connect / Message buttons on other profiles |
+| Feed | Create a post with text and a picture (also polls, events, documents and job posts), like / unlike, comments (with likes), edit and delete your own post, repost, newest first, popular posts; mini profile on the left, "People you may know" on the right |
 | Network | Incoming requests (accept / decline), sent requests, people you may know, my connections (remove), follow |
 | Search | Search box in the header, people by name and headline, results page that links to profiles |
-| Jobs | Job list with filters, job page with description and requirements, save a job, apply with a cover letter and CV link (only once) |
+| Jobs | Job list with filters, job page with description and requirements, save a job, an apply page with a cover letter and CV link (only once) |
 | Messaging | Conversation list and chat, only with your connections, own messages on the right, updates every 4 seconds without reload, a messaging box in the page corner |
 | Notifications | Created on like, comment, connection request and accept; unread ones highlighted; unread badge in the header; mark all as read |
 | UI | LinkedIn look (our own "Lu" logo), loading and error states, works from 375 px wide, English / Russian switch |
@@ -37,7 +40,7 @@ On Windows, if `createdb` is not found, use the SQL Shell (psql) from the Postgr
 
 ```bash
 cd server
-cp .env.example .env    # set DATABASE_URL (your postgres password) and JWT_SECRET (32+ random characters)
+cp .env.example .env    # set DATABASE_URL (your postgres password) and JWT_SECRET (32+ random characters; the API won't start with the example value)
 npm install
 npm run dev             # creates the tables and the sample data on first start
 ```
@@ -59,7 +62,7 @@ Open http://localhost:3000 and log in with a test account.
 
 ## Test accounts
 
-The password for every account is **`password123`**.
+The password for every account is **`password123`** on your computer. On the deployed site it is the `SEED_PASSWORD` you set (see Deploy).
 
 | Email | Who | Good for |
 |---|---|---|
@@ -85,8 +88,8 @@ server/src/
   seed.js, seed-data.js
   routes/           one file per module: auth, users, connections, follows, posts, conversations, notifications, jobs
 web/
-  app/(auth)/       login, register
-  app/(main)/       feed, profile/[id], network, search, jobs, jobs/[id], messages, notifications, settings
+  app/(auth)/       login, register, onboarding
+  app/(main)/       feed, profile/[id], network, search, jobs, jobs/[id], jobs/[id]/apply, messages, notifications, settings
   features/<module>/  components, actions.ts (server actions), index.ts
   shared/           api (server-side fetch, tokens), layout (header, menus), lib, ui
   proxy.ts          refreshes tokens and sends logged-out visitors to /login
@@ -111,6 +114,7 @@ All paths start with `/api`. Everything except register, login and refresh needs
 | GET | `/users/suggestions` | People you may know |
 | GET | `/users/:id` | A profile |
 | PUT | `/users/me` | Edit your profile |
+| PUT | `/users/me/job-preferences` | "Open to work" settings |
 | POST, PUT, DELETE | `/users/me/experience[/:expId]` | Add, edit, delete experience |
 | POST, DELETE | `/users/me/education[/:eduId]` | Add, delete education |
 | POST, DELETE | `/users/me/skills` | Add, delete a skill |
@@ -129,6 +133,7 @@ All paths start with `/api`. Everything except register, login and refresh needs
 | PUT, DELETE | `/posts/:id` | Edit or delete your own post |
 | POST, DELETE | `/posts/:id/repost` | Repost, undo repost |
 | POST | `/posts/:id/like` | Like or unlike |
+| POST | `/posts/:id/vote` | Vote in a poll |
 | GET, POST | `/posts/:id/comments` | List or add comments |
 | POST | `/posts/:id/comments/:commentId/like` | Like a comment |
 | DELETE | `/posts/:id/comments/:commentId` | Delete your comment |
@@ -141,6 +146,7 @@ All paths start with `/api`. Everything except register, login and refresh needs
 | DELETE | `/notifications/:id` | Delete a notification |
 | GET | `/jobs` | All jobs |
 | GET | `/jobs/:id` | One job |
+| GET | `/jobs/:id/application` | My application to a job |
 | POST | `/jobs/:id/save` | Save or unsave a job |
 | POST | `/jobs/:id/apply` | Apply (once per job) |
 
@@ -158,9 +164,23 @@ Each module was built on its own `feature/<module>` branch and merged into `main
 
 The 5–7 minute demo script: [docs/demo.md](docs/demo.md).
 
-## For developers and agents
+## Deploy
+
+Three free services: **Neon** (PostgreSQL), **Render** (the API from `server/`), **Vercel** (the site from `web/`).
+
+1. **Neon:** create a project, copy its connection string. It must end with `?sslmode=require`.
+2. **Render → New Web Service** from this repo. Root directory `server`, build `npm install`, start `npm start`. Environment:
+   - `NODE_ENV=production`
+   - `DATABASE_URL` = the Neon string
+   - `JWT_SECRET` = a new random value (`node -e "console.log(require('crypto').randomBytes(48).toString('base64'))"`)
+   - `WEB_ORIGIN` = the Vercel address (step 3)
+   - `SEED_PASSWORD` = the password for the sample users (8+ characters), only if you fill the sample data
+3. **Vercel → New Project** from this repo. Root directory `web`. Environment: `API_URL` = the Render address (`https://...onrender.com`, no slash at the end).
+4. Sample data: with `NODE_ENV=production` an empty database stays empty. To fill it once, run `npm run seed` in `server/` with the same `DATABASE_URL`, `NODE_ENV=production` and `SEED_PASSWORD`. It drops all tables first.
+
+The free Render service sleeps after 15 minutes without visits: the first page after that takes about a minute.
+
+## Docs
 
 - Requirements (ТЗ, Russian): [docs/tz.md](docs/tz.md)
-- Rules for agents: [AGENTS.md](AGENTS.md), then [SKILL.md](SKILL.md)
-- Tasks, owners and models: [docs/tasks/](docs/tasks/README.md)
-- Code style: [docs/conventions.md](docs/conventions.md) · Design: [docs/design.md](docs/design.md)
+- API: [docs/api.md](docs/api.md) · Folders: [docs/structure.md](docs/structure.md) · Code style: [docs/conventions.md](docs/conventions.md) · Look: [docs/design.md](docs/design.md)

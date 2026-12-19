@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import type { Comment, UserCard } from "@/shared/api/types";
-import { fullName, timeAgo } from "@/shared/lib/format";
+import { fullName } from "@/shared/lib/format";
 import { cn } from "@/shared/lib/utils";
 import { Avatar } from "@/shared/ui/avatar";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/shared/ui/dropdown-menu";
@@ -13,6 +13,7 @@ import { deleteComment, likeComment, loadComments } from "../actions";
 import { CommentForm } from "./comment-form";
 import { ReactionIcon } from "./reactions";
 import { useT } from "@/shared/lib/i18n-client";
+import { TimeAgo } from "@/shared/ui/time-ago";
 
 type Sort = "relevant" | "recent";
 
@@ -153,7 +154,7 @@ function CommentItem({ comment, small, onLike, onDelete, onReply }: ItemProps) {
           <div className="min-w-0 flex-1 leading-tight">
             <Link href={`/profile/${comment.author.id}`} className="font-semibold hover:text-primary hover:underline">{fullName(comment.author)}</Link>
             <p className="truncate text-xs text-muted-foreground">
-              <time dateTime={comment.createdAt} title={new Date(comment.createdAt).toLocaleString("en-GB")}>{timeAgo(comment.createdAt)}</time>
+              <TimeAgo iso={comment.createdAt} />
               {comment.author.headline && <> · {comment.author.headline}</>}
             </p>
           </div>

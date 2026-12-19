@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ConnectButton } from "@/features/network";
 import { UserCard } from "@/features/search";
 import { api } from "@/shared/api/server";
-import type { Connection, Job, Post, UserCard as Person } from "@/shared/api/types";
+import type { FeedPage, Connection, Job, Post, UserCard as Person } from "@/shared/api/types";
 import { fullName, timeAgo } from "@/shared/lib/format";
 import { cn } from "@/shared/lib/utils";
 import { Avatar } from "@/shared/ui/avatar";
@@ -39,7 +39,8 @@ export default async function SearchPage({ searchParams }: Props) {
   const words = query.toLowerCase();
   let results: React.ReactNode;
   if (type === "posts") {
-    const posts = (await api<Post[]>("/api/posts")).filter((post) => post.text.toLowerCase().includes(words));
+    // the newest 50 posts I may see (the API gives at most 50 at once)
+    const posts = (await api<FeedPage>("/api/posts?limit=50")).posts.filter((post) => post.text.toLowerCase().includes(words));
     results = <PostResults posts={posts} query={query} />;
   } else if (type === "jobs") {
     const jobs = (await api<Job[]>("/api/jobs")).filter((job) => `${job.title} ${job.company} ${job.location}`.toLowerCase().includes(words));
