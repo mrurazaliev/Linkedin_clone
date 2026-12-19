@@ -2,11 +2,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireUser } from "@/features/auth";
 import { ConnectButton, PeopleYouMayKnow, RequestButtons } from "@/features/network";
-import { EducationSection, ExperienceSection, ProfileHeader, SkillsSection } from "@/features/profile";
+import { EducationSection, ExperienceSection, ProfileHeader, ProfileMoreMenu, SkillsSection } from "@/features/profile";
 import { api, apiOrNull } from "@/shared/api/server";
 import type { Profile, UserCard } from "@/shared/api/types";
 import { Button, buttonVariants } from "@/shared/ui/button";
 import { Card, CardTitle } from "@/shared/ui/card";
+import { SiteFooter } from "@/shared/layout/site-footer";
 
 export default async function ProfilePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -39,19 +40,31 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
         <SkillsSection skills={profile.skills} isMe={isMe} />
       </div>
 
-      <Card className="hidden p-4 lg:block">
-        <CardTitle className="text-base">People you may know</CardTitle>
-        <PeopleYouMayKnow people={suggestions.filter((person) => person.id !== profile.id)} layout="list" />
-      </Card>
+      <aside className="hidden lg:block">
+        <Card className="p-4">
+          <CardTitle className="text-base">People you may know</CardTitle>
+          <PeopleYouMayKnow people={suggestions.filter((person) => person.id !== profile.id)} layout="list" />
+        </Card>
+        <SiteFooter />
+      </aside>
     </div>
   );
 }
 
 // someone else's profile: the buttons depend on the connection between us
+// LinkedIn: "Message" + "More" when connected, otherwise Connect / Accept / Pending + "More"
 function ConnectionActions({ profile }: { profile: Profile }) {
   const { connection } = profile;
-  if (!connection) return <ConnectButton userId={profile.id} />;
-  if (connection.status === "pending" && connection.incoming) return <RequestButtons connectionId={connection.id} />;
-  if (connection.status === "pending") return <Button size="md" variant="outline" disabled>Pending</Button>;
-  return <Link href={`/messages?with=${profile.id}`} className={buttonVariants({ size: "md" })}>Message</Link>;
+  if (connection?.status === "accepted") {
+    return (
+      <>
+        <Link href={`/messages?with=${profile.id}`} className={buttonVariants({ size: "md" })}>Message</Link>
+        <ProfileMoreMenu connectionId={connection.id} />
+      </>
+    );
+  }
+  let main = <ConnectButton userId={profile.id} />;
+  if (connection?.incoming) main = <RequestButtons connectionId={connection.id} />;
+  else if (connection) main = <Button size="md" variant="outline" disabled>Pending</Button>;
+  return <>{main}<ProfileMoreMenu /></>;
 }

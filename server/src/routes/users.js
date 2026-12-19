@@ -84,6 +84,18 @@ users.get('/suggestions', async (req, res) => {
      ORDER BY u.id LIMIT 5`,
     [req.userId],
   );
+  // "2 mutual connections" on the card: people connected both to me and to them
+  for (const person of people) {
+    const row = await one(
+      `SELECT count(*)::int AS n FROM users x
+       WHERE EXISTS (SELECT 1 FROM connections c WHERE c.status = 'accepted'
+                     AND ((c.sender_id = x.id AND c.receiver_id = $1) OR (c.sender_id = $1 AND c.receiver_id = x.id)))
+         AND EXISTS (SELECT 1 FROM connections c WHERE c.status = 'accepted'
+                     AND ((c.sender_id = x.id AND c.receiver_id = $2) OR (c.sender_id = $2 AND c.receiver_id = x.id)))`,
+      [req.userId, person.id],
+    );
+    person.mutualCount = row.n;
+  }
   res.json(people);
 });
 

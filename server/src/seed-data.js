@@ -84,15 +84,15 @@ export function seedData() {
   ];
 
   const posts = [
-    { id: 1, authorId: 3, text: 'Moved our order service from callbacks to async/await this week. 400 lines shorter and much easier to read.', imageUrl: '', likes: [1, 2, 5], createdAt: ago(2) },
-    { id: 2, authorId: 4, text: 'We are hiring two junior frontend developers in Dushanbe. React and a bit of TypeScript is enough. Message me!', imageUrl: image('hiring'), likes: [1, 2, 3, 5, 6], createdAt: ago(5) },
-    { id: 3, authorId: 1, text: 'Started a LinkedIn clone with Next.js and Express for our course. Two days, two developers. Wish us luck!', imageUrl: image('laptop'), likes: [2, 3], createdAt: ago(8) },
+    { id: 1, authorId: 3, text: 'Moved our order service from callbacks to async/await this week. 400 lines shorter and much easier to read.', imageUrl: '', likes: [1, [2, 'insightful'], [5, 'celebrate']], createdAt: ago(2) },
+    { id: 2, authorId: 4, text: 'We are hiring two junior frontend developers in Dushanbe. React and a bit of TypeScript is enough. Message me!', imageUrl: image('hiring'), likes: [1, [2, 'love'], 3, [5, 'support'], 6], createdAt: ago(5) },
+    { id: 3, authorId: 1, text: 'Started a LinkedIn clone with Next.js and Express for our course. Two days, two developers. Wish us luck!', imageUrl: image('laptop'), likes: [[2, 'celebrate'], 3], createdAt: ago(8) },
     { id: 4, authorId: 2, text: 'Tailwind tip: `size-10` sets width and height at once. Small thing, saves a lot of typing.', imageUrl: '', likes: [1, 6], createdAt: ago(12) },
     { id: 5, authorId: 5, text: 'Shipped dark mode in our banking app today. The hardest part was not the code, it was agreeing on the grey.', imageUrl: image('phone'), likes: [6], createdAt: ago(20) },
     { id: 6, authorId: 6, text: 'Good design is mostly removing things. Today I removed three buttons from a checkout page and conversions went up.', imageUrl: image('design'), likes: [2, 4, 5], createdAt: ago(26) },
     { id: 7, authorId: 3, text: 'PostgreSQL indexes are not magic: an index on (user_id, created_at) took one of our queries from 900 ms to 4 ms.', imageUrl: '', likes: [1], createdAt: ago(34) },
     { id: 8, authorId: 1, text: 'Learned today: in Express 5 you can throw inside an async handler and the error handler catches it. No more try/catch everywhere.', imageUrl: '', likes: [3], createdAt: ago(48) },
-    { id: 9, authorId: 4, text: 'Interview tip for juniors: say "I don’t know, but here is how I would find out". It beats guessing every time.', imageUrl: '', likes: [1, 2, 3, 5], createdAt: ago(60) },
+    { id: 9, authorId: 4, text: 'Interview tip for juniors: say "I don’t know, but here is how I would find out". It beats guessing every time.', imageUrl: '', likes: [1, [2, 'insightful'], 3, [5, 'funny']], createdAt: ago(60) },
     { id: 10, authorId: 2, text: 'Finished the React course with my team. Next stop: Next.js App Router and server actions.', imageUrl: image('team'), likes: [1, 4], createdAt: ago(75) },
     { id: 11, authorId: 5, text: 'Flutter or React Native? After two years of Flutter my answer is: the one your team already knows.', imageUrl: '', likes: [], createdAt: ago(90) },
     { id: 12, authorId: 6, text: 'Free UI kit for Figma I made for students: buttons, inputs, cards. Link in the comments.', imageUrl: image('figma'), likes: [2, 5], createdAt: ago(110) },

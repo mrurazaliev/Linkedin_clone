@@ -1,27 +1,85 @@
+import Link from "next/link";
+import { requireUser } from "@/features/auth";
 import { MarkAllRead, NotificationItem } from "@/features/notifications";
+import { ProfileMini } from "@/features/posts";
 import { api } from "@/shared/api/server";
-import type { Notification } from "@/shared/api/types";
+import type { Notification, Profile } from "@/shared/api/types";
+import { SiteFooter } from "@/shared/layout/site-footer";
+import { cn } from "@/shared/lib/utils";
 import { Card } from "@/shared/ui/card";
+import { ChevronRightIcon } from "@/shared/ui/icons";
 
-// all my notifications, newest first; unread ones stay blue until "Mark all as read"
-export default async function NotificationsPage() {
-  const { items, unread } = await api<{ items: Notification[]; unread: number }>("/api/notifications");
+// LinkedIn's filter pills. We have no job alerts or @mentions yet, so those two are always empty
+const FILTERS = [
+  { key: "all", label: "All" },
+  { key: "jobs", label: "Jobs" },
+  { key: "posts", label: "My posts" },
+  { key: "mentions", label: "Mentions" },
+] as const;
+
+function filterItems(items: Notification[], filter: string) {
+  if (filter === "posts") return items.filter((item) => item.type === "like" || item.type === "comment");
+  if (filter === "jobs" || filter === "mentions") return [];
+  return items;
+}
+
+// LinkedIn notifications: my card · filters and the list · an ad and the footer. One column on phones
+export default async function NotificationsPage({ searchParams }: { searchParams: Promise<{ filter?: string }> }) {
+  const { filter = "all" } = await searchParams;
+  const me = await requireUser();
+  const [{ items, unread }, profile] = await Promise.all([
+    api<{ items: Notification[]; unread: number }>("/api/notifications"),
+    api<Profile>(`/api/users/${me.id}`),
+  ]);
+  const shown = filterItems(items, filter);
 
   return (
-    <Card className="mx-auto max-w-[555px] overflow-hidden">
-      <div className="flex items-center justify-between gap-2 border-b px-4 py-3">
-        <h1 className="text-base font-semibold">
-          Notifications {unread > 0 && <span className="text-muted-foreground">({unread} new)</span>}
-        </h1>
-        {unread > 0 && <MarkAllRead />}
-      </div>
-      {items.length === 0 ? (
-        <p className="p-6 text-center text-muted-foreground">No notifications yet. Likes, comments and invitations show up here.</p>
-      ) : (
-        <ul className="divide-y">
-          {items.map((item) => <NotificationItem key={item.id} item={item} />)}
-        </ul>
-      )}
-    </Card>
+    <div className="grid items-start gap-6 lg:grid-cols-[225px_minmax(0,555px)_300px] lg:justify-center">
+      <aside className="hidden space-y-2 lg:sticky lg:top-[68px] lg:block">
+        <ProfileMini me={profile} />
+        <Card className="flex items-center justify-between px-4 py-4 text-base font-semibold">
+          Manage notifications <ChevronRightIcon className="size-5" />
+        </Card>
+      </aside>
+
+      <main className="space-y-2">
+        <Card className="flex flex-wrap items-center gap-2 px-4 py-3">
+          {FILTERS.map(({ key, label }) => (
+            <Link
+              key={key}
+              href={key === "all" ? "/notifications" : `/notifications?filter=${key}`}
+              className={cn(
+                "rounded-full px-3 py-1 text-base font-semibold ring-1 ring-black/60 ring-inset hover:bg-black/5",
+                filter === key && "bg-[#01754f] text-white ring-[#01754f] hover:bg-[#004d33]",
+              )}
+            >
+              {label}
+            </Link>
+          ))}
+          {unread > 0 && <span className="ml-auto"><MarkAllRead /></span>}
+        </Card>
+
+        <Card className="overflow-hidden">
+          {shown.length === 0 ? (
+            <p className="p-6 text-center text-muted-foreground">
+              {filter === "all" ? "No notifications yet. Reactions, comments and invitations show up here." : "Nothing new here yet."}
+            </p>
+          ) : (
+            <ul className="divide-y">
+              {shown.map((item) => <NotificationItem key={item.id} item={item} />)}
+            </ul>
+          )}
+        </Card>
+      </main>
+
+      <aside className="hidden lg:sticky lg:top-[68px] lg:block">
+        <Link href="/jobs" className="block overflow-hidden rounded-lg bg-primary p-5 text-white hover:bg-primary-hover">
+          <p className="text-sm font-semibold">Linkedin_clone</p>
+          <p className="mt-3 text-[28px] leading-tight font-semibold">See who&apos;s <span className="text-[#f8c77e]">hiring</span> on Linkedin_clone</p>
+          <p className="mt-3 text-sm">Open Jobs →</p>
+        </Link>
+        <SiteFooter />
+      </aside>
+    </div>
   );
 }

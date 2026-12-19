@@ -49,12 +49,16 @@ CREATE TABLE IF NOT EXISTS posts (
 );
 CREATE INDEX IF NOT EXISTS posts_newest ON posts (created_at DESC);
 
--- likes[] of a post: one row per (post, user), so liking twice is impossible
+-- likes[] of a post: one row per (post, user), so liking twice is impossible.
+-- type = which LinkedIn reaction it is: like, celebrate, support, love, insightful, funny
 CREATE TABLE IF NOT EXISTS post_likes (
   post_id integer NOT NULL REFERENCES posts ON DELETE CASCADE,
   user_id integer NOT NULL REFERENCES users ON DELETE CASCADE,
+  type    text NOT NULL DEFAULT 'like' CHECK (type IN ('like', 'celebrate', 'support', 'love', 'insightful', 'funny')),
   PRIMARY KEY (post_id, user_id)
 );
+-- databases made before reactions existed get the column too
+ALTER TABLE post_likes ADD COLUMN IF NOT EXISTS type text NOT NULL DEFAULT 'like';
 
 CREATE TABLE IF NOT EXISTS comments (
   id         serial PRIMARY KEY,

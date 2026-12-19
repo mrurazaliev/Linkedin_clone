@@ -1,7 +1,9 @@
 import { ConnectionCard, PeopleYouMayKnow, RequestCard } from "@/features/network";
 import { api } from "@/shared/api/server";
-import type { Connection, UserCard } from "@/shared/api/types";
+import type { Connection, Suggestion } from "@/shared/api/types";
 import { Card, CardTitle } from "@/shared/ui/card";
+import { SiteFooter } from "@/shared/layout/site-footer";
+import { CalendarIcon, GroupIcon, HashIcon, MailIcon, NetworkIcon, NewsletterIcon, PageIcon, UserIcon } from "@/shared/ui/icons";
 
 export const metadata = { title: "My Network" };
 
@@ -9,27 +11,29 @@ export const metadata = { title: "My Network" };
 export default async function NetworkPage() {
   const [requests, suggestions, connections] = await Promise.all([
     api<Connection[]>("/api/connections/requests"),
-    api<UserCard[]>("/api/users/suggestions"),
+    api<Suggestion[]>("/api/users/suggestions"),
     api<Connection[]>("/api/connections"),
   ]);
 
   return (
-    <div className="grid items-start gap-4 lg:grid-cols-[225px_1fr]">
-      <Card className="p-4">
-        <h1 className="text-base font-semibold">Manage my network</h1>
-        <ul className="mt-2 space-y-1 text-muted-foreground">
-          <li>
-            <a href="#invitations" className="flex justify-between rounded px-1 py-1 hover:bg-black/5">
-              Invitations <span>{requests.length}</span>
-            </a>
-          </li>
-          <li>
-            <a href="#connections" className="flex justify-between rounded px-1 py-1 hover:bg-black/5">
-              Connections <span>{connections.length}</span>
-            </a>
-          </li>
-        </ul>
-      </Card>
+    <div className="grid items-start gap-6 lg:grid-cols-[300px_1fr]">
+      <aside className="space-y-2 lg:sticky lg:top-[68px]">
+        <Card className="overflow-hidden py-2">
+          <h1 className="px-4 py-2 text-base font-semibold">Manage my network</h1>
+          <ul className="text-muted-foreground">
+            {/* the first two are ours; the rest are LinkedIn's sections we don't have yet, shown without a count */}
+            <ManageRow href="#connections" Icon={NetworkIcon} label="Connections" count={connections.length} />
+            <ManageRow href="#invitations" Icon={MailIcon} label="Invitations" count={requests.length} />
+            <ManageRow Icon={UserIcon} label="Following & followers" />
+            <ManageRow Icon={GroupIcon} label="Groups" />
+            <ManageRow Icon={CalendarIcon} label="Events" />
+            <ManageRow Icon={PageIcon} label="Pages" />
+            <ManageRow Icon={NewsletterIcon} label="Newsletters" />
+            <ManageRow Icon={HashIcon} label="Hashtags" />
+          </ul>
+        </Card>
+        <SiteFooter />
+      </aside>
 
       <div className="min-w-0 space-y-2">
         <Card id="invitations" className="p-4">
@@ -60,5 +64,25 @@ export default async function NetworkPage() {
         </Card>
       </div>
     </div>
+  );
+}
+
+// one row of "Manage my network": icon, label, count on the right. Without href it is a LinkedIn section we don't have
+function ManageRow({ href, Icon, label, count }: { href?: string; Icon: React.ComponentType<{ className?: string }>; label: string; count?: number }) {
+  const inner = (
+    <>
+      <Icon className="size-6" />
+      <span className="flex-1">{label}</span>
+      {count !== undefined && <span>{count}</span>}
+    </>
+  );
+  return (
+    <li>
+      {href ? (
+        <a href={href} className="flex items-center gap-3 px-4 py-2.5 font-semibold hover:bg-black/5">{inner}</a>
+      ) : (
+        <span className="flex items-center gap-3 px-4 py-2.5 font-semibold">{inner}</span>
+      )}
+    </li>
   );
 }

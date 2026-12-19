@@ -4,7 +4,9 @@ We copy the look of the real LinkedIn (desktop web, 2025–2026) as closely as w
 
 When something isn't written here: open the same page on linkedin.com, measure it in DevTools, copy the value, and add it to this file.
 
-Only one thing is ours: **the logo and name**. Our mark is in `shared/ui/logo.tsx` (blue rounded square, white "Lc"). Don't download LinkedIn's logo, icons or photos; icons are our own inline SVGs in `shared/ui/icons.tsx`, drawn in LinkedIn's style (24 px, 1.8 stroke, rounded).
+Only one thing is ours: **the logo and name**. Our mark is in `shared/ui/logo.tsx` (blue rounded square, white "Lc"). Don't download LinkedIn's logo, icons or photos; icons are our own inline SVGs in `shared/ui/icons.tsx`, drawn in LinkedIn's style (24 px, 1.8 stroke, rounded). **No emoji in the interface** (Ibrohim, 19 Dec): a reaction, a check mark or a badge is an SVG. The six reaction icons are in `features/posts/components/reactions.tsx`.
+
+Overlays are **shadcn/ui** components (copied into `shared/ui`, built on `radix-ui`): `Dialog` for every modal (`Modal` wraps it), `DropdownMenu` for "Me ▾", "•••" and "More", `HoverCard` for the reactions popup, `Tooltip` for icon buttons (`TooltipButton`; a button without onClick is a "coming soon" one).
 
 Tokens already live in `web/app/globals.css` and Tailwind classes use them (`bg-primary`, `text-muted-foreground`, `ring-border`...). Use the classes; never type a hex colour in a component.
 
@@ -92,8 +94,9 @@ Never bold more than names, titles and buttons. Long post text: `whitespace-pre-
 ### /feed (3 columns on `lg:`: 225 · 555 · 300, one column below)
 
 - **Left, mini profile card:** cover 56 px, avatar 72 px centred over its bottom edge, name 16 px semibold (link to profile), headline 12 px grey, divider, "Connections" row with blue number on the right, divider, "Saved items" row (bonus). Sticky at `top-[68px]`.
-- **Middle, "Start a post" card:** avatar 48 + a grey-bordered pill "Start a post" (h 48) that opens the post modal; under it three ghost buttons with coloured icons: Media (blue), Event (orange), Write article (red). Only Media is real (asks for an image URL).
-- **Post card:** header row: avatar 48, name semibold + "• 1st" grey, headline 12 px (1 line, ellipsis), "2h • 🌐" 12 px grey; "…" icon button top right (edit / delete on own posts). Text 14 px `px-4`. Image full card width, `max-h-[600px] object-cover`. Counts row 12 px grey: blue round 👍 icon + number on the left, "3 comments" on the right. Divider. Action row: 4 equal ghost buttons with icon + 14 px semibold label: Like, Comment, Repost (disabled), Send (disabled). Liked: icon and label `text-like`.
+- **Middle, "Start a post" card:** avatar 48 + a grey-bordered pill "Start a post" (h 48) that opens the post window; under it Video (green), Photo (blue), Write article (orange). Video and Photo open the media editor.
+- **Post window:** avatar 56 + name ▾, grey pills "Post to Anyone ▾", "Comments: Anyone ▾", "Add collaborators"; a dismissable blue tip; borderless 18 px text box; tools row: Media, Celebrate an occasion, "+" → Event, Job, Poll, Document (coming soon), "×"; bottom: clock (schedule, coming soon) and "Post" (grey until there is text or a picture). Media → "Editor" (empty: drawing, "Select files to begin", "Upload from computer"; with a picture: preview, "1 of 1", delete, +, Back / Next). Celebrate → "Choose an occasion" (5 rows with →, Back).
+- **Post card:** header row: avatar 48, name semibold + "• 1st" grey, headline 12 px (1 line, ellipsis), "2h • 🌐" 12 px grey; "…" icon button top right (edit / delete on own posts). Text 14 px `px-4`. Image full card width, `max-h-[600px] object-cover`. Action row (LinkedIn 2026): icon + count buttons on the left: Like (holding the mouse 0.5 s opens the six reactions: Like, Celebrate, Support, Love, Insightful, Funny), Comment, Repost and Send (coming soon); on the right up to 3 small reaction icons. After reacting, the button shows that reaction's icon and colour.
 - **Comments:** under the actions; my avatar 32 + rounded input "Add a comment…"; each comment: avatar 32, grey rounded box (`bg-[#f2f2f2] rounded-lg p-3`) with name semibold, headline 12 px, text; time on the right of the name.
 - **Right, "People you may know" / "Add to your feed" card:** title 16 px semibold, rows: avatar 48, name, headline (2 lines max), outline pill "+ Connect".
 

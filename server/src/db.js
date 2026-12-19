@@ -75,7 +75,11 @@ async function seed() {
     for (const p of data.posts) {
       await q('INSERT INTO posts (id, author_id, text, image_url, created_at, updated_at) VALUES ($1, $2, $3, $4, $5, $6)',
         [p.id, p.authorId, p.text, p.imageUrl, p.createdAt, p.updatedAt], db);
-      for (const userId of p.likes) await q('INSERT INTO post_likes (post_id, user_id) VALUES ($1, $2)', [p.id, userId], db);
+      // a like is a user id, or [userId, 'celebrate'] for another reaction
+      for (const like of p.likes) {
+        const [userId, type] = Array.isArray(like) ? like : [like, 'like'];
+        await q('INSERT INTO post_likes (post_id, user_id, type) VALUES ($1, $2, $3)', [p.id, userId, type], db);
+      }
     }
     for (const c of data.comments) {
       await q('INSERT INTO comments (id, post_id, author_id, text, created_at) VALUES ($1, $2, $3, $4, $5)',

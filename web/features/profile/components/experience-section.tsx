@@ -18,9 +18,22 @@ function monthLabel(value: string) {
   return `${MONTHS[Number(month) - 1] ?? ""} ${year}`.trim();
 }
 
-// null = "Present" (still working there)
+// how long, LinkedIn style: "1 yr 9 mos", "4 mos". Both months count, so Mar–May is 3 mos
+function duration(from: string, to: string | null) {
+  const [fromYear, fromMonth] = from.split("-").map(Number);
+  const end = to ? to.split("-").map(Number) : [new Date().getFullYear(), new Date().getMonth() + 1];
+  const months = (end[0] - fromYear) * 12 + (end[1] - fromMonth) + 1;
+  const years = Math.floor(months / 12);
+  const rest = months % 12;
+  const parts = [];
+  if (years) parts.push(`${years} yr${years > 1 ? "s" : ""}`);
+  if (rest) parts.push(`${rest} mo${rest > 1 ? "s" : ""}`);
+  return parts.join(" ");
+}
+
+// "Mar 2024 – Present · 1 yr 10 mos"; null = "Present" (still working there)
 function period(item: Experience) {
-  return `${monthLabel(item.from)} – ${item.to ? monthLabel(item.to) : "Present"}`;
+  return `${monthLabel(item.from)} – ${item.to ? monthLabel(item.to) : "Present"} · ${duration(item.from, item.to)}`;
 }
 
 // "editing" is the position in the modal: "new" for the add form, or the one being changed
@@ -29,7 +42,7 @@ export function ExperienceSection({ items, isMe }: { items: Experience[]; isMe: 
   if (!isMe && !items.length) return null;
 
   return (
-    <Card className="p-4 sm:p-6">
+    <Card id="experience" className="scroll-mt-20 p-4 sm:p-6">
       <div className="flex items-center justify-between">
         <CardTitle>Experience</CardTitle>
         {isMe && (

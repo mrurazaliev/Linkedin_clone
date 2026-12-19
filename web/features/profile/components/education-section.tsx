@@ -16,7 +16,7 @@ export function EducationSection({ items, isMe }: { items: Education[]; isMe: bo
   if (!isMe && !items.length) return null;
 
   return (
-    <Card className="p-4 sm:p-6">
+    <Card id="education" className="scroll-mt-20 p-4 sm:p-6">
       <div className="flex items-center justify-between">
         <CardTitle>Education</CardTitle>
         {isMe && (

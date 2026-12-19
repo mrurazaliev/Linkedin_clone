@@ -22,3 +22,34 @@ export const TrashIcon = (p: IconProps) => <Icon {...p}><path d="M4 7h16M9 7V4h6
 export const LikeIcon = (p: IconProps) => <Icon {...p}><path d="M7 11v9H4v-9zM7 11l4-7a2 2 0 0 1 3 2l-1 4h5a2 2 0 0 1 2 2.3l-1.2 6A2 2 0 0 1 16.8 20H7" /></Icon>;
 export const CommentIcon = (p: IconProps) => <Icon {...p}><path d="M4 5h16v11h-7l-5 4v-4H4z" /></Icon>;
 export const ChevronDownIcon = (p: IconProps) => <Icon {...p}><path d="m6 9 6 6 6-6" /></Icon>;
+export const ChevronRightIcon = (p: IconProps) => <Icon {...p}><path d="m9 6 6 6-6 6" /></Icon>;
+export const ArrowRightIcon = (p: IconProps) => <Icon {...p}><path d="M4 12h16M14 6l6 6-6 6" /></Icon>;
+export const RepostIcon = (p: IconProps) => <Icon {...p}><path d="M4 11V9a3 3 0 0 1 3-3h12M16 3l3 3-3 3" /><path d="M20 13v2a3 3 0 0 1-3 3H5M8 21l-3-3 3-3" /></Icon>;
+export const SendIcon = (p: IconProps) => <Icon {...p}><path d="M21 3 3 10.5l7 2.5 2.5 7z" /><path d="m21 3-11 10" /></Icon>;
+export const GlobeIcon = (p: IconProps) => <Icon {...p}><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c2.5 2.7 3.5 5.7 3.5 9s-1 6.3-3.5 9c-2.5-2.7-3.5-5.7-3.5-9s1-6.3 3.5-9" /></Icon>;
+export const ImageIcon = (p: IconProps) => <Icon {...p}><rect x="3" y="4" width="18" height="16" rx="2" /><circle cx="9" cy="9.5" r="1.8" /><path d="m3 17 5-5 4 4 3-3 6 6" /></Icon>;
+export const VideoIcon = (p: IconProps) => <Icon {...p}><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m10 9 5 3-5 3z" /></Icon>;
+export const ArticleIcon = (p: IconProps) => <Icon {...p}><rect x="4" y="3" width="16" height="18" rx="2" /><path d="M8 8h8M8 12h8M8 16h5" /></Icon>;
+// a badge with a speech line: "Celebrate an occasion"
+export const CelebrateIcon = (p: IconProps) => <Icon {...p}><path d="M12 3l2.1 1.6 2.6-.2.8 2.5 2.2 1.4-.9 2.5.9 2.5-2.2 1.4-.8 2.5-2.6-.2L12 21l-2.1-1.6-2.6.2-.8-2.5-2.2-1.4.9-2.5-.9-2.5 2.2-1.4.8-2.5 2.6.2z" /><path d="M9 10.5h6M9 13.5h4" /></Icon>;
+export const CalendarIcon = (p: IconProps) => <Icon {...p}><rect x="4" y="5" width="16" height="15" rx="2" /><path d="M4 10h16M8 3v4M16 3v4" /></Icon>;
+export const PollIcon = (p: IconProps) => <Icon {...p}><rect x="4" y="4" width="16" height="16" rx="2" /><path d="M9 16v-4M12 16V8M15 16v-6" /></Icon>;
+export const DocumentIcon = (p: IconProps) => <Icon {...p}><path d="M5 4h14v11l-5 5H5z" /><path d="M14 20v-5h5M8 8h8M8 11h6" /></Icon>;
+export const ClockIcon = (p: IconProps) => <Icon {...p}><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></Icon>;
+export const EyeIcon = (p: IconProps) => <Icon {...p}><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12" /><circle cx="12" cy="12" r="3" /></Icon>;
+export const CopyIcon = (p: IconProps) => <Icon {...p}><rect x="8" y="8" width="12" height="13" rx="2" /><path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h2" /></Icon>;
+export const UserIcon = (p: IconProps) => <Icon {...p}><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></Icon>;
+export const TwoRingsIcon = (p: IconProps) => <Icon {...p}><circle cx="9" cy="12" r="5" /><circle cx="15" cy="12" r="5" /></Icon>;
+export const DotsIcon = (p: IconProps) => <Icon {...p}><circle cx="5" cy="12" r="1" fill="currentColor" /><circle cx="12" cy="12" r="1" fill="currentColor" /><circle cx="19" cy="12" r="1" fill="currentColor" /></Icon>;
+export const ComposeIcon = (p: IconProps) => <Icon {...p}><path d="M12 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7" /><path d="M10 14h3l8-8-3-3-8 8z" /></Icon>;
+export const GridIcon = (p: IconProps) => <Icon {...p}>{[5, 12, 19].map((x) => [5, 12, 19].map((y) => <circle key={`${x}-${y}`} cx={x} cy={y} r="1.6" fill="currentColor" stroke="none" />))}</Icon>;
+export const GroupIcon = (p: IconProps) => <Icon {...p}><circle cx="12" cy="8" r="3" /><circle cx="5" cy="10" r="2" /><circle cx="19" cy="10" r="2" /><path d="M7 19a5 5 0 0 1 10 0M2 18a3 3 0 0 1 4.5-2.6M22 18a3 3 0 0 0-4.5-2.6" /></Icon>;
+export const PageIcon = (p: IconProps) => <Icon {...p}><rect x="4" y="4" width="16" height="16" rx="2" /><path d="M8 8h3v3H8zM14 8h2M14 11h2M8 15h8" /></Icon>;
+export const NewsletterIcon = (p: IconProps) => <Icon {...p}><path d="M4 5h13v14H6a2 2 0 0 1-2-2z" /><path d="M17 9h3v8a2 2 0 0 1-2 2M8 9h5M8 12h5M8 15h3" /></Icon>;
+export const HashIcon = (p: IconProps) => <Icon {...p}><path d="M9 4 7 20M17 4l-2 16M4 9h16M3 15h16" /></Icon>;
+export const MailIcon = (p: IconProps) => <Icon {...p}><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></Icon>;
+export const SettingsIcon = (p: IconProps) => <Icon {...p}><circle cx="12" cy="12" r="3" /><path d="M12 2v3M12 19v3M4.9 4.9 7 7M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1" /></Icon>;
+// filled small triangle, LinkedIn puts one after "Anyone ▾" and the name in the composer
+export const CaretDownIcon = (p: IconProps) => <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden {...p}><path d="M3 6h10l-5 5z" /></svg>;
+export const CheckIcon = (p: IconProps) => <Icon {...p}><path d="m5 12.5 4.5 4.5L19 7.5" /></Icon>;
+export const DotIcon = (p: IconProps) => <Icon {...p}><circle cx="12" cy="12" r="4" fill="currentColor" /></Icon>;

@@ -3,7 +3,12 @@ import type { Profile } from "@/shared/api/types";
 import { fullName } from "@/shared/lib/format";
 import { Avatar } from "@/shared/ui/avatar";
 import { Card } from "@/shared/ui/card";
+import { Button } from "@/shared/ui/button";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/shared/ui/dropdown-menu";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/shared/ui/tooltip";
 import { EditProfileButton } from "./edit-profile-modal";
+import { ContactInfo } from "./contact-info";
+import { ProfileMoreMenu } from "./profile-more-menu";
 
 type Props = {
   profile: Profile;
@@ -34,15 +39,45 @@ export function ProfileHeader({ profile, isMe, actions }: Props) {
 
         <h1 className="mt-3 text-2xl font-semibold">{fullName(profile)}</h1>
         <p className="mt-0.5 text-base">{profile.headline}</p>
-        {profile.location && <p className="mt-1 text-muted-foreground">{profile.location}</p>}
+        <p className="mt-1 text-muted-foreground">
+          {profile.location && <>{profile.location} <span className="text-black/45">•</span> </>}
+          <ContactInfo profile={profile} />
+        </p>
         {isMe ? (
           <Link href="/network" className="mt-1 inline-block font-semibold text-primary hover:underline">{count}</Link>
         ) : (
           <p className="mt-1 font-semibold text-primary">{count}</p>
         )}
 
-        {actions && <div className="mt-4 flex flex-wrap gap-2">{actions}</div>}
+        <div className="mt-4 flex flex-wrap gap-2">{isMe ? <OwnActions /> : actions}</div>
       </div>
     </Card>
+  );
+}
+
+// my own profile, like LinkedIn: "Open to" (shown only), "Add profile section" that jumps to a section, "More"
+function OwnActions() {
+  return (
+    <>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <Button size="md" aria-disabled className="cursor-not-allowed">Open to</Button>
+        </TooltipTrigger>
+        <TooltipContent>Open to work: coming soon</TooltipContent>
+      </Tooltip>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button variant="outline" size="md">Add profile section</Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="start" className="w-56 rounded-lg p-0 py-1">
+          {[["Experience", "#experience"], ["Education", "#education"], ["Skills", "#skills"]].map(([label, href]) => (
+            <DropdownMenuItem key={href} asChild className="rounded-none px-4 py-2.5 text-sm font-semibold">
+              <a href={href}>{label}</a>
+            </DropdownMenuItem>
+          ))}
+        </DropdownMenuContent>
+      </DropdownMenu>
+      <ProfileMoreMenu />
+    </>
   );
 }
