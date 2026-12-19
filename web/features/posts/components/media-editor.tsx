@@ -63,7 +63,7 @@ export function MediaEditor({ imageUrl, onDone, onBack }: Props) {
 
   return (
     <>
-      <div className="flex items-center justify-between border-b px-6 py-4">
+      <div className="flex shrink-0 items-center justify-between border-b px-6 py-4">
         <DialogTitle className="text-xl font-semibold">Editor</DialogTitle>
         <DialogClose aria-label="Close" className="rounded-full p-2 text-muted-foreground hover:bg-black/8">
           <CloseIcon className="size-6" />
@@ -97,7 +97,7 @@ export function MediaEditor({ imageUrl, onDone, onBack }: Props) {
           </div>
         </div>
       ) : (
-        <div className="flex min-h-[420px] flex-1 flex-col items-center justify-center gap-3 p-6 text-center">
+        <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-3 overflow-y-auto p-6 text-center sm:min-h-[320px]">
           <EmptyPicture />
           <h3 className="mt-4 text-xl font-semibold">Select files to begin</h3>
           <p className="text-base text-muted-foreground">Share images in your post.</p>
@@ -107,7 +107,7 @@ export function MediaEditor({ imageUrl, onDone, onBack }: Props) {
 
       {error && <p className="px-6 pb-2 text-sm font-semibold text-danger" role="alert">{error}</p>}
 
-      <div className="flex justify-end gap-2 border-t px-6 py-3">
+      <div className="flex shrink-0 justify-end gap-2 border-t px-6 py-3">
         <Button variant="outline" size="md" onClick={onBack} className="text-muted-foreground ring-black/60 hover:bg-black/5">Back</Button>
         <Button size="md" onClick={() => onDone(picture)} disabled={!picture}>Next</Button>
       </div>
@@ -118,7 +118,7 @@ export function MediaEditor({ imageUrl, onDone, onBack }: Props) {
 // our own small drawing for the empty editor: a desk with a screen and a plant
 function EmptyPicture() {
   return (
-    <svg viewBox="0 0 200 140" className="w-48" aria-hidden>
+    <svg viewBox="0 0 200 140" className="w-40 shrink-0 sm:w-48" aria-hidden>
       <path d="M150 10a60 60 0 0 1 0 120H110V10z" fill="#dde6ea" />
       <rect x="70" y="30" width="60" height="40" rx="3" fill="#38434f" />
       <rect x="74" y="34" width="52" height="32" fill="#fff" />

@@ -10,7 +10,8 @@ export type UserCard = {
 };
 
 // a row of /api/users/suggestions: also how many of my connections know them
-export type Suggestion = UserCard & { mutualCount?: number };
+// requestId: a request I sent them that waits for an answer (the card says "Pending")
+export type Suggestion = UserCard & { mutualCount?: number; requestId?: number | null };
 
 // the logged-in user (/api/auth/me)
 export type Me = UserCard & { email: string };
@@ -78,11 +79,31 @@ export type Post = {
   topReactions: Reaction[];
   degree: "you" | "1st" | "2nd";
   commentsCount: number;
+  repostsCount: number;
+  // a repost shows this original inside its card
+  repostOf: { id: number; text: string; imageUrl: string; createdAt: string; author: UserCard } | null;
+  visibility: "anyone" | "connections"; // "Post to Anyone / Connections only"
+  commentsSetting: "anyone" | "connections" | "off";
+  canComment: boolean; // what commentsSetting means for me
+  followingAuthor: boolean;
   mine: boolean;
 };
 
-// /api/posts/:id/comments; mine = I wrote it, so I can delete it
-export type Comment = { id: number; postId: number; text: string; createdAt: string; author: UserCard; mine: boolean };
+// /api/posts/:id/comments; parentId = the comment a reply answers (null for a comment); mine = I wrote it, so I can delete it
+export type Comment = {
+  id: number;
+  postId: number;
+  parentId: number | null;
+  text: string;
+  createdAt: string;
+  author: UserCard;
+  likesCount: number;
+  likedByMe: boolean;
+  mine: boolean;
+};
+
+// /api/follows: who I follow and who follows me
+export type Follows = { following: UserCard[]; followers: UserCard[] };
 
 // /api/notifications (task 12). postId and post (its first 120 characters and counts) only for like and comment
 export type Notification = {

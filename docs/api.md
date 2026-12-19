@@ -86,7 +86,7 @@ Field errors: `400 { message, errors: { email: "..." } }` so the form can show e
 | GET | /users/:id | | `Profile`; 404 |
 | PUT | /users/me | `{ firstName, lastName, headline, location, about, avatarUrl, coverUrl }` | `Profile` |
 | GET | /users/search?q= | | `UserCard[]`, match in first + last name or headline, case-insensitive, without me; empty `q` → `[]` |
-| GET | /users/suggestions | | up to 5 `UserCard & { mutualCount }`, not me, no connection row with me; mutualCount = people connected to both of us |
+| GET | /users/suggestions | | up to 8 `UserCard & { mutualCount, requestId }`, not me, no connection with me yet. A request I sent and they haven't answered keeps the person in the list with `requestId` = that request (the card says "Pending"); otherwise `requestId` is null. mutualCount = people connected to both of us |
 | POST | /users/me/experience | `Experience` without id | `Profile` |
 | PUT | /users/me/experience/:expId | `Experience` without id | `Profile`; 404 |
 | DELETE | /users/me/experience/:expId | | `Profile` |
@@ -106,21 +106,33 @@ type Post = {
   myReaction: Reaction | null; // what I reacted with
   topReactions: Reaction[];    // up to 3, most used first (the icons next to the count)
   degree: "you" | "1st" | "2nd"; // "• 1st" after the author's name
+  repostsCount: number;
+  repostOf: { id: number; text: string; imageUrl: string; createdAt: string; author: UserCard } | null; // a repost: the original
+  visibility: "anyone" | "connections";          // "Post to Anyone / Connections only"
+  commentsSetting: "anyone" | "connections" | "off"; // "Comment settings"
+  canComment: boolean;      // may I comment, by commentsSetting ("off" closes comments for everyone)
+  followingAuthor: boolean; // "+ Follow" / "✓ Following" on the post
 };
 type Reaction = "like" | "celebrate" | "support" | "love" | "insightful" | "funny";
-type Comment = { id: number; postId: number; text: string; createdAt: string; author: UserCard; mine: boolean };
+type Comment = {
+  id: number; postId: number; text: string; createdAt: string; author: UserCard; mine: boolean;
+  parentId: number | null; // a reply: the top comment it belongs to (replies to replies are flattened to it)
+  likesCount: number; likedByMe: boolean;
+};
 // imageUrl is "" when the post has no image, an http(s) link, or a picture from the computer as data:image/...;base64 (up to ~2 MB; JSON body limit 5 MB). The feed shows only commentsCount; comments load when "N comments" is clicked.
 ```
 
 | Method | Path | Body | Answer |
 |---|---|---|---|
-| GET | /posts | | `Post[]` newest first |
-| POST | /posts | `{ text?, imageUrl? }` | `201 Post`; 400 "Write some text or add an image" (one of them is required; text up to 3000 characters) |
-| PUT | /posts/:id | `{ text?, imageUrl? }` | `Post` (same rules as POST; `updatedAt` changes, the web shows "• Edited"); 403 "Not your post"; 404 |
+| GET | /posts | | `Post[]` newest first; posts for "Connections only" are left out unless I'm the author or connected to them |
+| POST | /posts | `{ text?, imageUrl?, visibility?, commentsSetting? }` (defaults "anyone") | `201 Post`; 400 "Write some text or add an image" (one of them is required; text up to 3000 characters) |
+| PUT | /posts/:id | `{ text?, imageUrl?, visibility?, commentsSetting? }` | `Post` (same rules as POST; `updatedAt` changes, the web shows "• Edited"); 403 "Not your post"; 404 |
 | DELETE | /posts/:id | | `{ ok: true }`, also deletes its comments, likes and notifications (ON DELETE CASCADE); 403; 404 |
 | POST | /posts/:id/like | `{ type? }` (a `Reaction`, default "like") | `{ liked, reaction, likesCount }`. No reaction yet → adds it and notifies the author (not on my own post); the same type again → takes it back and deletes that notification; another type → switches to it (no new notification); 400 "Unknown reaction" |
+| POST | /posts/:id/repost | `{ text? }` | `201 Post` with `repostOf`. No text = plain "X reposted this"; reposting a repost points at the original |
 | GET | /posts/:id/comments | | `Comment[]` oldest first |
-| POST | /posts/:id/comments | `{ text }` | `201 Comment`; 400 if empty or over 1250 characters; notifies the author (not on my own post) |
+| POST | /posts/:id/comments | `{ text, parentId? }` | `201 Comment`; 400 if empty or over 1250 characters; 403 when the post's comment settings don't let me; notifies the author (not on my own post) |
+| POST | /posts/:id/comments/:commentId/like | | `{ liked, likesCount }`: likes the comment, or takes the like back |
 | DELETE | /posts/:id/comments/:commentId | | `{ ok: true }`; 403 "Not your comment" (only the comment's author); 404 |
 
 ### Connections (D1, 21-network)
@@ -133,10 +145,22 @@ type Connection = { id: number; status: "pending" | "accepted"; createdAt: strin
 |---|---|---|
 | GET | /connections | `Connection[]` accepted |
 | GET | /connections/requests | `Connection[]` pending where I'm the receiver |
+| GET | /connections/sent | `Connection[]` pending that I sent ("Invites sent", Withdraw) |
 | POST | /connections/:userId | `201 Connection`; 400 to yourself or if a row exists; 404 user; notifies `request` |
 | PUT | /connections/:id/accept | `Connection`; 403 if I'm not the receiver; notifies the sender `accepted` |
 | PUT | /connections/:id/decline | `Connection` with status declined; 403 |
 | DELETE | /connections/:id | `{ ok: true }`; 403 if I'm not in it. Also takes back my pending request |
+
+A request stays `pending` until the other person accepts it: a connection needs both sides.
+
+### Follows (D2, with the feed)
+
+One way, no approval (unlike a connection).
+
+| Method | Path | Answer |
+|---|---|---|
+| GET | /follows | `{ following: UserCard[], followers: UserCard[] }` newest first |
+| POST | /follows/:userId | `{ following }`: follows them, or unfollows if I already do; 400 yourself; 404 user |
 
 ### Jobs (D1, 23-jobs)
 

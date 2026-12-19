@@ -29,11 +29,12 @@ linkedin_clone/
 │     ├─ seed.js                    [both] npm run seed: drops the tables, creates and fills them again
 │     └─ routes/
 │        ├─ auth.js                 [both] /api/auth/register · login · me                          (01-auth)
-│        ├─ posts.js                [D2]   /api/posts · :id · :id/like · :id/comments               (10-feed)
+│        ├─ posts.js                [D2]   /api/posts · :id · :id/like · :id/repost · :id/comments · comments/:id/like (10-feed)
 │        ├─ conversations.js        [D2]   /api/conversations · :userId/messages                    (11-messaging)
 │        ├─ notifications.js        [D2]   /api/notifications · unread · read-all                   (12-notifications)
 │        ├─ users.js                [D1]   /api/users/:id · me · search · suggestions · experience · education · skills (20-profile, 22-search)
-│        ├─ connections.js          [D1]   /api/connections · requests · :userId · :id/accept · :id/decline (21-network)
+│        ├─ follows.js              [D2]   /api/follows · :userId (follow / unfollow)
+│        ├─ connections.js          [D1]   /api/connections · requests · sent · :userId · :id/accept · :id/decline (21-network)
 │        └─ jobs.js                 [D1]   /api/jobs · :id · :id/apply                              (23-jobs)
 └─ web/                             Next.js (App Router) on :3000
    ├─ package.json  tsconfig.json  next.config.ts  postcss.config.mjs  components.json   [both] (00-setup)
@@ -53,21 +54,21 @@ linkedin_clone/
    │     ├─ messages/page.tsx       [D2] (11-messaging) + loading.tsx   ?with=<userId> opens that chat
    │     ├─ notifications/page.tsx  [D2] (12-notifications) + loading.tsx
    │     ├─ profile/[id]/page.tsx   [D1] (20-profile) + loading.tsx (profile skeleton)
-   │     ├─ network/page.tsx        [D1] (21-network) + loading.tsx
+   │     ├─ network/page.tsx        [D1] (21-network) + loading.tsx   ?tab=connections|invitations|following|groups|events|pages|newsletters, &view=sent|followers
    │     ├─ search/page.tsx         [D1] (22-search)
    │     └─ jobs/page.tsx  jobs/[id]/page.tsx  loading.tsx  [D1] (23-jobs)
    ├─ features/
    │  ├─ auth/           [both] components/auth-form · actions.ts (login, register, logout) · session.ts (getUser, requireUser) · index.ts
-   │  ├─ posts/          [D2]   components/post-card, post-image, post-footer, create-post, composer (post window), media-editor (picture from the computer), occasion-picker, reactions (6 SVG reaction icons + picker), like-button (hover card), follow-button, edit-post-modal (••• menu: edit, delete), comment-list, comment-form, profile-mini, people-aside · actions.ts · index.ts
+   │  ├─ posts/          [D2]   components/post-card, post-image, post-footer, create-post, composer (post window), media-editor (picture from the computer), occasion-picker, reactions (6 SVG reaction icons + picker), like-button (hover card), follow-button, audience-pickers (Post to / Comment settings), repost-menu, send-dialog (send to connections), edit-post-modal (••• menu: edit, delete), comment-list (likes, replies, sort), comment-form, profile-mini, people-aside · actions.ts · index.ts
    │  ├─ messages/       [D2]   components/conversation-list, chat-window, message-bubble · actions.ts (send, load for polling) · index.ts
    │  ├─ notifications/  [D2]   components/notification-item, notification-menu (… → delete), mark-all-read, unread-badge (in the header slot via (main)/layout.tsx) · actions.ts (readAll, unreadCount, deleteNotification) · index.ts
    │  ├─ profile/        [D1]   components/profile-header, contact-info, profile-more-menu, edit-profile-modal, experience-section, education-section, skills-section, delete-button · actions.ts · index.ts
-   │  ├─ network/        [D1]   components/request-card, connection-card, people-you-may-know, connect-button · actions.ts · index.ts
+   │  ├─ network/        [D1]   components/request-card, sent-card (Withdraw), connection-card, people-you-may-know, connect-button (Connect / Pending / withdraw), network-overview · actions.ts · index.ts
    │  ├─ search/         [D1]   components/search-box, user-card · index.ts
    │  └─ jobs/           [D1]   components/job-card, job-details, job-board (list + open job), apply-modal · actions.ts · index.ts
    └─ shared/
       ├─ api/            [both] server.ts (fetch with the access cookie, ApiError, apiOrNull), tokens.ts (cookie names, tokenCookies), types.ts
-      ├─ layout/         [both] header.tsx (search slot for D1, badge slot for D2), nav-links.tsx (top on desktop, bottom bar on phones), me-menu.tsx, site-footer.tsx (LinkedIn's grey links under the right column)
+      ├─ layout/         [both] header.tsx (search slot for D1, badge slot for D2), nav-links.tsx (top on desktop, bottom bar on phones), me-menu.tsx, more-menu.tsx (More ▾), site-footer.tsx (LinkedIn's grey links under the right column)
       ├─ lib/            [both] utils.ts (cn), format.ts (timeAgo, fullName, initials)
       └─ ui/             [both] button, card (Card, CardTitle), input (Input, Textarea, Field), modal (on Dialog), avatar, badge (CountBadge, Tag), skeleton, icons, logo, tooltip-button; shadcn/ui copies: dialog, dropdown-menu, hover-card, popover, tooltip (radix-ui)
 ```

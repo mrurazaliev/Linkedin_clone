@@ -15,6 +15,10 @@ const REACTIONS = ['like', 'celebrate', 'support', 'love', 'insightful', 'funny'
 // a picture chosen on the computer comes as a data URL; about 2 MB of picture at most
 const MAX_IMAGE_LENGTH = 3_000_000;
 
+// "Post to Anyone ▾" and "Comment settings" in the post window
+const VISIBILITY = ['anyone', 'connections'];
+const COMMENTS_SETTINGS = ['anyone', 'connections', 'off'];
+
 // ---------- helpers ----------
 
 // A row from the posts table has only author_id. The card also needs the author,
@@ -35,6 +39,17 @@ async function postView(row, meId) {
   if (row.author_id === meId) degree = 'you';
   else if (await areConnected(meId, row.author_id)) degree = '1st';
 
+  const follow = await one('SELECT 1 FROM follows WHERE follower_id = $1 AND followee_id = $2', [meId, row.author_id]);
+  const reposts = await one('SELECT count(*)::int AS n FROM posts WHERE repost_of = $1', [row.id]);
+
+  // a repost shows the original inside its card: who wrote it, the text and the picture
+  let repostOf = null;
+  if (row.repost_of) {
+    const original = await one('SELECT * FROM posts WHERE id = $1', [row.repost_of]);
+    const originalAuthor = await one(`SELECT ${USER_CARD} FROM users WHERE id = $1`, [original.author_id]);
+    repostOf = { id: original.id, text: original.text, imageUrl: original.image_url, createdAt: original.created_at, author: originalAuthor };
+  }
+
   return {
     id: row.id,
     text: row.text,
@@ -48,13 +63,46 @@ async function postView(row, meId) {
     topReactions,
     degree,
     commentsCount: comments.n,
+    repostsCount: reposts.n,
+    repostOf,
+    visibility: row.visibility,
+    commentsSetting: row.comments_setting,
+    canComment: await canComment(row, meId),
+    followingAuthor: Boolean(follow),
     mine: row.author_id === meId,
   };
 }
 
+// "Comment settings": anyone, only the author's connections, or nobody
+async function canComment(row, meId) {
+  // "Off" closes comments for everyone, the author too (like LinkedIn)
+  if (row.comments_setting === 'off') return false;
+  if (row.author_id === meId) return true;
+  if (row.comments_setting === 'connections') return areConnected(meId, row.author_id);
+  return true;
+}
+
+// "Post to Connections only": the author and their connections see it, nobody else
+async function canSee(row, meId) {
+  if (row.visibility === 'anyone' || row.author_id === meId) return true;
+  return areConnected(meId, row.author_id);
+}
+
+// parentId: null for a comment, the comment's id for a reply. likes: the thumbs on the comment
 async function commentView(row, meId) {
   const author = await one(`SELECT ${USER_CARD} FROM users WHERE id = $1`, [row.author_id]);
-  return { id: row.id, postId: row.post_id, text: row.text, createdAt: row.created_at, author, mine: row.author_id === meId };
+  const likes = await q('SELECT user_id FROM comment_likes WHERE comment_id = $1', [row.id]);
+  return {
+    id: row.id,
+    postId: row.post_id,
+    parentId: row.parent_id,
+    text: row.text,
+    createdAt: row.created_at,
+    author,
+    likesCount: likes.length,
+    likedByMe: likes.some((like) => like.user_id === meId),
+    mine: row.author_id === meId,
+  };
 }
 
 async function findPost(id) {
@@ -63,35 +111,59 @@ async function findPost(id) {
   return row;
 }
 
-// text or image, at least one (docs/tz.md §3.10). Text up to 3000 characters, like LinkedIn
-function postForm(body) {
-  const form = { text: text(body.text), imageUrl: text(body.imageUrl) };
+// text or image, at least one (docs/tz.md §3.10); a repost may have neither. Text up to 3000 characters, like LinkedIn
+function postForm(body, { isRepost = false } = {}) {
+  const form = {
+    text: text(body.text),
+    imageUrl: text(body.imageUrl),
+    // missing = the defaults, so old clients and the edit form keep working
+    visibility: text(body.visibility) || 'anyone',
+    commentsSetting: text(body.commentsSetting) || 'anyone',
+  };
   const errors = {};
-  if (!form.text && !form.imageUrl) errors.text = 'Write some text or add an image';
+  if (!VISIBILITY.includes(form.visibility)) errors.visibility = 'Choose Anyone or Connections only';
+  if (!COMMENTS_SETTINGS.includes(form.commentsSetting)) errors.commentsSetting = 'Choose Anyone, Connections only or Off';
+  if (!form.text && !form.imageUrl && !isRepost) errors.text = 'Write some text or add an image';
   if (form.text.length > 3000) errors.text = 'Keep it under 3000 characters';
   // a link, or a picture uploaded from the computer (data:image/...)
   const isLink = /^https?:\/\//.test(form.imageUrl);
   const isUpload = /^data:image\/(png|jpeg|webp|gif);base64,/.test(form.imageUrl);
   if (form.imageUrl && !isLink && !isUpload) errors.imageUrl = 'Image link must start with http:// or https://';
   if (form.imageUrl.length > MAX_IMAGE_LENGTH) errors.imageUrl = 'This picture is too big. Choose one under 2 MB';
-  if (Object.keys(errors).length) throw new HttpError(400, errors.text ?? errors.imageUrl, errors);
+  if (Object.keys(errors).length) throw new HttpError(400, Object.values(errors)[0], errors);
   return form;
 }
 
 // ---------- posts ----------
 
-// everyone's posts, newest first (sorted here, not on the page)
+// everyone's posts I may see, newest first (sorted here, not on the page)
 posts.get('/', async (req, res) => {
   const rows = await q('SELECT * FROM posts ORDER BY created_at DESC');
   const list = [];
-  for (const row of rows) list.push(await postView(row, req.userId));
+  for (const row of rows) {
+    if (await canSee(row, req.userId)) list.push(await postView(row, req.userId));
+  }
   res.json(list);
 });
 
 posts.post('/', async (req, res) => {
   const form = postForm(req.body);
-  const row = await one('INSERT INTO posts (author_id, text, image_url) VALUES ($1, $2, $3) RETURNING *',
-    [req.userId, form.text, form.imageUrl]);
+  const row = await one(
+    'INSERT INTO posts (author_id, text, image_url, visibility, comments_setting) VALUES ($1, $2, $3, $4, $5) RETURNING *',
+    [req.userId, form.text, form.imageUrl, form.visibility, form.commentsSetting],
+  );
+  res.status(201).json(await postView(row, req.userId));
+});
+
+// "Repost": a new post of mine that shows the original inside it; text is my optional thoughts.
+// Reposting a repost reposts its original, like LinkedIn
+posts.post('/:id/repost', async (req, res) => {
+  const post = await findPost(req.params.id);
+  if (!(await canSee(post, req.userId))) throw new HttpError(404, 'Post not found');
+  const originalId = post.repost_of ?? post.id;
+  const thoughts = text(req.body.text);
+  if (thoughts.length > 3000) throw new HttpError(400, 'Keep it under 3000 characters', { text: 'Keep it under 3000 characters' });
+  const row = await one('INSERT INTO posts (author_id, text, repost_of) VALUES ($1, $2, $3) RETURNING *', [req.userId, thoughts, originalId]);
   res.status(201).json(await postView(row, req.userId));
 });
 
@@ -99,9 +171,12 @@ posts.post('/', async (req, res) => {
 posts.put('/:id', async (req, res) => {
   const post = await findPost(req.params.id);
   if (post.author_id !== req.userId) throw new HttpError(403, 'Not your post');
-  const form = postForm(req.body);
-  const row = await one('UPDATE posts SET text = $1, image_url = $2, updated_at = now() WHERE id = $3 RETURNING *',
-    [form.text, form.imageUrl, post.id]);
+  // a repost keeps the original inside, so it may have no text and no picture of its own
+  const form = postForm(req.body, { isRepost: Boolean(post.repost_of) });
+  const row = await one(
+    'UPDATE posts SET text = $1, image_url = $2, visibility = $3, comments_setting = $4, updated_at = now() WHERE id = $5 RETURNING *',
+    [form.text, form.imageUrl, form.visibility, form.commentsSetting, post.id],
+  );
   res.json(await postView(row, req.userId));
 });
 
@@ -154,18 +229,43 @@ posts.get('/:id/comments', async (req, res) => {
   res.json(list);
 });
 
+// a comment, or a reply when parentId is given. Checks "Comment settings" first
 posts.post('/:id/comments', async (req, res) => {
   const post = await findPost(req.params.id);
+  if (!(await canComment(post, req.userId))) {
+    throw new HttpError(403, post.comments_setting === 'off' ? 'Comments are turned off for this post' : 'Only the author\u2019s connections can comment');
+  }
   const body = text(req.body.text);
   if (!body) throw new HttpError(400, 'Write a comment first', { text: 'Write a comment first' });
   if (body.length > 1250) throw new HttpError(400, 'Keep it under 1250 characters', { text: 'Keep it under 1250 characters' });
 
+  // a reply to a reply goes under the same top comment: LinkedIn shows one level of replies
+  let parentId = null;
+  if (req.body.parentId) {
+    const parent = await one('SELECT * FROM comments WHERE id = $1 AND post_id = $2', [Number(req.body.parentId), post.id]);
+    if (!parent) throw new HttpError(404, 'Comment not found');
+    parentId = parent.parent_id ?? parent.id;
+  }
+
   const row = await transaction(async (db) => {
-    const comment = await one('INSERT INTO comments (post_id, author_id, text) VALUES ($1, $2, $3) RETURNING *', [post.id, req.userId, body], db);
+    const comment = await one('INSERT INTO comments (post_id, author_id, text, parent_id) VALUES ($1, $2, $3, $4) RETURNING *',
+      [post.id, req.userId, body, parentId], db);
     await createNotification({ userId: post.author_id, type: 'comment', fromUserId: req.userId, postId: post.id }, db);
     return comment;
   });
   res.status(201).json(await commentView(row, req.userId));
+});
+
+// like / unlike a comment: one button for both, like the post's
+posts.post('/:id/comments/:commentId/like', async (req, res) => {
+  const post = await findPost(req.params.id);
+  const id = Number(req.params.commentId);
+  const comment = Number.isInteger(id) ? await one('SELECT * FROM comments WHERE id = $1 AND post_id = $2', [id, post.id]) : null;
+  if (!comment) throw new HttpError(404, 'Comment not found');
+  const removed = await q('DELETE FROM comment_likes WHERE comment_id = $1 AND user_id = $2 RETURNING comment_id', [comment.id, req.userId]);
+  if (!removed.length) await q('INSERT INTO comment_likes (comment_id, user_id) VALUES ($1, $2)', [comment.id, req.userId]);
+  const count = await one('SELECT count(*)::int AS n FROM comment_likes WHERE comment_id = $1', [comment.id]);
+  res.json({ liked: !removed.length, likesCount: count.n });
 });
 
 // only the comment's author can delete it (there is no editing of comments)

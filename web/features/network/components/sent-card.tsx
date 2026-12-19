@@ -1,0 +1,29 @@
+"use client";
+
+import Link from "next/link";
+import type { Connection } from "@/shared/api/types";
+import { fullName, timeAgo } from "@/shared/lib/format";
+import { Avatar } from "@/shared/ui/avatar";
+import { Button } from "@/shared/ui/button";
+import { removeConnection } from "../actions";
+
+// one request I sent that waits for an answer ("Invitations → Sent"). Withdraw deletes it
+export function SentCard({ request }: { request: Connection }) {
+  const sent = timeAgo(request.createdAt);
+
+  return (
+    <li className="flex flex-wrap items-center gap-3 py-3">
+      <Link href={`/profile/${request.user.id}`} className="flex min-w-60 flex-1 items-center gap-3">
+        <Avatar user={request.user} className="size-14" />
+        <span className="min-w-0">
+          <span className="block font-semibold hover:underline">{fullName(request.user)}</span>
+          <span className="block truncate text-muted-foreground">{request.user.headline}</span>
+          <span className="block text-xs text-muted-foreground">Sent {sent === "now" ? "just now" : `${sent} ago`}</span>
+        </span>
+      </Link>
+      <form action={removeConnection.bind(null, request.id)}>
+        <Button type="submit" variant="ghost">Withdraw</Button>
+      </form>
+    </li>
+  );
+}

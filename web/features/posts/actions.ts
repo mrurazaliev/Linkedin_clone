@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { api, ApiError } from "@/shared/api/server";
-import type { Comment, FormState, Reaction } from "@/shared/api/types";
+import type { Comment, Connection, FormState, Reaction } from "@/shared/api/types";
 
 // the form's text fields as a plain object: what we send and what we show again on an error
 function formValues(formData: FormData) {
@@ -56,4 +56,44 @@ export async function addComment(postId: number, _: FormState, formData: FormDat
 export async function deleteComment(postId: number, commentId: number) {
   await api(`/api/posts/${postId}/comments/${commentId}`, { method: "DELETE" });
   revalidatePath("/feed");
+}
+
+// the thumb under a comment: like or unlike; the list keeps its own count, so no page reload
+export async function likeComment(postId: number, commentId: number) {
+  return api<{ liked: boolean; likesCount: number }>(`/api/posts/${postId}/comments/${commentId}/like`, { method: "POST" });
+}
+
+// "Repost": a new post of mine with the original inside it
+export async function repostPost(postId: number, text: string) {
+  try {
+    await api(`/api/posts/${postId}/repost`, { method: "POST", body: { text } });
+  } catch (error) {
+    if (error instanceof ApiError) return error.message;
+    throw error;
+  }
+  revalidatePath("/feed");
+  return null;
+}
+
+// "Send": the post's link (and a note) as a message to each chosen connection
+export async function sendPost(postId: number, userIds: number[], note: string) {
+  // a link inside our site; message-bubble.tsx turns it into a real link
+  const link = `/feed#post-${postId}`;
+  const text = note.trim() ? `${note.trim()}\n${link}` : link;
+  for (const userId of userIds) {
+    await api(`/api/conversations/${userId}/messages`, { method: "POST", body: { text } });
+  }
+  revalidatePath("/messages");
+}
+
+// my connections, for the Send window's list
+export async function loadConnections() {
+  return api<Connection[]>("/api/connections");
+}
+
+// "+ Follow" / "Following": answers whether I follow them now
+export async function toggleFollow(userId: number) {
+  const result = await api<{ following: boolean }>(`/api/follows/${userId}`, { method: "POST" });
+  revalidatePath("/network");
+  return result.following;
 }

@@ -1,9 +1,10 @@
 "use client";
 
 import { useOptimistic, useState, useTransition } from "react";
-import type { Post, Reaction } from "@/shared/api/types";
-import { CommentIcon, RepostIcon, SendIcon } from "@/shared/ui/icons";
-import { TooltipButton } from "@/shared/ui/tooltip-button";
+import type { Post, Reaction, UserCard } from "@/shared/api/types";
+import { CommentIcon } from "@/shared/ui/icons";
+import { RepostMenu } from "./repost-menu";
+import { SendButton } from "./send-dialog";
 import { reactPost } from "../actions";
 import { LikeButton } from "./like-button";
 import { ReactionIcon } from "./reactions";
@@ -20,7 +21,7 @@ function nextLikes(now: Likes, type: Reaction): Likes {
 
 // bottom of a card, LinkedIn 2026 style: like, comment, repost and send icons with counts on the left, the reaction icons on the right,
 // and the comments under it once opened
-export function PostFooter({ post }: { post: Post }) {
+export function PostFooter({ post, me }: { post: Post; me: UserCard }) {
   const [commentsOpen, setCommentsOpen] = useState(false);
   // useOptimistic: the icon and the number change at once; revalidatePath brings the real ones after
   const [likes, react] = useOptimistic<Likes, Reaction>(
@@ -45,9 +46,8 @@ export function PostFooter({ post }: { post: Post }) {
           <CommentIcon className="size-5" />
           {post.commentsCount > 0 && <span>{post.commentsCount}</span>}
         </button>
-        {/* not in the ТЗ yet: shown so the row looks like LinkedIn's, with a "coming soon" tooltip */}
-        <TooltipButton label="Repost (coming soon)" className={action}><RepostIcon className="size-5" /></TooltipButton>
-        <TooltipButton label="Send (coming soon)" className={action}><SendIcon className="size-5" /></TooltipButton>
+        <RepostMenu post={post} me={me} className={action} />
+        <SendButton postId={post.id} className={action} />
 
         {likes.count > 0 && (
           <span className="ml-auto flex pr-2" title={`${likes.count} reactions`}>
@@ -58,7 +58,9 @@ export function PostFooter({ post }: { post: Post }) {
         )}
       </div>
 
-      {commentsOpen && <CommentList postId={post.id} commentsCount={post.commentsCount} />}
+      {commentsOpen && (
+        <CommentList postId={post.id} commentsCount={post.commentsCount} me={me} canComment={post.canComment} commentsSetting={post.commentsSetting} />
+      )}
     </>
   );
 }

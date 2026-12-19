@@ -17,7 +17,7 @@ type Props = { onPick: (start: string) => void; onBack: () => void };
 export function OccasionPicker({ onPick, onBack }: Props) {
   return (
     <>
-      <div className="flex items-center justify-between border-b px-6 py-4">
+      <div className="flex shrink-0 items-center justify-between border-b px-6 py-4">
         <DialogTitle className="text-xl font-semibold">Choose an occasion</DialogTitle>
         <DialogClose aria-label="Close" className="rounded-full p-2 text-muted-foreground hover:bg-black/8">
           <CloseIcon className="size-6" />
@@ -36,7 +36,7 @@ export function OccasionPicker({ onPick, onBack }: Props) {
           </li>
         ))}
       </ul>
-      <div className="flex justify-end border-t px-6 py-3">
+      <div className="flex shrink-0 justify-end border-t px-6 py-3">
         <Button variant="outline" size="md" onClick={onBack}>Back</Button>
       </div>
     </>

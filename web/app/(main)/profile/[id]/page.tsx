@@ -5,7 +5,7 @@ import { ConnectButton, PeopleYouMayKnow, RequestButtons } from "@/features/netw
 import { EducationSection, ExperienceSection, ProfileHeader, ProfileMoreMenu, SkillsSection } from "@/features/profile";
 import { api, apiOrNull } from "@/shared/api/server";
 import type { Profile, UserCard } from "@/shared/api/types";
-import { Button, buttonVariants } from "@/shared/ui/button";
+import { buttonVariants } from "@/shared/ui/button";
 import { Card, CardTitle } from "@/shared/ui/card";
 import { SiteFooter } from "@/shared/layout/site-footer";
 
@@ -63,8 +63,9 @@ function ConnectionActions({ profile }: { profile: Profile }) {
       </>
     );
   }
-  let main = <ConnectButton userId={profile.id} />;
-  if (connection?.incoming) main = <RequestButtons connectionId={connection.id} />;
-  else if (connection) main = <Button size="md" variant="outline" disabled>Pending</Button>;
+  // a request I sent and they haven't answered yet: the button starts on "Pending" (click to withdraw)
+  const myRequest = connection?.status === "pending" && !connection.incoming ? connection.id : null;
+  let main = <ConnectButton userId={profile.id} requestId={myRequest} />;
+  if (connection?.status === "pending" && connection.incoming) main = <RequestButtons connectionId={connection.id} />;
   return <>{main}<ProfileMoreMenu /></>;
 }
