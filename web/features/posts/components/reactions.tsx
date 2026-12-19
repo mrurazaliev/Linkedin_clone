@@ -16,12 +16,16 @@ export function reactionInfo(type: Reaction) {
   return REACTIONS.find((r) => r.type === type) ?? REACTIONS[0];
 }
 
-// one reaction as a round icon; size from className (size-4 by the count, size-12 in the popup)
-export function ReactionIcon({ type, className }: { type: Reaction; className?: string }) {
+// one reaction as a round icon, size in px (18 by the count, 48 in the popup); the emoji fills 60 % of it
+export function ReactionIcon({ type, size = 18, className }: { type: Reaction; size?: number; className?: string }) {
   const info = reactionInfo(type);
   return (
-    <span className={cn("inline-flex size-4 shrink-0 items-center justify-center rounded-full leading-none", info.circle, className)} aria-hidden>
-      <span className="text-[0.6em]">{info.emoji}</span>
+    <span
+      className={cn("inline-flex shrink-0 items-center justify-center rounded-full leading-none", info.circle, className)}
+      style={{ width: size, height: size, fontSize: Math.round(size * 0.6) }}
+      aria-hidden
+    >
+      {info.emoji}
     </span>
   );
 }
@@ -34,7 +38,7 @@ export function ReactionPicker({ onPick }: { onPick: (type: Reaction) => void })
       {REACTIONS.map((r) => (
         <button key={r.type} type="button" role="menuitem" onClick={() => onPick(r.type)} aria-label={r.label}
           className="group relative transition-transform duration-150 hover:-translate-y-1.5 hover:scale-125 motion-reduce:transition-none">
-          <ReactionIcon type={r.type} className="size-10 text-[28px] sm:size-12 sm:text-[32px]" />
+          <ReactionIcon type={r.type} size={44} />
           <span className="pointer-events-none absolute -top-7 left-1/2 hidden -translate-x-1/2 rounded-full bg-black/75 px-2 py-0.5 text-xs whitespace-nowrap text-white group-hover:block">
             {r.label}
           </span>

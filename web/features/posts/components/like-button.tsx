@@ -37,7 +37,7 @@ export function LikeButton({ reaction, count, onReact }: Props) {
         aria-label={info ? `${info.label}, click to take it back` : "Like"}
         className={cn("flex h-10 items-center gap-1.5 rounded px-2 font-semibold text-muted-foreground hover:bg-black/8", info?.text)}
       >
-        {reaction ? <ReactionIcon type={reaction} className="size-5 text-[22px]" /> : <LikeIcon className="size-5" />}
+        {reaction ? <ReactionIcon type={reaction} size={22} /> : <LikeIcon className="size-5" />}
         {count > 0 && <span>{count}</span>}
       </button>
     </div>

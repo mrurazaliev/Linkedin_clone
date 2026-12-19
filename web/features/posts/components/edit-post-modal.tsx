@@ -1,12 +1,12 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import type { FormState, Post } from "@/shared/api/types";
 import { Button } from "@/shared/ui/button";
 import { PencilIcon, TrashIcon } from "@/shared/ui/icons";
 import { Modal } from "@/shared/ui/modal";
 import { deletePost, updatePost } from "../actions";
-import { PostForm } from "./post-form";
+import { Composer } from "./composer";
 
 // the "•••" menu on my own posts: Edit post / Delete post
 export function PostMenu({ post }: { post: Post }) {
@@ -51,19 +51,10 @@ export function PostMenu({ post }: { post: Post }) {
   );
 }
 
+// the same window as a new post, filled with this one; "Save" sends it to the API
 function EditPostModal({ post, onClose }: { post: Post; onClose: () => void }) {
-  // the action answers null when the API saved it: then the modal can close
-  const [state, formAction, pending] = useActionState(async (prev: FormState, formData: FormData) => {
-    const result = await updatePost(post.id, prev, formData);
-    if (!result) onClose();
-    return result;
-  }, null);
-
-  return (
-    <Modal title="Edit post" onClose={onClose}>
-      <PostForm action={formAction} state={state} pending={pending} submitLabel="Save" initial={post} />
-    </Modal>
-  );
+  const save = (prev: FormState, formData: FormData) => updatePost(post.id, prev, formData);
+  return <Composer me={post.author} save={save} onClose={onClose} initial={post} submitLabel="Save" />;
 }
 
 // "Delete this post?" before it's gone for good
