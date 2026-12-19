@@ -35,7 +35,7 @@ export function PeopleYouMayKnow({ people, layout = "grid" }: Props) {
             <div className="min-w-0 flex-1">
               <Link href={`/profile/${person.id}`} className="block font-semibold hover:underline">{fullName(person)}</Link>
               <p className="line-clamp-2 text-muted-foreground">{person.headline}</p>
-              <ConnectButton userId={person.id} className="mt-2 w-28" />
+              <ConnectButton userId={person.id} requestId={person.requestId} className="mt-2 w-28" />
             </div>
           </li>
         ))}
@@ -58,7 +58,7 @@ export function PeopleYouMayKnow({ people, layout = "grid" }: Props) {
             <span className="line-clamp-2 text-muted-foreground">{person.headline}</span>
             {mutualText(person.mutualCount) && <span className="mt-2 text-xs text-muted-foreground">{mutualText(person.mutualCount)}</span>}
           </Link>
-          <ConnectButton userId={person.id} className="p-3" />
+          <ConnectButton userId={person.id} requestId={person.requestId} className="p-3" />
         </li>
       ))}
     </ul>

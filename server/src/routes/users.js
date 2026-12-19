@@ -75,15 +75,22 @@ users.get('/search', async (req, res) => {
   res.json(found);
 });
 
-// people you may know: up to 5 users with no connection row with me (pending included)
+// people you may know: up to 8 users with no connection with me yet.
+// A request I sent and they haven't answered keeps the card, so it can say "Pending" (requestId = that request)
 users.get('/suggestions', async (req, res) => {
   const people = await q(
     `SELECT ${USER_CARD} FROM users u
      WHERE u.id <> $1 AND NOT EXISTS (
-       SELECT 1 FROM connections c WHERE (c.sender_id = $1 AND c.receiver_id = u.id) OR (c.sender_id = u.id AND c.receiver_id = $1))
-     ORDER BY u.id LIMIT 5`,
+       SELECT 1 FROM connections c
+       WHERE ((c.sender_id = $1 AND c.receiver_id = u.id) OR (c.sender_id = u.id AND c.receiver_id = $1))
+         AND NOT (c.sender_id = $1 AND c.status = 'pending'))
+     ORDER BY u.id LIMIT 8`,
     [req.userId],
   );
+  for (const person of people) {
+    const sent = await one("SELECT id FROM connections WHERE sender_id = $1 AND receiver_id = $2 AND status = 'pending'", [req.userId, person.id]);
+    person.requestId = sent ? sent.id : null;
+  }
   // "2 mutual connections" on the card: people connected both to me and to them
   for (const person of people) {
     const row = await one(

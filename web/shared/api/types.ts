@@ -10,7 +10,8 @@ export type UserCard = {
 };
 
 // a row of /api/users/suggestions: also how many of my connections know them
-export type Suggestion = UserCard & { mutualCount?: number };
+// requestId: a request I sent them that waits for an answer (the card says "Pending")
+export type Suggestion = UserCard & { mutualCount?: number; requestId?: number | null };
 
 // the logged-in user (/api/auth/me)
 export type Me = UserCard & { email: string };
