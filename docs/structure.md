@@ -58,18 +58,18 @@ linkedin_clone/
    │     └─ jobs/page.tsx  jobs/[id]/page.tsx  loading.tsx  [D1] (23-jobs)
    ├─ features/
    │  ├─ auth/           [both] components/auth-form · actions.ts (login, register, logout) · session.ts (getUser, requireUser) · index.ts
-   │  ├─ posts/          [D2]   components/post-card, post-image, post-footer, create-post, post-form, edit-post-modal (••• menu: edit, delete), like-button, comment-list, comment-form, profile-mini, people-aside · actions.ts · index.ts
+   │  ├─ posts/          [D2]   components/post-card, post-image, post-footer, create-post, composer (post window), media-editor (picture from the computer), occasion-picker, reactions (6 SVG reaction icons + picker), like-button (hover card), follow-button, edit-post-modal (••• menu: edit, delete), comment-list, comment-form, profile-mini, people-aside · actions.ts · index.ts
    │  ├─ messages/       [D2]   components/conversation-list, chat-window, message-bubble · actions.ts (send, load for polling) · index.ts
-   │  ├─ notifications/  [D2]   components/notification-item, mark-all-read, unread-badge (in the header slot via (main)/layout.tsx) · actions.ts (readAll, unreadCount) · index.ts
-   │  ├─ profile/        [D1]   components/profile-header, edit-profile-modal, experience-section, education-section, skills-section, delete-button · actions.ts · index.ts
+   │  ├─ notifications/  [D2]   components/notification-item, notification-menu (… → delete), mark-all-read, unread-badge (in the header slot via (main)/layout.tsx) · actions.ts (readAll, unreadCount, deleteNotification) · index.ts
+   │  ├─ profile/        [D1]   components/profile-header, contact-info, profile-more-menu, edit-profile-modal, experience-section, education-section, skills-section, delete-button · actions.ts · index.ts
    │  ├─ network/        [D1]   components/request-card, connection-card, people-you-may-know, connect-button · actions.ts · index.ts
    │  ├─ search/         [D1]   components/search-box, user-card · index.ts
    │  └─ jobs/           [D1]   components/job-card, job-details, job-board (list + open job), apply-modal · actions.ts · index.ts
    └─ shared/
       ├─ api/            [both] server.ts (fetch with the access cookie, ApiError, apiOrNull), tokens.ts (cookie names, tokenCookies), types.ts
-      ├─ layout/         [both] header.tsx (search slot for D1, badge slot for D2), nav-links.tsx (top on desktop, bottom bar on phones), me-menu.tsx
+      ├─ layout/         [both] header.tsx (search slot for D1, badge slot for D2), nav-links.tsx (top on desktop, bottom bar on phones), me-menu.tsx, site-footer.tsx (LinkedIn's grey links under the right column)
       ├─ lib/            [both] utils.ts (cn), format.ts (timeAgo, fullName, initials)
-      └─ ui/             [both] button, card (Card, CardTitle), input (Input, Textarea, Field), modal, avatar, badge (CountBadge, Tag), skeleton, icons, logo
+      └─ ui/             [both] button, card (Card, CardTitle), input (Input, Textarea, Field), modal (on Dialog), avatar, badge (CountBadge, Tag), skeleton, icons, logo, tooltip-button; shadcn/ui copies: dialog, dropdown-menu, hover-card, popover, tooltip (radix-ui)
 ```
 
 ## Where the two blocks meet

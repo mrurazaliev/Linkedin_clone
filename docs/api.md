@@ -86,7 +86,7 @@ Field errors: `400 { message, errors: { email: "..." } }` so the form can show e
 | GET | /users/:id | | `Profile`; 404 |
 | PUT | /users/me | `{ firstName, lastName, headline, location, about, avatarUrl, coverUrl }` | `Profile` |
 | GET | /users/search?q= | | `UserCard[]`, match in first + last name or headline, case-insensitive, without me; empty `q` → `[]` |
-| GET | /users/suggestions | | up to 5 `UserCard`, not me, no connection row with me |
+| GET | /users/suggestions | | up to 5 `UserCard & { mutualCount }`, not me, no connection row with me; mutualCount = people connected to both of us |
 | POST | /users/me/experience | `Experience` without id | `Profile` |
 | PUT | /users/me/experience/:expId | `Experience` without id | `Profile`; 404 |
 | DELETE | /users/me/experience/:expId | | `Profile` |
@@ -103,9 +103,13 @@ Field errors: `400 { message, errors: { email: "..." } }` so the form can show e
 type Post = {
   id: number; text: string; imageUrl: string; createdAt: string; updatedAt: string;
   author: UserCard; likesCount: number; likedByMe: boolean; commentsCount: number; mine: boolean;
+  myReaction: Reaction | null; // what I reacted with
+  topReactions: Reaction[];    // up to 3, most used first (the icons next to the count)
+  degree: "you" | "1st" | "2nd"; // "• 1st" after the author's name
 };
+type Reaction = "like" | "celebrate" | "support" | "love" | "insightful" | "funny";
 type Comment = { id: number; postId: number; text: string; createdAt: string; author: UserCard; mine: boolean };
-// imageUrl is "" when the post has no image. The feed shows only commentsCount; comments load when "N comments" is clicked.
+// imageUrl is "" when the post has no image, an http(s) link, or a picture from the computer as data:image/...;base64 (up to ~2 MB; JSON body limit 5 MB). The feed shows only commentsCount; comments load when "N comments" is clicked.
 ```
 
 | Method | Path | Body | Answer |
@@ -114,7 +118,7 @@ type Comment = { id: number; postId: number; text: string; createdAt: string; au
 | POST | /posts | `{ text?, imageUrl? }` | `201 Post`; 400 "Write some text or add an image" (one of them is required; text up to 3000 characters) |
 | PUT | /posts/:id | `{ text?, imageUrl? }` | `Post` (same rules as POST; `updatedAt` changes, the web shows "• Edited"); 403 "Not your post"; 404 |
 | DELETE | /posts/:id | | `{ ok: true }`, also deletes its comments, likes and notifications (ON DELETE CASCADE); 403; 404 |
-| POST | /posts/:id/like | | `{ liked, likesCount }`; on like notifies the author (not if it's my own post, not twice for the same post); on unlike deletes that notification |
+| POST | /posts/:id/like | `{ type? }` (a `Reaction`, default "like") | `{ liked, reaction, likesCount }`. No reaction yet → adds it and notifies the author (not on my own post); the same type again → takes it back and deletes that notification; another type → switches to it (no new notification); 400 "Unknown reaction" |
 | GET | /posts/:id/comments | | `Comment[]` oldest first |
 | POST | /posts/:id/comments | `{ text }` | `201 Comment`; 400 if empty or over 1250 characters; notifies the author (not on my own post) |
 | DELETE | /posts/:id/comments/:commentId | | `{ ok: true }`; 403 "Not your comment" (only the comment's author); 404 |
@@ -165,7 +169,8 @@ type Message = { id: number; text: string; createdAt: string; mine: boolean; rea
 
 ```ts
 type Notification = { id: number; type: "like" | "comment" | "request" | "accepted"; read: boolean; createdAt: string;
-  from: UserCard; postId?: number };
+  from: UserCard; postId?: number;
+  post?: { text: string; likesCount: number; commentsCount: number } }; // like and comment only: the first 120 characters
 ```
 
 | Method | Path | Answer |
@@ -173,3 +178,4 @@ type Notification = { id: number; type: "like" | "comment" | "request" | "accept
 | GET | /notifications | `{ items: Notification[], unread: number }` newest first |
 | GET | /notifications/unread | `{ unread: number }` only the number, for the header badge (polled every 10 s) |
 | PUT | /notifications/read-all | `{ unread: 0 }` |
+| DELETE | /notifications/:id | `{ unread }` after deleting one of mine; 404 "Notification not found" |
