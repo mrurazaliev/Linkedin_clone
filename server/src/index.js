@@ -17,7 +17,8 @@ const webOrigins = (process.env.WEB_ORIGIN ?? 'http://localhost:3000').split(','
 
 const app = express();
 app.use(cors({ origin: webOrigins }));
-app.use(express.json());
+// 5 MB, not the default 100 KB: a post can carry a picture uploaded from the computer
+app.use(express.json({ limit: '5mb' }));
 
 app.get('/api/health', (req, res) => res.json({ ok: true }));
 app.use('/api/auth', auth);

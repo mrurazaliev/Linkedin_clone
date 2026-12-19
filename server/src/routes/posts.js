@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { one, q, transaction } from '../db.js';
+import { areConnected, one, q, transaction } from '../db.js';
 import { requireAuth, USER_CARD } from '../auth.js';
 import { HttpError } from '../http.js';
 import { createNotification } from '../notify.js';
@@ -9,14 +9,32 @@ posts.use(requireAuth);
 
 const text = (value) => String(value ?? '').trim();
 
+// LinkedIn's six reactions, in the order of the popup over the Like button
+const REACTIONS = ['like', 'celebrate', 'support', 'love', 'insightful', 'funny'];
+
+// a picture chosen on the computer comes as a data URL; about 2 MB of picture at most
+const MAX_IMAGE_LENGTH = 3_000_000;
+
 // ---------- helpers ----------
 
 // A row from the posts table has only author_id. The card also needs the author,
 // the counts and "did I like it / is it mine", so we load them with a few small queries.
 async function postView(row, meId) {
   const author = await one(`SELECT ${USER_CARD} FROM users WHERE id = $1`, [row.author_id]);
-  const likes = await q('SELECT user_id FROM post_likes WHERE post_id = $1', [row.id]);
+  const likes = await q('SELECT user_id, type FROM post_likes WHERE post_id = $1', [row.id]);
   const comments = await one('SELECT count(*)::int AS n FROM comments WHERE post_id = $1', [row.id]);
+  const myLike = likes.find((like) => like.user_id === meId);
+
+  // the up to 3 icons next to the count: the most used reactions first
+  const counts = {};
+  for (const like of likes) counts[like.type] = (counts[like.type] ?? 0) + 1;
+  const topReactions = Object.keys(counts).sort((a, b) => counts[b] - counts[a]).slice(0, 3);
+
+  // "• You", "• 1st" (connected) or "• 2nd" after the author's name
+  let degree = '2nd';
+  if (row.author_id === meId) degree = 'you';
+  else if (await areConnected(meId, row.author_id)) degree = '1st';
+
   return {
     id: row.id,
     text: row.text,
@@ -25,7 +43,10 @@ async function postView(row, meId) {
     updatedAt: row.updated_at,
     author,
     likesCount: likes.length,
-    likedByMe: likes.some((like) => like.user_id === meId),
+    likedByMe: Boolean(myLike),
+    myReaction: myLike ? myLike.type : null,
+    topReactions,
+    degree,
     commentsCount: comments.n,
     mine: row.author_id === meId,
   };
@@ -48,7 +69,11 @@ function postForm(body) {
   const errors = {};
   if (!form.text && !form.imageUrl) errors.text = 'Write some text or add an image';
   if (form.text.length > 3000) errors.text = 'Keep it under 3000 characters';
-  if (form.imageUrl && !/^https?:\/\//.test(form.imageUrl)) errors.imageUrl = 'Image link must start with http:// or https://';
+  // a link, or a picture uploaded from the computer (data:image/...)
+  const isLink = /^https?:\/\//.test(form.imageUrl);
+  const isUpload = /^data:image\/(png|jpeg|webp|gif);base64,/.test(form.imageUrl);
+  if (form.imageUrl && !isLink && !isUpload) errors.imageUrl = 'Image link must start with http:// or https://';
+  if (form.imageUrl.length > MAX_IMAGE_LENGTH) errors.imageUrl = 'This picture is too big. Choose one under 2 MB';
   if (Object.keys(errors).length) throw new HttpError(400, errors.text ?? errors.imageUrl, errors);
   return form;
 }
@@ -90,23 +115,32 @@ posts.delete('/:id', async (req, res) => {
 
 // ---------- likes ----------
 
-// one button for both: liked -> unliked, not liked -> liked.
+// one button for all reactions. body.type is the reaction (default 'like').
+// Not reacted yet -> add it; the same reaction again -> take it back; another one -> switch to it.
 // The like and its notification change together in one transaction.
 posts.post('/:id/like', async (req, res) => {
   const post = await findPost(req.params.id);
-  const liked = await transaction(async (db) => {
-    // try to remove my like first; if there was none, this is a new like
-    const removed = await q('DELETE FROM post_likes WHERE post_id = $1 AND user_id = $2 RETURNING post_id', [post.id, req.userId], db);
-    if (removed.length) {
+  const type = req.body?.type ?? 'like';
+  if (!REACTIONS.includes(type)) throw new HttpError(400, 'Unknown reaction');
+
+  const reaction = await transaction(async (db) => {
+    const old = await one('SELECT type FROM post_likes WHERE post_id = $1 AND user_id = $2', [post.id, req.userId], db);
+    if (old && old.type === type) {
+      await q('DELETE FROM post_likes WHERE post_id = $1 AND user_id = $2', [post.id, req.userId], db);
       await q("DELETE FROM notifications WHERE type = 'like' AND post_id = $1 AND from_user_id = $2", [post.id, req.userId], db);
-      return false;
+      return null;
     }
-    await q('INSERT INTO post_likes (post_id, user_id) VALUES ($1, $2)', [post.id, req.userId], db);
+    if (old) {
+      // only the reaction changes; the author already got a notification for the first one
+      await q('UPDATE post_likes SET type = $3 WHERE post_id = $1 AND user_id = $2', [post.id, req.userId, type], db);
+      return type;
+    }
+    await q('INSERT INTO post_likes (post_id, user_id, type) VALUES ($1, $2, $3)', [post.id, req.userId, type], db);
     await createNotification({ userId: post.author_id, type: 'like', fromUserId: req.userId, postId: post.id }, db);
-    return true;
+    return type;
   });
   const count = await one('SELECT count(*)::int AS n FROM post_likes WHERE post_id = $1', [post.id]);
-  res.json({ liked, likesCount: count.n });
+  res.json({ liked: reaction !== null, reaction, likesCount: count.n });
 });
 
 // ---------- comments ----------
