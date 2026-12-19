@@ -21,17 +21,13 @@ type Step = "post" | "media" | "occasion" | Extra["kind"];
 
 type Props = {
   me: UserCard;
-  // createPost, or updatePost for one post: null = saved
   save: (prev: FormState, formData: FormData) => Promise<FormState>;
   onClose: () => void;
-  // when editing: the post as it is now
   initial?: { text: string; imageUrl: string; visibility?: Visibility; commentsSetting?: CommentsSetting };
-  startWith?: Step; // "Photo" on the Start a post card opens the media editor first
+  startWith?: Step;
   submitLabel?: string;
 };
 
-// LinkedIn's post window: me on top, a big text box, the tools row, "Post" at the bottom right.
-// It has three screens: the post itself, the media editor and "Choose an occasion"
 export function Composer({ me, save, onClose, initial, startWith = "post", submitLabel = "Post" }: Props) {
   const t = useT();
   const [step, setStep] = useState<Step>(startWith);
@@ -40,7 +36,6 @@ export function Composer({ me, save, onClose, initial, startWith = "post", submi
   const [moreTools, setMoreTools] = useState(false);
   const [visibility, setVisibility] = useState<Visibility>(initial?.visibility ?? "anyone");
   const [commentsSetting, setCommentsSetting] = useState<CommentsSetting>(initial?.commentsSetting ?? "anyone");
-  // an event, job, poll or document; a post has one of them or a picture, so choosing one removes the other
   const [extra, setExtra] = useState<Extra | null>(null);
   const editing = Boolean(initial);
 
@@ -51,7 +46,6 @@ export function Composer({ me, save, onClose, initial, startWith = "post", submi
   }, null);
 
   const empty = !text.trim() && !imageUrl && !extra;
-  // the API names the field that is wrong; any of them is shown above the Post button
   const error = state?.errors ? Object.values(state.errors)[0] : state?.message;
 
   function chooseExtra(next: Extra) {
@@ -61,7 +55,6 @@ export function Composer({ me, save, onClose, initial, startWith = "post", submi
   }
 
   return (
-    // shadcn/ui Dialog: Esc, click outside, focus trap. Full screen on phones, 744 px wide from sm:
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent
         showCloseButton={false}
@@ -101,7 +94,6 @@ export function Composer({ me, save, onClose, initial, startWith = "post", submi
               <div className="min-w-0 flex-1">
                 <DialogTitle className="flex items-center gap-1 text-xl font-semibold">{fullName(me)} <CaretDownIcon className="size-4" /></DialogTitle>
                 <DialogDescription className="sr-only">Create a post</DialogDescription>
-                {/* who sees the post and who may comment: the API keeps both and the feed follows them */}
                 <div className="mt-1 flex flex-wrap gap-2 text-sm font-semibold">
                   <VisibilityPicker value={visibility} onChange={setVisibility} />
                   <CommentsPicker value={commentsSetting} onChange={setCommentsSetting} />
@@ -125,7 +117,6 @@ export function Composer({ me, save, onClose, initial, startWith = "post", submi
               />
               {imageUrl && (
                 <div className="relative mb-3">
-                  {/* eslint-disable-next-line @next/next/no-img-element -- a data URL or any host */}
                   <img src={imageUrl} alt="" className="max-h-[360px] w-full rounded-lg bg-muted object-contain" />
                   <div className="absolute top-2 right-2 flex gap-2">
                     <button type="button" onClick={() => setStep("media")} aria-label="Edit picture" className="rounded-full bg-black/60 p-2 text-white hover:bg-black/80">
@@ -140,11 +131,9 @@ export function Composer({ me, save, onClose, initial, startWith = "post", submi
               {extra && <ExtraPreview extra={extra} onEdit={() => setStep(extra.kind)} onRemove={() => setExtra(null)} />}
             </div>
 
-            {/* the tools row: two icons and "+", which opens the rest; "×" folds it back */}
             <div className="flex items-center gap-1 px-4 py-3 text-muted-foreground">
               <Tool label="Add media" onClick={() => setStep("media")}><ImageIcon /></Tool>
               <Tool label="Celebrate an occasion" onClick={() => setStep("occasion")}><CelebrateIcon /></Tool>
-              {/* editing a post changes its text and picture only, so these four are for new posts */}
               {moreTools && !editing && (
                 <>
                   <Tool label="Create an event" onClick={() => setStep("event")}><CalendarIcon /></Tool>
@@ -173,7 +162,6 @@ export function Composer({ me, save, onClose, initial, startWith = "post", submi
   );
 }
 
-// one round icon in the tools row; without onClick a "coming soon" tool
 function Tool({ label, onClick, children }: { label: string; onClick?: () => void; children: React.ReactNode }) {
   return (
     <TooltipButton label={label} onClick={onClick} className="flex size-12 items-center justify-center [&>svg]:size-6">

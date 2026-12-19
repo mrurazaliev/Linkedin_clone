@@ -14,8 +14,6 @@ export const metadata = { title: "Settings" };
 
 type Props = { searchParams: Promise<{ section?: string }> };
 
-// LinkedIn's Settings: the sections on the left, the open one on the right.
-// /settings (or ?section=language): Account preferences → Language; ?section=security: Sign in & security
 export default async function SettingsPage({ searchParams }: Props) {
   const section = (await searchParams).section === "security" ? "security" : "preferences";
   const [me, lang, t] = await Promise.all([requireUser(), getLang(), getT()]);

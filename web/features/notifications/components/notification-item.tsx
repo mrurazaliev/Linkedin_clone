@@ -15,15 +15,12 @@ const TEXT = {
   accepted: "accepted your invitation to connect",
 };
 
-// where a click goes: likes and comments to the feed, a request to the invitations, an accept to their profile
 function linkFor(item: Notification) {
   if (item.type === "request") return "/network";
   if (item.type === "accepted") return `/profile/${item.from.id}`;
   return "/feed";
 }
 
-// one row like LinkedIn's: blue dot and light blue background while new, photo,
-// "Aziz Karimov commented on your post: “Started a…”", "3 reactions • 2 comments", time and "…" on the right
 export async function NotificationItem({ item }: { item: Notification }) {
   const lang = await getLang();
   const t = (text: string) => translate(lang, text);

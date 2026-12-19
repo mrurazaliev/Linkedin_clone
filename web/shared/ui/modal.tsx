@@ -4,8 +4,6 @@ import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } fr
 import { CloseIcon } from "./icons";
 import { cn } from "@/shared/lib/utils";
 
-// LinkedIn's modal on top of shadcn/ui's Dialog: title bar with ×, body p-6.
-// Dialog gives Esc, click outside, focus trap and the fade for free. className: a wider modal (sm:max-w-3xl)
 type Props = { title: string; onClose: () => void; children: React.ReactNode; className?: string };
 
 export function Modal({ title, onClose, children, className }: Props) {

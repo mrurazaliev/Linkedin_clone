@@ -12,7 +12,6 @@ import { APP_NAME } from "@/shared/lib/brand";
 import { getT } from "@/shared/lib/i18n-server";
 import { ArrowRightIcon } from "@/shared/ui/icons";
 
-// LinkedIn's filter pills. We have no job alerts or @mentions yet, so those two are always empty
 const FILTERS = [
   { key: "all", label: "All" },
   { key: "jobs", label: "Jobs" },
@@ -26,7 +25,6 @@ function filterItems(items: Notification[], filter: string) {
   return items;
 }
 
-// LinkedIn notifications: my card · filters and the list · an ad and the footer. One column on phones
 export default async function NotificationsPage({ searchParams }: { searchParams: Promise<{ filter?: string }> }) {
   const t = await getT();
   const { filter = "all" } = await searchParams;
@@ -41,7 +39,6 @@ export default async function NotificationsPage({ searchParams }: { searchParams
     <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[225px_minmax(0,555px)_300px] lg:justify-center">
       <aside className="hidden space-y-2 lg:sticky lg:top-[68px] lg:block">
         <ProfileMini me={profile} />
-        {/* a real link: the notification settings live on the Settings page */}
         <Link href="/settings" className="flex items-center justify-between rounded-lg bg-card px-4 py-4 text-base font-semibold ring-1 ring-border hover:bg-black/5">
           {t("Manage notifications")} <ChevronRightIcon className="size-5" />
         </Link>

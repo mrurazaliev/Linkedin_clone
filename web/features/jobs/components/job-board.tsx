@@ -13,15 +13,13 @@ import { countText } from "@/shared/lib/i18n";
 import { ChevronLeftIcon } from "@/shared/ui/icons";
 
 type Props = {
-  jobs: Job[]; // already filtered
-  selected: Job | null; // the job on the right
-  // which half a phone shows: the list on /jobs, the job on /jobs/[id]. Wide screens show both
+  jobs: Job[];
+  selected: Job | null;
   view: "list" | "details";
   search: JobSearch;
-  companies: string[]; // for the Company filter
+  companies: string[];
 };
 
-// LinkedIn's job search: the search bar and filter pills on top, "N results", then the list on the left and the chosen job on the right
 export async function JobBoard({ jobs, selected, view, search, companies }: Props) {
   const t = await getT();
   const hrefs = Object.fromEntries(jobs.map((job) => [job.id, searchHref(search, {}, `/jobs/${job.id}`)]));

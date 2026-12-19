@@ -3,11 +3,9 @@ import { one, q } from '../db.js';
 import { requireAuth, USER_CARD } from '../auth.js';
 import { HttpError } from '../http.js';
 
-// "Follow": one way, no approval. A connection needs both people to agree; a follow only needs me
 export const follows = Router();
 follows.use(requireAuth);
 
-// who I follow and who follows me (the "Following & followers" page), newest first
 follows.get('/', async (req, res) => {
   const following = await q(
     `SELECT ${USER_CARD} FROM users JOIN follows f ON f.followee_id = users.id WHERE f.follower_id = $1 ORDER BY f.created_at DESC`,
@@ -20,7 +18,6 @@ follows.get('/', async (req, res) => {
   res.json({ following, followers });
 });
 
-// one button for both: not following -> follow, following -> unfollow
 follows.post('/:userId', async (req, res) => {
   const otherId = Number(req.params.userId);
   if (otherId === req.userId) throw new HttpError(400, 'You can’t follow yourself');

@@ -1,4 +1,3 @@
-// our own simple line icons (24×24), coloured by the text colour around them
 type IconProps = React.SVGProps<SVGSVGElement>;
 
 function Icon({ children, ...props }: IconProps) {
@@ -30,7 +29,6 @@ export const GlobeIcon = (p: IconProps) => <Icon {...p}><circle cx="12" cy="12" 
 export const ImageIcon = (p: IconProps) => <Icon {...p}><rect x="3" y="4" width="18" height="16" rx="2" /><circle cx="9" cy="9.5" r="1.8" /><path d="m3 17 5-5 4 4 3-3 6 6" /></Icon>;
 export const VideoIcon = (p: IconProps) => <Icon {...p}><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m10 9 5 3-5 3z" /></Icon>;
 export const ArticleIcon = (p: IconProps) => <Icon {...p}><rect x="4" y="3" width="16" height="18" rx="2" /><path d="M8 8h8M8 12h8M8 16h5" /></Icon>;
-// a badge with a speech line: "Celebrate an occasion"
 export const CelebrateIcon = (p: IconProps) => <Icon {...p}><path d="M12 3l2.1 1.6 2.6-.2.8 2.5 2.2 1.4-.9 2.5.9 2.5-2.2 1.4-.8 2.5-2.6-.2L12 21l-2.1-1.6-2.6.2-.8-2.5-2.2-1.4.9-2.5-.9-2.5 2.2-1.4.8-2.5 2.6.2z" /><path d="M9 10.5h6M9 13.5h4" /></Icon>;
 export const CalendarIcon = (p: IconProps) => <Icon {...p}><rect x="4" y="5" width="16" height="15" rx="2" /><path d="M4 10h16M8 3v4M16 3v4" /></Icon>;
 export const PollIcon = (p: IconProps) => <Icon {...p}><rect x="4" y="4" width="16" height="16" rx="2" /><path d="M9 16v-4M12 16V8M15 16v-6" /></Icon>;
@@ -50,13 +48,11 @@ export const NewsletterIcon = (p: IconProps) => <Icon {...p}><path d="M4 5h13v14
 export const HashIcon = (p: IconProps) => <Icon {...p}><path d="M9 4 7 20M17 4l-2 16M4 9h16M3 15h16" /></Icon>;
 export const MailIcon = (p: IconProps) => <Icon {...p}><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></Icon>;
 export const SettingsIcon = (p: IconProps) => <Icon {...p}><circle cx="12" cy="12" r="3" /><path d="M12 2v3M12 19v3M4.9 4.9 7 7M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1" /></Icon>;
-// filled small triangle, LinkedIn puts one after "Anyone ▾" and the name in the composer
 export const CaretDownIcon = (p: IconProps) => <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden {...p}><path d="M3 6h10l-5 5z" /></svg>;
 export const CheckIcon = (p: IconProps) => <Icon {...p}><path d="m5 12.5 4.5 4.5L19 7.5" /></Icon>;
 export const DotIcon = (p: IconProps) => <Icon {...p}><circle cx="12" cy="12" r="4" fill="currentColor" /></Icon>;
 export const CommentOffIcon = (p: IconProps) => <Icon {...p}><path d="M4 5h16v11h-7l-5 4v-4H4z" /><path d="M3 3l18 18" /></Icon>;
 
-// filled versions of the header icons: LinkedIn shows the active page's icon solid
 function Solid({ children, ...props }: IconProps) {
   return <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden {...props}>{children}</svg>;
 }
@@ -81,7 +77,6 @@ export const BriefcaseArt = (p: IconProps) => (
     <rect x="35" y="29" width="10" height="8" rx="1.5" fill="#fff" />
   </svg>
 );
-// the jobs search's city box, the job page's apply form (resume upload) and its Share button
 export const PinIcon = (p: IconProps) => <Icon {...p}><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></Icon>;
 export const UploadIcon = (p: IconProps) => <Icon {...p}><path d="M12 15V4M7 9l5-5 5 5" /><path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4" /></Icon>;
 export const ShareIcon = (p: IconProps) => <Icon {...p}><circle cx="18" cy="5.5" r="2.5" /><circle cx="6" cy="12" r="2.5" /><circle cx="18" cy="18.5" r="2.5" /><path d="m8.2 10.8 7.6-4.1M8.2 13.2l7.6 4.1" /></Icon>;

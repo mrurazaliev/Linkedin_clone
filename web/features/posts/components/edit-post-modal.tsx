@@ -9,7 +9,6 @@ import { Modal } from "@/shared/ui/modal";
 import { deletePost, updatePost } from "../actions";
 import { Composer } from "./composer";
 
-// the "•••" menu on my own posts (shadcn/ui DropdownMenu): Edit post / Delete post
 export function PostMenu({ post }: { post: Post }) {
   const [modal, setModal] = useState<"edit" | "delete" | null>(null);
 
@@ -34,13 +33,11 @@ export function PostMenu({ post }: { post: Post }) {
   );
 }
 
-// the same window as a new post, filled with this one; "Save" sends it to the API
 function EditPostModal({ post, onClose }: { post: Post; onClose: () => void }) {
   const save = (prev: FormState, formData: FormData) => updatePost(post.id, prev, formData);
   return <Composer me={post.author} save={save} onClose={onClose} initial={post} submitLabel="Save" />;
 }
 
-// "Delete this post?" before it's gone for good
 function DeletePostModal({ postId, onClose }: { postId: number; onClose: () => void }) {
   const [pending, startTransition] = useTransition();
 

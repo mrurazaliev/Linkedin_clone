@@ -19,20 +19,18 @@ type Sort = "relevant" | "recent";
 
 type Props = {
   postId: number;
-  commentsCount: number; // when it changes (a comment added or deleted), the list loads again
+  commentsCount: number;
   me: UserCard;
   canComment: boolean;
   commentsSetting: "anyone" | "connections" | "off";
 };
 
-// "Most relevant": most liked first, then oldest. "Most recent": newest first
 function sorted(list: Comment[], sort: Sort) {
   const copy = [...list];
   if (sort === "recent") return copy.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   return copy.sort((a, b) => b.likesCount - a.likesCount || a.createdAt.localeCompare(b.createdAt));
 }
 
-// opens under a card: my comment box, "Most relevant ▾", then the comments with their replies under them
 export function CommentList({ postId, commentsCount, me, canComment, commentsSetting }: Props) {
   const t = useT();
   const [comments, setComments] = useState<Comment[] | null>(null);
@@ -54,12 +52,10 @@ export function CommentList({ postId, commentsCount, me, canComment, commentsSet
   }, [refresh, commentsCount]);
 
   async function onDelete(commentId: number) {
-    // its replies go too (ON DELETE CASCADE on the server)
     setComments((list) => list?.filter((c) => c.id !== commentId && c.parentId !== commentId) ?? null);
     await deleteComment(postId, commentId);
   }
 
-  // the number moves at once; the server's answer then puts in the real one
   async function onLike(comment: Comment) {
     const flip = (c: Comment) =>
       c.id === comment.id ? { ...c, likedByMe: !c.likedByMe, likesCount: c.likesCount + (c.likedByMe ? -1 : 1) } : c;
@@ -110,7 +106,6 @@ export function CommentList({ postId, commentsCount, me, canComment, commentsSet
         <div key={comment.id}>
           <CommentItem comment={comment} onLike={onLike} onDelete={onDelete} onReply={canComment ? setReplyTo : undefined} />
           {(repliesOf(comment.id).length > 0 || replyTo?.id === comment.id || replyTo?.parentId === comment.id) && (
-            // replies sit under the comment, after a thin line, like LinkedIn
             <div className="mt-2 ml-5 space-y-3 border-l-2 border-black/10 pl-6">
               {repliesOf(comment.id).map((reply) => (
                 <CommentItem key={reply.id} comment={reply} small onLike={onLike} onDelete={onDelete} onReply={canComment ? setReplyTo : undefined} />
@@ -135,13 +130,12 @@ export function CommentList({ postId, commentsCount, me, canComment, commentsSet
 
 type ItemProps = {
   comment: Comment;
-  small?: boolean; // a reply: smaller photo
+  small?: boolean;
   onLike: (comment: Comment) => void;
   onDelete: (id: number) => void;
-  onReply?: (comment: Comment) => void; // missing when I may not comment
+  onReply?: (comment: Comment) => void;
 };
 
-// one comment: photo, name, "19h · headline", "…" menu, the text, then 👍 count and reply, and the like icon on the right
 function CommentItem({ comment, small, onLike, onDelete, onReply }: ItemProps) {
   const t = useT();
   return (

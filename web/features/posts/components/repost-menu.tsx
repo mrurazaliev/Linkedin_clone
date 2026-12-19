@@ -11,7 +11,6 @@ import { Modal } from "@/shared/ui/modal";
 import { repostPost, undoRepost } from "../actions";
 import { useT } from "@/shared/lib/i18n-client";
 
-// LinkedIn's Repost button: a menu with "Repost with your thoughts" (a window with a text box) and "Repost" (at once)
 export function RepostMenu({ post, me, className }: { post: Post; me: UserCard; className: string }) {
   const t = useT();
   const [writing, setWriting] = useState(false);
@@ -35,7 +34,6 @@ export function RepostMenu({ post, me, className }: { post: Post; me: UserCard; 
   return (
     <>
       <DropdownMenu>
-        {/* a "Connections only" post can't be reposted: the button stays, greyed out, and says why */}
         <DropdownMenuTrigger aria-label={t("Repost")} className={className} disabled={pending || !post.canRepost}
           title={post.canRepost ? undefined : t("Only public posts can be reposted")}>
           <RepostIcon className="size-5" />

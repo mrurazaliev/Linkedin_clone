@@ -1,17 +1,11 @@
 import bcrypt from 'bcryptjs';
 
-// sample data for the database (npm run seed). Every seed user's password: password123
-// Times are counted back from now, so the feed always shows "2h", "1d"... instead of old dates.
-
 const HOUR = 60 * 60 * 1000;
 const ago = (hours) => new Date(Date.now() - hours * HOUR).toISOString();
-// the sample pictures live in the site itself (web/public/seed/), so the demo doesn't depend on other websites
 const avatar = (n) => `/seed/avatar-${n}.jpg`;
 const cover = (name) => `/seed/cover-${name}.jpg`;
 const image = (name) => `/seed/post-${name}.jpg`;
 
-// the sample users' password: password123 on your computer. On the real site (NODE_ENV=production)
-// it must come from SEED_PASSWORD in .env, so the public README password doesn't open the demo accounts
 export function seedPassword() {
   const password = process.env.SEED_PASSWORD ?? '';
   if (password.length >= 8) return password;
@@ -129,7 +123,6 @@ export function seedData() {
     { id: 10, postId: 12, authorId: 2, text: 'Downloaded it, very clean.', createdAt: ago(100) },
   ];
 
-  // accepted pairs can message each other; 5 → 1 and 6 → 2 are waiting in "Incoming requests"
   const connections = [
     { id: 1, senderId: 1, receiverId: 2, status: 'accepted', createdAt: ago(24 * 30) },
     { id: 2, senderId: 3, receiverId: 1, status: 'accepted', createdAt: ago(24 * 20) },
@@ -139,7 +132,6 @@ export function seedData() {
     { id: 6, senderId: 6, receiverId: 2, status: 'pending', createdAt: ago(9) },
   ];
 
-  // employmentType: full-time | part-time | contract | internship; level: internship | entry | associate | mid-senior
   const job = (id, title, company, location, type, hours, description, requirements, employmentType = 'full-time', level = 'entry') =>
     ({ id, title, company, location, type, employmentType, level, description, requirements, createdAt: ago(hours) });
 
@@ -176,7 +168,6 @@ export function seedData() {
       ['Recruiting experience', 'Know tech roles', 'Russian and English'], 'full-time', 'mid-senior'),
   ];
 
-  // only between accepted connections
   const messages = [
     { id: 1, senderId: 2, receiverId: 1, text: 'Hi! Ready for tomorrow?', read: true, createdAt: ago(10) },
     { id: 2, senderId: 1, receiverId: 2, text: 'Yes! I take feed, messages and notifications.', read: true, createdAt: ago(9.9) },
@@ -198,7 +189,6 @@ export function seedData() {
     { id: 5, userId: 2, type: 'like', fromUserId: 1, postId: 4, read: true, createdAt: ago(11.5) },
   ];
 
-    // applications by other people (Ibrohim, id 1, has none, so he can apply anywhere)
   const applications = [
     { jobId: 1, userId: 2 }, { jobId: 1, userId: 3 }, { jobId: 1, userId: 6 },
     { jobId: 3, userId: 2 }, { jobId: 4, userId: 3 }, { jobId: 4, userId: 5 }, { jobId: 6, userId: 6 },

@@ -6,8 +6,6 @@ import { CloseIcon } from "./icons";
 import { Combobox } from "./combobox";
 import { useT } from "@/shared/lib/i18n-client";
 
-// a text box that turns each entry into a removable chip (Enter or the Add button); at most 5.
-// The chips go to the server as several hidden fields with the same name
 export function ChipInput({ label, name, chips, setChips, items, placeholder }: {
   label: string; name: string; chips: string[]; setChips: (list: string[]) => void; items: string[]; placeholder: string;
 }) {

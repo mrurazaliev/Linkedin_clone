@@ -13,7 +13,6 @@ import { applyToJob } from "../actions";
 
 type Props = { jobId: number; jobTitle: string; name: string; email: string; applied: boolean };
 
-// "Apply for this job" on the job page opens the apply modal; once applied it is a disabled "Applied ✓"
 export function ApplyButton({ jobId, jobTitle, name, email, applied }: Props) {
   const t = useT();
   const [open, setOpen] = useState(false);
@@ -30,16 +29,12 @@ export function ApplyButton({ jobId, jobTitle, name, email, applied }: Props) {
 }
 
 type Resume = { url: string; name: string };
-const RESUME_TYPES = /\.(pdf|docx?)$/i; // the same rule as the API
+const RESUME_TYPES = /\.(pdf|docx?)$/i;
 
 type ModalProps = Omit<Props, "applied"> & { onClose: () => void };
 
-// the job's title on top with ×; name and phone, e-mail and the CV file side by side, "Why should we hire you?",
-// then Send on the right. Name and e-mail come from my profile. The CV goes to the API as a data URL in a hidden field.
-// When it is sent the modal closes and the page comes back with "Applied" and my application
 function ApplyModal({ jobId, jobTitle, name, email, onClose }: ModalProps) {
   const t = useT();
-  // null from the action = sent: close
   const [state, formAction, pending] = useActionState(async (prev: FormState, formData: FormData) => {
     const result = await applyToJob(jobId, prev, formData);
     if (!result) onClose();
@@ -83,7 +78,6 @@ function ApplyModal({ jobId, jobTitle, name, email, onClose }: ModalProps) {
               aria-invalid={Boolean(errors.email)} className="h-12" />
           </Labeled>
 
-          {/* "Upload | CV / Portfolio": one box, the left part picks the file, the right part shows its name */}
           <div className="space-y-1">
             <p className="text-sm font-semibold">{t("Upload your CV")}</p>
             <input type="hidden" name="resumeUrl" value={resume?.url ?? ""} />
@@ -127,7 +121,6 @@ function ApplyModal({ jobId, jobTitle, name, email, onClose }: ModalProps) {
   );
 }
 
-// label on top, the field, the error under it
 function Labeled({ label, error, children }: { label: string; error?: string; children: React.ReactNode }) {
   return (
     <label className="block space-y-1">

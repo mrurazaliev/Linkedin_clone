@@ -9,9 +9,6 @@ export const metadata = { title: "My Network" };
 
 type Props = { searchParams: Promise<{ tab?: string; view?: string }> };
 
-// LinkedIn's /mynetwork: "Network overview" on the left; on the right the view picked there
-// (?tab=connections | invitations | following | groups | events | pages | newsletters), or by default
-// invitations + people you may know
 export default async function NetworkPage({ searchParams }: Props) {
   const { tab = "grow", view } = await searchParams;
   const [requests, sent, suggestions, connections, follows] = await Promise.all([

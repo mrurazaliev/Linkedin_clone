@@ -12,13 +12,11 @@ import { TimeAgo } from "@/shared/ui/time-ago";
 
 type Props = {
   jobs: Job[];
-  hrefs: Record<number, string>; // each job's link, with the search kept
+  hrefs: Record<number, string>;
   selectedId?: number;
-  alertKey: string; // the search the "Get job alerts" switch belongs to
+  alertKey: string;
 };
 
-// the left column: jobs with × to hide one (until the page reloads, "Undo" brings it back),
-// and LinkedIn's blue "Get job alerts for this search" bar stuck to the bottom
 export function JobList({ jobs, hrefs, selectedId, alertKey }: Props) {
   const [hidden, setHidden] = useState<number[]>([]);
 
@@ -50,7 +48,6 @@ export function JobList({ jobs, hrefs, selectedId, alertKey }: Props) {
 
 const KEY = "linkup.jobAlerts";
 
-// the switch only remembers itself in this browser: we send no e-mails
 function AlertBar({ alertKey }: { alertKey: string }) {
   const [on, setOn] = useState(false);
   useEffect(() => {
@@ -76,7 +73,6 @@ function AlertBar({ alertKey }: { alertKey: string }) {
   );
 }
 
-// one row of the jobs list. href keeps the search; `active` = the job open on the right (wide screens)
 function JobCard({ job, href, active = false }: { job: Job; href: string; active?: boolean }) {
   const t = useT();
   return (

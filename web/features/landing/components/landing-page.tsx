@@ -6,16 +6,12 @@ import { ArticleIcon, ChevronRightIcon, JobsIcon, NetworkIcon } from "@/shared/u
 import { LanguageForm } from "@/features/settings";
 import { HeroPreview, JobRowPreview, LearnPreview, PeoplePreview, PeopleStrip } from "./landing-previews";
 
-// the pills under "Explore collaborative articles" and "Find the right job"; a guest goes on to join
 const TOPICS = ["Career", "Productivity", "Finance", "Soft skills", "Project management", "Education", "Technology", "Leadership", "E-commerce"];
 const JOB_SEARCHES = ["Engineering", "Business development", "Finance", "Administrative assistant", "Retail", "Customer service", "Operations", "Information technology", "Marketing", "Human resources"];
 const WHO_FOR = ["Find a coworker or classmate", "Find a new job", "Find a course or training"];
 
-// the pill links: outlined, grey, rounded like LinkedIn's
 const pill = "rounded-full px-4 py-2 font-semibold text-black/75 ring-1 ring-black/60 ring-inset transition-colors hover:bg-black/5 hover:text-black hover:ring-2";
 
-// The front page for guests, laid out like LinkedIn's: a header with sign in and join,
-// a big welcome with pieces of the real site next to it, then short sections that each lead to "Join now"
 export async function LandingPage() {
   const t = await getT();
   const lang = await getLang();
@@ -26,7 +22,6 @@ export async function LandingPage() {
         <Link href="/" className="mr-auto flex items-center gap-2 text-xl font-bold text-primary">
           <Logo /> <span className="hidden sm:inline">{APP_NAME}</span>
         </Link>
-        {/* the three sections below, LinkedIn's "Articles · People · Jobs" */}
         <nav className="hidden items-center md:flex" aria-label={t("Explore")}>
           {[
             { href: "#content", label: "Articles", Icon: ArticleIcon },
@@ -44,7 +39,6 @@ export async function LandingPage() {
       </header>
 
       <main>
-        {/* the welcome */}
         <section className="mx-auto grid max-w-[1128px] grid-cols-[minmax(0,1fr)] items-center gap-8 px-4 pt-6 pb-12 md:grid-cols-2 md:pt-14">
           <div>
             <h1 className="max-w-[560px] text-[34px] leading-[1.15] font-extralight text-[#526a6e] md:text-[56px]">
@@ -78,7 +72,6 @@ export async function LandingPage() {
           <JobRowPreview t={t} />
         </Band>
 
-        {/* "Post your job" band */}
         <section className="bg-[#f1ece5] px-4 py-14 text-center">
           <h2 className="text-[28px] leading-tight font-light text-[#b24020] md:text-[32px]">{t("Post your job for millions of people to see")}</h2>
           <Link href="/register" className="mt-5 inline-block rounded-full px-6 py-2.5 text-base font-semibold text-primary ring-1 ring-primary ring-inset hover:bg-primary-soft hover:ring-2">
@@ -99,7 +92,6 @@ export async function LandingPage() {
           </div>
         </section>
 
-        {/* who it is for: three rows that look like LinkedIn's grey buttons */}
         <section className="bg-[#f3f2f0] px-4 py-16">
           <div className="mx-auto grid max-w-[1128px] grid-cols-[minmax(0,1fr)] gap-8 md:grid-cols-2">
             <div>
@@ -118,7 +110,6 @@ export async function LandingPage() {
           </div>
         </section>
 
-        {/* "Join your colleagues": the people already here, then the button */}
         <section className="mx-auto max-w-[1128px] px-4 py-16">
           <h2 className="max-w-[560px] text-[32px] leading-tight font-light text-black/90 md:text-[40px]">{t("Join your colleagues, classmates, and friends on Linkup.")}</h2>
           <div className="mt-6"><PeopleStrip t={t} /></div>
@@ -131,7 +122,6 @@ export async function LandingPage() {
           <span className="flex items-center gap-1.5 font-semibold text-foreground"><Logo className="size-5 rounded-sm text-[10px]" /> {APP_NAME} © {new Date().getFullYear()}</span>
           <Link href="/login" className="hover:text-primary hover:underline">{t("Sign in")}</Link>
           <Link href="/register" className="hover:text-primary hover:underline">{t("Join now")}</Link>
-          {/* guests can pick the language too: the same cookie as Settings → Language */}
           <div className="ml-auto w-56"><LanguageForm lang={lang} compact /></div>
         </div>
       </footer>
@@ -139,7 +129,6 @@ export async function LandingPage() {
   );
 }
 
-// one section: title (and text) on the left, the pills on the right; grey or white background
 function Band({ id, title, text, white = false, children }: { id: string; title: string; text?: string; white?: boolean; children: React.ReactNode }) {
   return (
     <section id={id} className={white ? "bg-white px-4 py-14" : "bg-[#f3f2f0] px-4 py-14"}>

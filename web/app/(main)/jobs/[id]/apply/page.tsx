@@ -8,8 +8,6 @@ type Props = { params: Promise<{ id: string }>; searchParams: Promise<JobSearch>
 
 export const metadata = { title: "Apply for a job" };
 
-// /jobs/3/apply?q=react…: everything about one job and the apply form (contacts + resume file),
-// like a company's careers page. "Back to results" keeps the search from the address
 export default async function JobApplyPage({ params, searchParams }: Props) {
   const [{ id }, search] = await Promise.all([params, searchParams]);
   const me = await requireUser();

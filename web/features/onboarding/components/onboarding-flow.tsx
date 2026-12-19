@@ -16,17 +16,13 @@ import { saveJobPreferences, saveRecentRole } from "../actions";
 import { FIELDS_OF_STUDY, JOB_TITLES, SCHOOLS } from "../suggestions";
 import { JobPreferencesFields } from "./job-preferences-fields";
 
-// LinkedIn's first-time setup after "Agree & Join", in two steps with a progress bar on top:
-// 1. your most recent job (or school, with "I'm a student"), 2. the jobs you'd like (titles, cities, remote).
 export function OnboardingFlow({ firstName }: { firstName: string }) {
   const t = useT();
   const [step, setStep] = useState<1 | 2>(1);
-  // step 1 is saved once; coming back with the arrow and pressing Continue again doesn't add it twice
   const [roleSaved, setRoleSaved] = useState(false);
 
   return (
     <div>
-      {/* progress: half after step 1, full on step 2 */}
       <div className="mb-6 h-1 overflow-hidden rounded-full bg-black/10" role="progressbar" aria-valuemin={1} aria-valuemax={2} aria-valuenow={step}>
         <div className={cn("h-full rounded-full bg-primary transition-[width] duration-300", step === 1 ? "w-1/2" : "w-full")} />
       </div>
@@ -37,7 +33,6 @@ export function OnboardingFlow({ firstName }: { firstName: string }) {
         </button>
       )}
 
-      {/* both steps stay on the page (one hidden), so going back and forth keeps what was typed */}
       <div hidden={step !== 1}>
         <RoleStep firstName={firstName} saved={roleSaved} onDone={() => { setRoleSaved(true); setStep(2); }} />
       </div>
@@ -47,8 +42,6 @@ export function OnboardingFlow({ firstName }: { firstName: string }) {
     </div>
   );
 }
-
-// ---------- step 1 ----------
 
 function RoleStep({ firstName, saved, onDone }: { firstName: string; saved: boolean; onDone: () => void }) {
   const t = useT();
@@ -75,7 +68,6 @@ function RoleStep({ firstName, saved, onDone }: { firstName: string; saved: bool
         </p>
       </div>
 
-      {/* "I'm a student": a switch, like LinkedIn's */}
       <div className="flex items-center justify-between gap-3 rounded-lg border border-black/10 bg-muted/60 px-4 py-3">
         <label htmlFor="onboarding-student" className="cursor-pointer font-semibold">{t("I’m a student")}</label>
         <Switch id="onboarding-student" name="student" checked={student} onCheckedChange={setStudent} />
@@ -115,7 +107,6 @@ function RoleStep({ firstName, saved, onDone }: { firstName: string; saved: bool
   );
 }
 
-// a year from a list (shadcn Select); it sends its value with the form under `name`
 function YearSelect({ name, from, to, value }: { name: string; from: number; to: number; value: string }) {
   const years = [];
   for (let y = to; y >= from; y--) years.push(String(y));
@@ -129,13 +120,10 @@ function YearSelect({ name, from, to, value }: { name: string; from: number; to:
   );
 }
 
-// a text box with suggestions (school, field, job title); keeps its own text and sends it under `name`
 function SuggestInput({ name, items, defaultValue, placeholder, invalid }: { name: string; items: string[]; defaultValue?: string; placeholder?: string; invalid: boolean }) {
   const [value, setValue] = useState(defaultValue ?? "");
   return <Combobox name={name} value={value} onValueChange={setValue} items={items} placeholder={placeholder} aria-invalid={invalid} />;
 }
-
-// ---------- step 2 ----------
 
 function PreferencesStep() {
   const t = useT();

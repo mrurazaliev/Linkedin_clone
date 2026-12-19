@@ -6,7 +6,6 @@ import { Card } from "@/shared/ui/card";
 import { ClockIcon } from "@/shared/ui/icons";
 import { useT } from "@/shared/lib/i18n-client";
 
-// LinkedIn's "Recent job searches". Kept in this browser only (localStorage): they are just shortcuts
 const KEY = "linkup.recentJobSearches";
 
 function read(): string[] {
@@ -17,7 +16,6 @@ function read(): string[] {
   }
 }
 
-// call on the results page: puts this search first, keeps the last 5
 export function RememberSearch({ q }: { q: string }) {
   useEffect(() => {
     const words = q.trim();

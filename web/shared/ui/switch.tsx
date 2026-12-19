@@ -1,4 +1,3 @@
-// shadcn/ui Switch (new-york-v4) on radix-ui, LinkedIn green when on; sends "on" under `name` when on
 "use client";
 
 import { Switch as SwitchPrimitive } from "radix-ui";

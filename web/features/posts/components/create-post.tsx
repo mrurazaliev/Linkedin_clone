@@ -9,11 +9,8 @@ import { createPost } from "../actions";
 import { Composer } from "./composer";
 import { useT } from "@/shared/lib/i18n-client";
 
-// LinkedIn's "Start a post" card: a round fake input that opens the post window,
-// and Video · Photo · Write article under it
 export function CreatePost({ me }: { me: Me }) {
   const t = useT();
-  // null = closed; "media" opens the window on its picture screen
   const [open, setOpen] = useState<"post" | "media" | null>(null);
 
   const tool = "flex h-12 flex-1 items-center justify-center gap-2 rounded px-2 font-semibold text-muted-foreground hover:bg-black/8";

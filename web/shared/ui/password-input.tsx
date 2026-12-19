@@ -5,7 +5,6 @@ import { useT } from "@/shared/lib/i18n-client";
 import { Input } from "./input";
 import { EyeIcon, EyeOffIcon } from "./icons";
 
-// a password box with an eye button on the right: click it to see what you typed, click again to hide it
 export function PasswordInput(props: Omit<React.ComponentProps<"input">, "type">) {
   const t = useT();
   const [visible, setVisible] = useState(false);

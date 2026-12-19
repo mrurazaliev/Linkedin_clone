@@ -5,7 +5,6 @@ import { DialogClose, DialogTitle } from "@/shared/ui/dialog";
 import { ArrowRightIcon, CloseIcon } from "@/shared/ui/icons";
 import { useT } from "@/shared/lib/i18n-client";
 
-// the five occasions of LinkedIn's "Celebrate an occasion"; start = the first line it puts into the post
 const OCCASIONS = [
   { title: "Launching a project", hint: "Share a new achievement related to a project.", start: "I'm happy to share that we launched a new project: " },
   { title: "Work anniversary", hint: "Celebrate a work milestone.", start: "Today I celebrate another year at " },
@@ -16,7 +15,6 @@ const OCCASIONS = [
 
 type Props = { onPick: (start: string) => void; onBack: () => void };
 
-// "Choose an occasion": a list with arrows; a pick goes back to the post with its first words typed in
 export function OccasionPicker({ onPick, onBack }: Props) {
   const t = useT();
   return (

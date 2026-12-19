@@ -11,9 +11,6 @@ import { getLang, getT } from "@/shared/lib/i18n-server";
 import { countText } from "@/shared/lib/i18n";
 import { TimeAgo } from "@/shared/ui/time-ago";
 
-// the right side of /jobs (or the whole page on a phone), like LinkedIn: company with "…", title,
-// "Dushanbe · 4d ago · 16 people clicked apply", the pills, Apply and Save, then the description.
-// Apply (and the title) open the job's own page, pageHref, with everything about it and the apply form
 export async function JobDetails({ job, pageHref }: { job: Job; pageHref: string }) {
   const t = await getT();
   return (

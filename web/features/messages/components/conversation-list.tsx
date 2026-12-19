@@ -13,8 +13,6 @@ import { loadConversations } from "../actions";
 import { useT } from "@/shared/lib/i18n-client";
 import { TimeAgo } from "@/shared/ui/time-ago";
 
-// the pills under the search, like LinkedIn's. "Other" and InMail are chats with people I'm not connected to;
-// Jobs are chats with recruiters (their headline says HR, recruiter or hiring)
 type FilterName = "focused" | "other" | "jobs" | "unread" | "connections" | "inmail" | "starred";
 const FILTERS: Record<FilterName, { label: string; keep: (chat: Conversation, activeId?: number) => boolean }> = {
   focused: { label: "Focused", keep: () => true },
@@ -27,19 +25,16 @@ const FILTERS: Record<FilterName, { label: string; keep: (chat: Conversation, ac
 };
 
 type Props = {
-  initial: Conversation[]; // loaded by the page on the server
-  activeId?: number; // the open chat
+  initial: Conversation[];
+  activeId?: number;
 };
 
-// left column like LinkedIn's: "Messaging", "Search messages" and compose in one row, the filter pills,
-// then one row per person, newest last message first. Refreshes every 5 seconds
 export function ConversationList({ initial, activeId }: Props) {
   const t = useT();
   const [list, setList] = useState(initial);
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<FilterName>("focused");
 
-  // the page sends a fresh list after navigation (another chat opened)
   useEffect(() => setList(initial), [initial]);
 
   useEffect(() => {
@@ -48,13 +43,11 @@ export function ConversationList({ initial, activeId }: Props) {
       try {
         setList(await loadConversations());
       } catch {
-        // keep the old list; the next tick tries again
       }
     }, 5000);
     return () => clearInterval(timer);
   }, []);
 
-  // search by name, then the filter pill; both only filter what is already loaded
   const query = search.trim().toLowerCase();
   const shown = list.filter((chat) => fullName(chat.user).toLowerCase().includes(query) && FILTERS[filter].keep(chat, activeId));
 
@@ -63,7 +56,6 @@ export function ConversationList({ initial, activeId }: Props) {
   return (
     <>
       <div className="sticky top-0 z-10 bg-card">
-        {/* LinkedIn: title, search and the two buttons in one row */}
         <div className="flex items-center gap-2 border-b px-3 py-2">
           <h1 className="text-base font-semibold">{t("Messaging")}</h1>
           <label className="ml-1 flex h-[34px] min-w-0 flex-1 items-center gap-2 rounded bg-input px-3 text-muted-foreground">
@@ -71,7 +63,6 @@ export function ConversationList({ initial, activeId }: Props) {
             <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder={t("Search messages")}
               aria-label={t("Search messages")} className="min-w-0 flex-1 bg-transparent text-foreground outline-none placeholder:text-muted-foreground" />
           </label>
-          {/* a new message starts from a connection: My Network → Connections → Message */}
           <Tooltip>
             <TooltipTrigger asChild>
               <Link href="/network?tab=connections" aria-label="Compose a new message" className="rounded-full p-2 text-muted-foreground hover:bg-black/8">
@@ -81,7 +72,6 @@ export function ConversationList({ initial, activeId }: Props) {
             <TooltipContent>Compose a new message</TooltipContent>
           </Tooltip>
         </div>
-        {/* the pills scroll sideways; no scrollbar, and the right edge fades so it is clear there are more */}
         <div className="no-scrollbar flex gap-2 overflow-x-auto border-b px-3 py-2 [mask-image:linear-gradient(to_right,black_85%,transparent)]">
           <DropdownMenu>
             <DropdownMenuTrigger className={cn(pill, "flex items-center gap-1", (filter === "focused" || filter === "other") && on)}>
@@ -107,7 +97,6 @@ export function ConversationList({ initial, activeId }: Props) {
 
       <ul>
         {shown.map(({ user, lastMessage, unread, starred }) => {
-          // the open chat marks messages read, so it never shows as new
           const count = user.id === activeId ? 0 : unread;
           return (
             <li key={user.id}>
@@ -129,7 +118,6 @@ export function ConversationList({ initial, activeId }: Props) {
                     <p className={cn("truncate text-muted-foreground", count > 0 && "font-semibold text-foreground")}>
                       {lastMessage.mine && "You: "}{lastMessage.text}
                     </p>
-                    {/* LinkedIn marks a chat with new messages by a blue dot, the number is for screen readers */}
                     {count > 0 && <span className="ml-auto size-2.5 shrink-0 rounded-full bg-primary" aria-label={`${count} unread`} />}
                   </div>
                 </div>

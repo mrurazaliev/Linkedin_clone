@@ -14,14 +14,11 @@ import { TimeAgo } from "@/shared/ui/time-ago";
 
 type Props = {
   job: Job;
-  me: Profile & { email: string }; // fills the form's name and e-mail
-  application: JobApplication | null; // mine, when I already applied
-  search: JobSearch; // the search I came from, for "Back to results"
+  me: Profile & { email: string };
+  application: JobApplication | null;
+  search: JobSearch;
 };
 
-// a job's own page, like a company's careers site: "‹ Back to results" and Share, the big title,
-// the description with a card of facts next to it. "Apply for this job" opens the apply modal; after that,
-// "Your application" under the description shows what I sent
 export async function JobPage({ job, me, application, search }: Props) {
   const t = await getT();
   const backHref = hasSearch(search) ? searchHref(search) : "/jobs?all=1";
@@ -108,7 +105,6 @@ function Fact({ label, value }: { label: string; value: string }) {
   );
 }
 
-// after applying: what I sent (the resume by its name; the file stays with the company)
 async function Sent({ application }: { application: JobApplication }) {
   const t = await getT();
   const sentOn = new Date(application.createdAt).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });

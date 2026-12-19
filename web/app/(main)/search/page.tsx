@@ -20,8 +20,6 @@ const TYPES = [
   { name: "jobs", label: "Jobs" },
 ];
 
-// /search?q=dev&type=people|posts|jobs, like LinkedIn: pills on top to pick what to search, then the results.
-// People: the API matches the name or the headline. Posts and jobs: their text, filtered here
 export default async function SearchPage({ searchParams }: Props) {
   const params = await searchParams;
   const query = (params.q ?? "").trim();
@@ -39,7 +37,6 @@ export default async function SearchPage({ searchParams }: Props) {
   const words = query.toLowerCase();
   let results: React.ReactNode;
   if (type === "posts") {
-    // the newest 50 posts I may see (the API gives at most 50 at once)
     const posts = (await api<FeedPage>("/api/posts?limit=50")).posts.filter((post) => post.text.toLowerCase().includes(words));
     results = <PostResults posts={posts} query={query} />;
   } else if (type === "jobs") {
@@ -65,8 +62,6 @@ export default async function SearchPage({ searchParams }: Props) {
   );
 }
 
-// people get the button LinkedIn shows: Message (connected), Accept on their profile (they asked me),
-// Pending (I asked them, click to withdraw) or + Connect
 async function PeopleResults({ query }: { query: string }) {
   const t = await getT();
   const [people, connections, sent, requests] = await Promise.all([

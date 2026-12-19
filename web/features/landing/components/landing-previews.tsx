@@ -1,9 +1,6 @@
-/* eslint-disable @next/next/no-img-element -- small local seed photos, no next/image config */
 import { CheckIcon, CommentIcon, JobsIcon, LikeIcon, PinIcon, RepostIcon, SendIcon } from "@/shared/ui/icons";
 import { cn } from "@/shared/lib/utils";
 
-// The landing page's pictures are small pieces of the real site (a post, a job, people cards)
-// with the sample people's photos: they show what Linkup looks like instead of drawn cartoons.
 type T = (text: string) => string;
 
 const PEOPLE = {
@@ -21,7 +18,6 @@ function Photo({ src, className }: { src: string; className?: string }) {
   return <img src={src} alt="" className={cn("shrink-0 rounded-full object-cover", className)} />;
 }
 
-// the welcome: a post from the feed, a job over its corner and a "new connection" note
 export function HeroPreview({ t }: { t: T }) {
   const { madina, aziz } = PEOPLE;
   return (
@@ -49,7 +45,6 @@ export function HeroPreview({ t }: { t: T }) {
         </div>
       </div>
 
-      {/* the job, over the post's lower right corner */}
       <div className={cn(card, "absolute right-0 bottom-0 w-[220px] p-3 sm:w-[260px] sm:p-4")}>
         <div className="flex gap-3">
           <span className="flex size-11 shrink-0 items-center justify-center rounded-md bg-[#0a66c2] text-sm font-bold text-white">SD</span>
@@ -62,7 +57,6 @@ export function HeroPreview({ t }: { t: T }) {
         <span className="mt-3 flex h-8 items-center justify-center rounded-full bg-primary text-sm font-semibold text-white">{t("Apply")}</span>
       </div>
 
-      {/* the note, over the post's top left corner */}
       <div className={cn(card, "absolute top-0 -left-1 flex items-center gap-2 rounded-full py-1.5 pr-4 pl-1.5 sm:-left-4")}>
         <Photo src={aziz.photo} className="size-8" />
         <span className="text-xs"><b className="font-semibold">Aziz</b> {t("accepted your invitation")}</span>
@@ -72,7 +66,6 @@ export function HeroPreview({ t }: { t: T }) {
   );
 }
 
-// "Connect with people who can help": three people cards like on My Network
 export function PeoplePreview({ t }: { t: T }) {
   return (
     <div aria-hidden className="grid grid-cols-[repeat(3,minmax(0,1fr))] gap-2 select-none">
@@ -89,7 +82,6 @@ export function PeoplePreview({ t }: { t: T }) {
   );
 }
 
-// "Learn the skills you need": a post with a photo, someone sharing what they learned
 export function LearnPreview({ t }: { t: T }) {
   const { rustam } = PEOPLE;
   return (
@@ -106,7 +98,6 @@ export function LearnPreview({ t }: { t: T }) {
   );
 }
 
-// "Join your colleagues": the people already here, as a row of photos
 export function PeopleStrip({ t }: { t: T }) {
   const people = Object.values(PEOPLE);
   return (
@@ -121,7 +112,6 @@ export function PeopleStrip({ t }: { t: T }) {
   );
 }
 
-// a job search row for "Find the right job": what a result looks like
 export function JobRowPreview({ t }: { t: T }) {
   return (
     <div aria-hidden className="mt-6 hidden items-center gap-3 rounded-lg bg-white p-3 ring-1 ring-black/10 select-none md:flex">

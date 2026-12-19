@@ -13,19 +13,15 @@ import { useT } from "@/shared/lib/i18n-client";
 
 type Likes = { reaction: Reaction | null; count: number; top: Reaction[] };
 
-// what a click does to the numbers, before the API answers: same reaction = take back, other = switch, none = add
 function nextLikes(now: Likes, type: Reaction): Likes {
   if (now.reaction === type) return { reaction: null, count: now.count - 1, top: now.top };
   const top = now.top.includes(type) ? now.top : [type, ...now.top].slice(0, 3);
   return { reaction: type, count: now.reaction ? now.count : now.count + 1, top };
 }
 
-// bottom of a card, LinkedIn 2026 style: like, comment, repost and send icons with counts on the left, the reaction icons on the right,
-// and the comments under it once opened
 export function PostFooter({ post, me }: { post: Post; me: UserCard }) {
   const t = useT();
   const [commentsOpen, setCommentsOpen] = useState(false);
-  // useOptimistic: the icon and the number change at once; revalidatePath brings the real ones after
   const [likes, react] = useOptimistic<Likes, Reaction>(
     { reaction: post.myReaction, count: post.likesCount, top: post.topReactions },
     nextLikes,

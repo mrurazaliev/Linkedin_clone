@@ -5,8 +5,6 @@ import { CheckIcon, PlusIcon } from "@/shared/ui/icons";
 import { toggleFollow } from "../actions";
 import { useT } from "@/shared/lib/i18n-client";
 
-// the blue "+ Follow" at the top right of a stranger's post: one click follows (no approval needed,
-// unlike Connect). "✓ Following" after it; a second click unfollows
 export function FollowButton({ userId, following }: { userId: number; following: boolean }) {
   const t = useT();
   const [now, setNow] = useState(following);

@@ -15,13 +15,11 @@ import { countText, translate, type Lang } from "@/shared/lib/i18n";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-// "2024-09" -> "Sep 2024" (by hand, so the server and the browser print the same)
 function monthLabel(value: string) {
   const [year, month] = value.split("-");
   return `${MONTHS[Number(month) - 1] ?? ""} ${year}`.trim();
 }
 
-// how long, LinkedIn style: "1 yr 9 mos", "4 mos". Both months count, so Mar–May is 3 mos
 function duration(lang: Lang, from: string, to: string | null) {
   const [fromYear, fromMonth] = from.split("-").map(Number);
   const end = to ? to.split("-").map(Number) : [new Date().getFullYear(), new Date().getMonth() + 1];
@@ -34,12 +32,10 @@ function duration(lang: Lang, from: string, to: string | null) {
   return parts.join(" ");
 }
 
-// "Mar 2024 – Present · 1 yr 10 mos"; null = "Present" (still working there)
 function period(item: Experience, lang: Lang) {
   return `${monthLabel(item.from)} – ${item.to ? monthLabel(item.to) : translate(lang, "Present")} · ${duration(lang, item.from, item.to)}`;
 }
 
-// "editing" is the position in the modal: "new" for the add form, or the one being changed
 export function ExperienceSection({ items, isMe }: { items: Experience[]; isMe: boolean }) {
   const t = useT();
   const lang = useLang();

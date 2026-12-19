@@ -10,15 +10,9 @@ import {
 export const posts = Router();
 posts.use(requireAuth);
 
-// LinkedIn's six reactions, in the order of the popup over the Like button
 const REACTIONS = ['like', 'celebrate', 'support', 'love', 'insightful', 'funny'];
 
-// how many posts the feed gets at once; the page asks for the next ones while you scroll
 const PAGE_SIZE = 10;
-
-// ---------- helpers ----------
-
-// The post window's extra tools. Each returns null when the post doesn't have it.
 
 function eventView(row) {
   if (!row.event_title) return null;
@@ -31,7 +25,6 @@ async function jobView(row) {
   return job ?? null;
 }
 
-// the answers with their vote counts, my vote, and whether the poll has ended
 async function pollView(row, meId) {
   if (!row.poll_question) return null;
   const options = await q('SELECT id, text FROM poll_options WHERE post_id = $1 ORDER BY id', [row.id]);
@@ -60,33 +53,25 @@ async function extras(row, meId) {
   return { event: eventView(row), job: await jobView(row), poll: await pollView(row, meId), document: documentView(row) };
 }
 
-// A row from the posts table has only author_id. The card also needs the author,
-// the counts and "did I like it / is it mine", so we load them with a few small queries.
 async function postView(row, meId) {
   const author = await one(`SELECT ${USER_CARD} FROM users WHERE id = $1`, [row.author_id]);
   const likes = await q('SELECT user_id, type FROM post_likes WHERE post_id = $1', [row.id]);
   const comments = await one('SELECT count(*)::int AS n FROM comments WHERE post_id = $1', [row.id]);
   const myLike = likes.find((like) => like.user_id === meId);
 
-  // the up to 3 icons next to the count: the most used reactions first
   const counts = {};
   for (const like of likes) counts[like.type] = (counts[like.type] ?? 0) + 1;
   const topReactions = Object.keys(counts).sort((a, b) => counts[b] - counts[a]).slice(0, 3);
 
-  // "• You", "• 1st" (connected) or "• 2nd" after the author's name
   let degree = '2nd';
   if (row.author_id === meId) degree = 'you';
   else if (await areConnected(meId, row.author_id)) degree = '1st';
 
   const follow = await one('SELECT 1 FROM follows WHERE follower_id = $1 AND followee_id = $2', [meId, row.author_id]);
-  // a repost card counts the reposts of its original, so both cards show the same number
   const originalId = row.repost_of ?? row.id;
   const reposts = await one('SELECT count(*)::int AS n FROM posts WHERE repost_of = $1', [originalId]);
-  // my quick repost (no text) of the original: the menu then offers "Undo repost"
   const myRepost = await one("SELECT id FROM posts WHERE repost_of = $1 AND author_id = $2 AND text = ''", [originalId, meId]);
 
-  // a repost shows the original inside its card: who wrote it, the text and the picture
-  // If the original is "Connections only" and I'm not one of them, I see the repost without it
   let repostOf = null;
   const original = row.repost_of ? await one('SELECT * FROM posts WHERE id = $1', [row.repost_of]) : null;
   if (original && await canSee(original, meId)) {
@@ -116,27 +101,22 @@ async function postView(row, meId) {
     canComment: await canComment(row, meId),
     followingAuthor: Boolean(follow),
     mine: row.author_id === meId,
-    // only public posts can be reposted (POST /:id/repost says the same)
     canRepost: (original ?? row).visibility === 'anyone',
   };
 }
 
-// "Comment settings": anyone, only the author's connections, or nobody
 async function canComment(row, meId) {
-  // "Off" closes comments for everyone, the author too (like LinkedIn)
   if (row.comments_setting === 'off') return false;
   if (row.author_id === meId) return true;
   if (row.comments_setting === 'connections') return areConnected(meId, row.author_id);
   return true;
 }
 
-// "Post to Connections only": the author and their connections see it, nobody else
 async function canSee(row, meId) {
   if (row.visibility === 'anyone' || row.author_id === meId) return true;
   return areConnected(meId, row.author_id);
 }
 
-// parentId: null for a comment, the comment's id for a reply. likes: the thumbs on the comment
 async function commentView(row, meId) {
   const author = await one(`SELECT ${USER_CARD} FROM users WHERE id = $1`, [row.author_id]);
   const likes = await q('SELECT user_id FROM comment_likes WHERE comment_id = $1', [row.id]);
@@ -153,8 +133,6 @@ async function commentView(row, meId) {
   };
 }
 
-// a post I may see, or 404. "Connections only" posts of strangers answer 404 too, as if they didn't exist:
-// someone who can't see a post can't like it, comment on it or read its comments either
 async function findPost(id, meId) {
   const postId = Number(id);
   const row = Number.isInteger(postId) && postId > 0 && postId < 2 ** 31
@@ -163,8 +141,6 @@ async function findPost(id, meId) {
   return row;
 }
 
-// text or image, at least one (docs/tz.md §3.10); a repost or a post with an event, job, poll or document
-// may have neither. The rules for each field are in schemas.js
 function postForm(body, { isRepost = false } = {}) {
   const form = validate(postSchema, body);
   if (!form.text && !form.imageUrl && !isRepost) {
@@ -173,7 +149,6 @@ function postForm(body, { isRepost = false } = {}) {
   return form;
 }
 
-// what the post window adds besides text and picture: kind = 'event' | 'job' | 'poll' | 'document' | ''
 function extraForm(body) {
   const kind = String(body.kind ?? '').trim();
   if (kind === 'event') {
@@ -200,23 +175,15 @@ function extraForm(body) {
   return { kind };
 }
 
-// ---------- posts ----------
-
-// the same rule as canSee, as SQL for a posts row called `alias`; $1 is my id
 function visibleTo(alias) {
   return `(${alias}.visibility = 'anyone' OR ${alias}.author_id = $1
     OR EXISTS (SELECT 1 FROM connections c WHERE c.status = 'accepted'
       AND ((c.sender_id = $1 AND c.receiver_id = ${alias}.author_id) OR (c.sender_id = ${alias}.author_id AND c.receiver_id = $1))))`;
 }
 
-// The posts I may see, newest first, 10 at a time: ?offset=0 the first 10, ?offset=10 the next 10...
-// The page loads more while you scroll (infinite scroll). hasMore = there are older posts left.
-// "I may see": public posts, my own, and "Connections only" posts of my connections
 posts.get('/', async (req, res) => {
   const offset = Math.max(0, Number.parseInt(req.query.offset, 10) || 0);
   const limit = Math.min(50, Math.max(1, Number.parseInt(req.query.limit, 10) || PAGE_SIZE));
-  // one extra row tells us whether there is another page
-  // a repost counts only if I may see its original too (the original may have become "Connections only" later)
   const rows = await q(
     `SELECT * FROM posts p
      WHERE ${visibleTo('p')}
@@ -232,11 +199,9 @@ posts.get('/', async (req, res) => {
 
 posts.post('/', async (req, res) => {
   const extra = extraForm(req.body);
-  // an event, job, poll or document is enough, even with no text
   const form = postForm(req.body, { isRepost: Boolean(extra.kind) });
   if (extra.kind) form.imageUrl = '';
 
-  // the post and its job or poll answers go in together, or not at all
   const row = await transaction(async (client) => {
     let jobId = null;
     if (extra.kind === 'job') {
@@ -269,16 +234,12 @@ posts.post('/', async (req, res) => {
   res.status(201).json(await postView(row, req.userId));
 });
 
-// "Repost": a new post of mine that shows the original inside it; text is my optional thoughts.
-// Reposting a repost reposts its original, like LinkedIn
 posts.post('/:id/repost', async (req, res) => {
   const post = await findPost(req.params.id, req.userId);
   const originalId = post.repost_of ?? post.id;
   const original = post.repost_of ? await findPost(post.repost_of, req.userId) : post;
-  // a "Connections only" post stays with the author's connections: a repost would show it to everyone
   if (original.visibility !== 'anyone') throw new HttpError(403, 'Only public posts can be reposted');
   const thoughts = validate(repostSchema, req.body).text;
-  // a quick repost (no text) happens once per post, like LinkedIn: a second click gives back the first one
   if (!thoughts) {
     const mine = await one("SELECT * FROM posts WHERE repost_of = $1 AND author_id = $2 AND text = ''", [originalId, req.userId]);
     if (mine) return res.json(await postView(mine, req.userId));
@@ -287,7 +248,6 @@ posts.post('/:id/repost', async (req, res) => {
   res.status(201).json(await postView(row, req.userId));
 });
 
-// a vote in a poll: { optionId }. Voting again moves my vote; an ended poll takes no votes
 posts.post('/:id/vote', async (req, res) => {
   const post = await findPost(req.params.id, req.userId);
   if (!post.poll_question) throw new HttpError(400, 'This post has no poll');
@@ -302,7 +262,6 @@ posts.post('/:id/vote', async (req, res) => {
   res.json(await postView(post, req.userId));
 });
 
-// "Undo repost": deletes my quick repost of this post (or of its original)
 posts.delete('/:id/repost', async (req, res) => {
   const post = await findPost(req.params.id, req.userId);
   const originalId = post.repost_of ?? post.id;
@@ -310,12 +269,9 @@ posts.delete('/:id/repost', async (req, res) => {
   res.json({ reposted: false });
 });
 
-// only the author can edit; updated_at changes so the page shows "• Edited"
 posts.put('/:id', async (req, res) => {
   const post = await findPost(req.params.id, req.userId);
   if (post.author_id !== req.userId) throw new HttpError(403, 'Not your post');
-  // a repost keeps the original inside, and an event, job, poll or document stays as it was,
-  // so those may have no text and no picture of their own
   const hasExtra = Boolean(post.event_title || post.job_id || post.poll_question || post.document_url);
   const form = postForm(req.body, { isRepost: Boolean(post.repost_of) || hasExtra });
   const row = await one(
@@ -325,7 +281,6 @@ posts.put('/:id', async (req, res) => {
   res.json(await postView(row, req.userId));
 });
 
-// only the author can delete. Its comments, likes and notifications go too (ON DELETE CASCADE in schema.sql)
 posts.delete('/:id', async (req, res) => {
   const post = await findPost(req.params.id, req.userId);
   if (post.author_id !== req.userId) throw new HttpError(403, 'Not your post');
@@ -333,11 +288,6 @@ posts.delete('/:id', async (req, res) => {
   res.json({ ok: true });
 });
 
-// ---------- likes ----------
-
-// one button for all reactions. body.type is the reaction (default 'like').
-// Not reacted yet -> add it; the same reaction again -> take it back; another one -> switch to it.
-// The like and its notification change together in one transaction.
 posts.post('/:id/like', async (req, res) => {
   const post = await findPost(req.params.id, req.userId);
   const type = req.body?.type ?? 'like';
@@ -351,7 +301,6 @@ posts.post('/:id/like', async (req, res) => {
       return null;
     }
     if (old) {
-      // only the reaction changes; the author already got a notification for the first one
       await q('UPDATE post_likes SET type = $3 WHERE post_id = $1 AND user_id = $2', [post.id, req.userId, type], db);
       return type;
     }
@@ -363,9 +312,6 @@ posts.post('/:id/like', async (req, res) => {
   res.json({ liked: reaction !== null, reaction, likesCount: count.n });
 });
 
-// ---------- comments ----------
-
-// oldest first, like a conversation
 posts.get('/:id/comments', async (req, res) => {
   const post = await findPost(req.params.id, req.userId);
   const rows = await q('SELECT * FROM comments WHERE post_id = $1 ORDER BY created_at, id', [post.id]);
@@ -374,7 +320,6 @@ posts.get('/:id/comments', async (req, res) => {
   res.json(list);
 });
 
-// a comment, or a reply when parentId is given. Checks "Comment settings" first
 posts.post('/:id/comments', async (req, res) => {
   const post = await findPost(req.params.id, req.userId);
   if (!(await canComment(post, req.userId))) {
@@ -383,7 +328,6 @@ posts.post('/:id/comments', async (req, res) => {
   const form = validate(commentSchema, req.body);
   const body = form.text;
 
-  // a reply to a reply goes under the same top comment: LinkedIn shows one level of replies
   let parentId = null;
   if (form.parentId) {
     const parent = await one('SELECT * FROM comments WHERE id = $1 AND post_id = $2', [form.parentId, post.id]);
@@ -400,7 +344,6 @@ posts.post('/:id/comments', async (req, res) => {
   res.status(201).json(await commentView(row, req.userId));
 });
 
-// like / unlike a comment: one button for both, like the post's
 posts.post('/:id/comments/:commentId/like', async (req, res) => {
   const post = await findPost(req.params.id, req.userId);
   const id = Number(req.params.commentId);
@@ -412,7 +355,6 @@ posts.post('/:id/comments/:commentId/like', async (req, res) => {
   res.json({ liked: !removed.length, likesCount: count.n });
 });
 
-// only the comment's author can delete it (there is no editing of comments)
 posts.delete('/:id/comments/:commentId', async (req, res) => {
   const post = await findPost(req.params.id, req.userId);
   const id = Number(req.params.commentId);

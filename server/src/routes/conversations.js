@@ -7,14 +7,10 @@ import { messageSchema } from '../schemas.js';
 export const conversations = Router();
 conversations.use(requireAuth);
 
-// ---------- helpers ----------
-
-// a row from the messages table as the chat shows it: mine = I sent it (right side, blue)
 function messageView(row, meId) {
   return { id: row.id, text: row.text, imageUrl: row.image_url, fileUrl: row.file_url, fileName: row.file_name, createdAt: row.created_at, mine: row.sender_id === meId, read: row.read };
 }
 
-// the other person of a chat, or 404
 async function findUser(id) {
   const userId = Number(id);
   const user = Number.isInteger(userId) && userId > 0 && userId < 2 ** 31 ? await one(`SELECT ${USER_CARD} FROM users WHERE id = $1`, [userId]) : null;
@@ -22,20 +18,15 @@ async function findUser(id) {
   return user;
 }
 
-// ---------- routes (exact paths first, so "/unread" is not read as a :userId) ----------
-
-// my chats: one per person I have messages with, the newest last message first
 conversations.get('/', async (req, res) => {
   const rows = await q('SELECT * FROM messages WHERE sender_id = $1 OR receiver_id = $1 ORDER BY created_at DESC, id DESC', [req.userId]);
 
-  // rows are newest first, so the first row we see for a person is the last message with them
   const byUser = new Map();
   for (const row of rows) {
     const otherId = row.sender_id === req.userId ? row.receiver_id : row.sender_id;
     if (!byUser.has(otherId)) {
       byUser.set(otherId, { userId: otherId, lastMessage: { text: row.text || (row.image_url ? 'Sent a photo' : row.file_name ? `Sent ${row.file_name}` : ''), createdAt: row.created_at, mine: row.sender_id === req.userId }, unread: 0 });
     }
-    // their messages to me that I haven't opened yet
     if (row.receiver_id === req.userId && !row.read) byUser.get(otherId).unread += 1;
   }
 
@@ -51,10 +42,6 @@ conversations.get('/', async (req, res) => {
   res.json(list);
 });
 
-// the chat with one person, oldest first. Opening it marks their messages to me as read.
-// ?after=<id of the last message I have>: only the newer ones. The chat asks every 4 seconds,
-// so it gets just what's new instead of the whole history with its photos and files each time.
-// canSend: only connections can write; after a connection is removed the history stays, but sending stops
 conversations.get('/:userId/messages', async (req, res) => {
   const other = await findUser(req.params.userId);
   const after = Math.max(0, Number.parseInt(req.query.after, 10) || 0);
@@ -69,7 +56,6 @@ conversations.get('/:userId/messages', async (req, res) => {
   res.json({ messages: rows.map((row) => messageView(row, req.userId)), canSend: await areConnected(req.userId, other.id), starred: Boolean(star) });
 });
 
-// ☆ / ★ on a chat: one button, a second click takes the star off
 conversations.post('/:userId/star', async (req, res) => {
   const other = await findUser(req.params.userId);
   const removed = await q('DELETE FROM starred_chats WHERE user_id = $1 AND other_id = $2 RETURNING other_id', [req.userId, other.id]);
@@ -80,7 +66,6 @@ conversations.post('/:userId/star', async (req, res) => {
 conversations.post('/:userId/messages', async (req, res) => {
   const other = await findUser(req.params.userId);
   if (!(await areConnected(req.userId, other.id))) throw new HttpError(403, 'You can only message your connections');
-  // text, a photo, a file (any type, as a data URL with its name), or text with one of them (schemas.js)
   const { text: body, imageUrl, fileUrl, fileName } = validate(messageSchema, req.body);
 
   const row = await one('INSERT INTO messages (sender_id, receiver_id, text, image_url, file_url, file_name) VALUES ($1, $2, $3, $4, $5, $6) RETURNING *',

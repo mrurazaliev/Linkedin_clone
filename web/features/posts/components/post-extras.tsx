@@ -15,8 +15,6 @@ const WORKPLACE: Record<string, string> = { office: "On-site", hybrid: "Hybrid",
 
 type Props = { postId: number; extras: Extras; readOnly?: boolean };
 
-// The event, job, poll or document under a post's text (a post has at most one).
-// readOnly: inside a repost's small card, which is itself a link, so no buttons or links here
 export function PostExtras({ postId, extras, readOnly = false }: Props) {
   const t = useT();
   const { event, job, poll, document } = extras;
@@ -25,7 +23,6 @@ export function PostExtras({ postId, extras, readOnly = false }: Props) {
     const date = new Date(event.startsAt);
     return (
       <div className="mx-4 my-2 flex gap-3 rounded-lg border p-3">
-        {/* the date as a little calendar page, like LinkedIn's event card */}
         <div className="flex w-14 shrink-0 flex-col items-center overflow-hidden rounded-md border">
           <span className="w-full bg-danger py-0.5 text-center text-xs font-semibold text-white uppercase" suppressHydrationWarning>
             {date.toLocaleString("en-GB", { month: "short" })}
@@ -87,15 +84,12 @@ export function PostExtras({ postId, extras, readOnly = false }: Props) {
   return null;
 }
 
-// "1d left" / "3h left" / "Poll ended"
 function timeLeft(endsAt: string, ended: boolean) {
   if (ended) return "Poll ended";
   const hours = Math.max(1, Math.round((new Date(endsAt).getTime() - Date.now()) / 3_600_000));
   return hours >= 24 ? `${Math.round(hours / 24)}d left` : `${hours}h left`;
 }
 
-// LinkedIn's poll: the question, an outlined button per answer; after my vote, bars with percents.
-// Clicking another answer moves my vote
 function PollBox({ postId, poll: initial, readOnly }: { postId: number; poll: Poll; readOnly: boolean }) {
   const t = useT();
   const [poll, setPoll] = useState(initial);

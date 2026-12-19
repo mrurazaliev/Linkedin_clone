@@ -12,8 +12,6 @@ import { TimeAgo } from "@/shared/ui/time-ago";
 
 type Props = { me: Profile; jobs: Job[] };
 
-// /jobs with no search, like LinkedIn's Jobs home: my card and the job menu on the left;
-// recent searches, "Search for jobs" ("Search now" opens the search page with every job and the search bar) and the newest jobs on the right
 export async function JobsHome({ me, jobs }: Props) {
   const t = await getT();
   const trackerCount = jobs.filter((job) => job.saved || job.applied).length;

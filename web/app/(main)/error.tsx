@@ -3,7 +3,6 @@
 import { Button } from "@/shared/ui/button";
 import { Card } from "@/shared/ui/card";
 
-// any error thrown while a (main) page loads ends here: the message and a way to try again
 export default function PageError({ error, reset }: { error: Error; reset: () => void }) {
   return (
     <Card className="mx-auto max-w-[555px] p-6 text-center">

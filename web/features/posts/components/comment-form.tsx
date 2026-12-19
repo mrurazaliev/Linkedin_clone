@@ -9,13 +9,11 @@ import { addComment } from "../actions";
 type Props = {
   postId: number;
   me: UserCard;
-  parentId?: number; // a reply: the comment it answers
-  start?: string; // "@Aziz Karimov " in a reply
+  parentId?: number;
+  start?: string;
   onSent?: () => void;
 };
 
-// my photo + a round "Add a comment…" box; the blue "Comment" (or "Reply") appears once there is text, like LinkedIn.
-// After it's saved the page sends a new commentsCount and the list reloads
 export function CommentForm({ postId, me, parentId, start = "", onSent }: Props) {
   const [text, setText] = useState(start);
   const [state, formAction, pending] = useActionState(async (prev: Parameters<typeof addComment>[1], formData: FormData) => {
@@ -44,7 +42,6 @@ export function CommentForm({ postId, me, parentId, start = "", onSent }: Props)
             maxLength={1250}
             rows={1}
             autoFocus={Boolean(parentId)}
-            // a reply starts with the person's name: put the cursor after it, not before
             onFocus={(event) => event.target.setSelectionRange(text.length, text.length)}
             className="block max-h-40 min-h-10 w-full resize-none bg-transparent px-4 py-2.5 outline-none [field-sizing:content] placeholder:text-muted-foreground"
           />

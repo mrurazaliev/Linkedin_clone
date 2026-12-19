@@ -3,7 +3,6 @@ import type { UserCard as Person } from "@/shared/api/types";
 import { fullName } from "@/shared/lib/format";
 import { Avatar } from "@/shared/ui/avatar";
 
-// one person in a list: photo, name and headline open the profile; `action` is the button on the right
 export function UserCard({ user, action }: { user: Person; action?: React.ReactNode }) {
   return (
     <li className="flex flex-wrap items-center gap-3 py-3">

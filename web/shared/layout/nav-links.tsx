@@ -9,7 +9,6 @@ import {
   MessageIcon, MessageSolidIcon, NetworkIcon, NetworkSolidIcon,
 } from "@/shared/ui/icons";
 
-// each link has a line icon and a solid one: LinkedIn fills the icon of the page you are on
 const LINKS = [
   { href: "/feed", label: "Home", Icon: HomeIcon, ActiveIcon: HomeSolidIcon },
   { href: "/network", label: "Network", Icon: NetworkIcon, ActiveIcon: NetworkSolidIcon },
@@ -18,7 +17,6 @@ const LINKS = [
   { href: "/notifications", label: "Notifications", Icon: BellIcon, ActiveIcon: BellSolidIcon },
 ];
 
-// icon over label, the active one dark and solid with a line under it. `badge` sits on the Notifications icon
 export function NavLinks({ badge, className }: { badge?: React.ReactNode; className?: string }) {
   const pathname = usePathname();
   const t = useT();

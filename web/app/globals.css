@@ -1,7 +1,6 @@
 @import "tailwindcss";
-@import "tw-animate-css"; /* open/close animations of the shadcn/ui components */
+@import "tw-animate-css";
 
-/* LinkedIn look, see docs/design.md */
 :root {
   --radius: 0.5rem;
   --background: #f4f2ee;
@@ -19,7 +18,6 @@
   --border: #e0dfdc;
   --input: #edf3f8;
   --ring: #0a66c2;
-  /* names the shadcn/ui components use */
   --popover: #ffffff;
   --popover-foreground: rgb(0 0 0 / 90%);
   --accent: rgb(0 0 0 / 8%);
@@ -63,7 +61,6 @@
   }
 }
 
-/* a thin, rounded scrollbar without arrows, and smooth scrolling (links to #parts and scrollTo glide) */
 html {
   scroll-behavior: smooth;
   scrollbar-width: thin;
@@ -87,7 +84,6 @@ html {
   display: none;
 }
 
-/* rows of pills that scroll sideways (messaging filters): no scrollbar under them */
 .no-scrollbar {
   scrollbar-width: none;
 }

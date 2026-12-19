@@ -3,7 +3,6 @@ import { Logo } from "@/shared/ui/logo";
 import { ChevronDownIcon } from "@/shared/ui/icons";
 import { APP_NAME } from "@/shared/lib/brand";
 
-// LinkedIn's small grey links under the right column. Our pages for them don't exist, so they are plain text
 const LINKS = ["About", "Accessibility", "Help Center", "Privacy & Terms", "Ad Choices", "Advertising", "Business Services", "Get the app", "More"];
 const WITH_ARROW = ["Privacy & Terms", "Business Services"];
 

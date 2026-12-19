@@ -9,20 +9,15 @@ type Props = Omit<React.ComponentProps<"input">, "value" | "onChange" | "onSelec
   value: string;
   onValueChange: (value: string) => void;
   items: string[];
-  // what happens when a suggestion is picked; by default it goes into the box
   onPick?: (item: string) => void;
-  // Enter with no suggestion highlighted (the chip input adds what was typed)
   onEnter?: () => void;
 };
 
-// a text box with suggestions under it while you type, like LinkedIn's "Ex: Frontend developer" boxes.
-// Any text is allowed; the list only helps. Arrows move, Enter picks, Esc closes
 export function Combobox({ value, onValueChange, items, onPick, onEnter, className, ...inputProps }: Props) {
   const listId = useId();
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
   const query = value.trim().toLowerCase();
-  // words that start with what was typed come first, then the ones that only contain it
   const matches = query
     ? [...items.filter((item) => item.toLowerCase().startsWith(query)), ...items.filter((item) => !item.toLowerCase().startsWith(query) && item.toLowerCase().includes(query))]
         .filter((item) => item.toLowerCase() !== query)
@@ -84,7 +79,6 @@ export function Combobox({ value, onValueChange, items, onPick, onEnter, classNa
         <PopoverPrimitive.Content
           align="start"
           sideOffset={4}
-          // the focus stays in the text box
           onOpenAutoFocus={(event) => event.preventDefault()}
           className="z-50 w-(--radix-popover-trigger-width) rounded-lg border bg-popover p-1 text-popover-foreground shadow-lg data-[state=open]:animate-in data-[state=open]:fade-in-0"
         >
@@ -95,7 +89,6 @@ export function Combobox({ value, onValueChange, items, onPick, onEnter, classNa
                 id={`${listId}-${i}`}
                 role="option"
                 aria-selected={i === active}
-                // mousedown, not click: picks before the box loses focus and closes the list
                 onMouseDown={(event) => {
                   event.preventDefault();
                   pick(item);
@@ -113,7 +106,6 @@ export function Combobox({ value, onValueChange, items, onPick, onEnter, classNa
   );
 }
 
-// the typed part in bold, like LinkedIn's suggestions
 function Highlight({ text, query }: { text: string; query: string }) {
   const at = text.toLowerCase().indexOf(query);
   if (at < 0 || !query) return <>{text}</>;

@@ -9,8 +9,6 @@ import { ReactionIcon, ReactionPicker, reactionInfo } from "./reactions";
 
 type Props = { reaction: Reaction | null; count: number; onReact: (type: Reaction) => void };
 
-// thumb + "92": a click likes (or takes my reaction back); keeping the mouse on it opens the six reactions.
-// The popup is shadcn/ui's HoverCard: it waits half a second before opening, so passing the mouse over doesn't flash it
 export function LikeButton({ reaction, count, onReact }: Props) {
   const [open, setOpen] = useState(false);
 
@@ -25,7 +23,6 @@ export function LikeButton({ reaction, count, onReact }: Props) {
       <HoverCardTrigger asChild>
         <button
           type="button"
-          // my reaction again takes it back; nothing yet = a like
           onClick={() => pick(reaction ?? "like")}
           aria-pressed={Boolean(reaction)}
           aria-label={info ? `${info.label}, click to take it back` : "Like"}

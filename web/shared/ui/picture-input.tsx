@@ -7,13 +7,12 @@ import { Button } from "./button";
 import { ImageIcon } from "./icons";
 
 type Props = {
-  name: string; // the form field: it carries the picture as data:image/jpeg;base64 (or the old link)
+  name: string;
   defaultValue: string;
-  shape: "round" | "wide"; // a profile photo or a cover
-  maxSide: number; // the picture is made smaller to this many pixels before sending
+  shape: "round" | "wide";
+  maxSide: number;
 };
 
-// "Upload from computer" for a picture inside a form: preview, choose a file, remove it
 export function PictureInput({ name, defaultValue, shape, maxSide }: Props) {
   const [value, setValue] = useState(defaultValue);
   const [error, setError] = useState("");
@@ -21,7 +20,7 @@ export function PictureInput({ name, defaultValue, shape, maxSide }: Props) {
 
   async function onFile(event: React.ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
-    event.target.value = ""; // the same file can be picked again
+    event.target.value = "";
     if (!file) return;
     setError("");
     try {

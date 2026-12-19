@@ -9,7 +9,6 @@ import { removeConnection } from "../actions";
 import { useT } from "@/shared/lib/i18n-client";
 import { TimeAgo } from "@/shared/ui/time-ago";
 
-// one request I sent that waits for an answer ("Invitations → Sent"). Withdraw deletes it
 export function SentCard({ request }: { request: Connection }) {
   const t = useT();
 

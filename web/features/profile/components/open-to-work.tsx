@@ -8,7 +8,6 @@ import { PencilIcon } from "@/shared/ui/icons";
 import { useT } from "@/shared/lib/i18n-client";
 import { JobPreferencesFields, saveJobPreferences } from "@/features/onboarding";
 
-// "Open to" on my own profile: the same questions as the onboarding's second step, in a window
 export function OpenToButton({ openTo }: { openTo: JobPreferences }) {
   const t = useT();
   const [open, setOpen] = useState(false);
@@ -36,7 +35,6 @@ function OpenToModal({ openTo, onClose }: { openTo: JobPreferences; onClose: () 
         <JobPreferencesFields initial={openTo} />
         {state?.message && <p className="text-sm font-semibold text-danger" role="alert">{t(state.message)}</p>}
         <div className="flex items-center justify-end gap-2 border-t pt-4">
-          {/* "Turn off" saves empty lists: an empty form, sent the same way as the real one */}
           {looking && (
             <Button type="button" variant="ghost" onClick={() => startTransition(() => formAction(new FormData()))} disabled={pending}>{t("Turn off")}</Button>
           )}
@@ -47,8 +45,6 @@ function OpenToModal({ openTo, onClose }: { openTo: JobPreferences; onClose: () 
   );
 }
 
-// the card under the intro, for everyone who opens the profile: "Open to work · Frontend developer roles · Dushanbe · Remote".
-// On my own profile the pencil opens the same window
 export function OpenToWorkCard({ openTo, isMe }: { openTo: JobPreferences; isMe: boolean }) {
   const t = useT();
   const [open, setOpen] = useState(false);

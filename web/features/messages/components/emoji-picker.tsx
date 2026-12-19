@@ -4,8 +4,6 @@ import { useT } from "@/shared/lib/i18n-client";
 import { Popover, PopoverContent, PopoverTrigger } from "@/shared/ui/popover";
 import { SmileIcon } from "@/shared/ui/icons";
 
-// The smiley button under the chat box: a grid of emoji to put in the message.
-// The button is our SVG icon; the emoji themselves are text the person sends, like on LinkedIn
 const EMOJI = [
   "😀", "😃", "😄", "😁", "😆", "😅", "😂", "🙂", "😉", "😊", "😍", "🥰", "😘", "😎", "🤩", "🤔",
   "😐", "😴", "😢", "😭", "😡", "😮", "😱", "🥳", "🙏", "👍", "👎", "👏", "🙌", "💪", "👋", "🤝",

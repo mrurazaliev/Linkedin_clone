@@ -5,7 +5,6 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { DotsIcon, TrashIcon } from "@/shared/ui/icons";
 import { deleteNotification } from "../actions";
 
-// the "…" under the time (shadcn/ui DropdownMenu): one item, "Delete notification"
 export function NotificationMenu({ id }: { id: number }) {
   const [pending, startTransition] = useTransition();
 

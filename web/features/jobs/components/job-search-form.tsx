@@ -5,8 +5,6 @@ import { getT } from "@/shared/lib/i18n-server";
 
 type Props = { q?: string; where?: string; className?: string };
 
-// "Title, skill or company" + "City" + Search, like LinkedIn's job search bar.
-// A plain form: Search opens the results page /jobs?q=…&where=… (it works before the page's JS loads too)
 export async function JobSearchForm({ q = "", where = "", className }: Props) {
   const t = await getT();
   return (
@@ -27,4 +25,3 @@ export async function JobSearchForm({ q = "", where = "", className }: Props) {
     </Form>
   );
 }
-

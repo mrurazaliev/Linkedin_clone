@@ -9,7 +9,6 @@ users.use(requireAuth);
 
 const text = (value) => String(value ?? '').trim();
 
-// an id from the URL as a number Postgres accepts, or 0 (no row has id 0, so the query finds nothing)
 const idFrom = (value) => {
   const id = Number(value);
   return Number.isInteger(id) && id > 0 && id < 2 ** 31 ? id : 0;
@@ -18,8 +17,6 @@ const idFrom = (value) => {
 const EXPERIENCE = `id, title, company, from_month AS "from", to_month AS "to", description`;
 const EDUCATION = `id, school, field, from_year AS "from", to_year AS "to"`;
 
-// the full profile page: card, about, experience, education, skills, connections count,
-// and the connection between me and this user (for the Connect / Pending / Message button)
 async function profileView(userId, meId) {
   const user = await one(
     `SELECT ${USER_CARD}, location, about, cover_url AS "coverUrl", skills, created_at AS "createdAt",
@@ -36,7 +33,6 @@ async function profileView(userId, meId) {
     [userId],
   );
 
-  // the row between me and this user; declined rows don't count, so the button shows "Connect" again
   let connection = null;
   if (userId !== meId) {
     const row = await one(
@@ -44,7 +40,6 @@ async function profileView(userId, meId) {
        WHERE status <> 'declined' AND ((sender_id = $1 AND receiver_id = $2) OR (sender_id = $2 AND receiver_id = $1))`,
       [userId, meId],
     );
-    // incoming: they sent it to me, so I see "Accept" instead of "Pending"
     if (row) connection = { id: row.id, status: row.status, incoming: row.receiver_id === meId };
   }
 
@@ -53,9 +48,6 @@ async function profileView(userId, meId) {
   return { ...user, experience, education, languages, connectionsCount: count.n, connection };
 }
 
-// ---------- exact paths first, so "/search" and "/me" are not read as an :id ----------
-
-// ?q= matches first + last name or headline, case-insensitive; empty q -> nobody
 users.get('/search', async (req, res) => {
   const search = text(req.query.q);
   if (!search) return res.json([]);
@@ -63,14 +55,11 @@ users.get('/search', async (req, res) => {
     `SELECT ${USER_CARD} FROM users
      WHERE id <> $1 AND (first_name || ' ' || last_name ILIKE $2 OR headline ILIKE $2)
      ORDER BY first_name, last_name`,
-    // % and _ typed by the user are letters here, not ILIKE wildcards
     [req.userId, `%${search.replace(/[\\%_]/g, '\\$&')}%`],
   );
   res.json(found);
 });
 
-// people you may know: up to 8 users with no connection with me yet.
-// A request I sent and they haven't answered keeps the card, so it can say "Pending" (requestId = that request)
 users.get('/suggestions', async (req, res) => {
   const people = await q(
     `SELECT ${USER_CARD} FROM users u
@@ -85,7 +74,6 @@ users.get('/suggestions', async (req, res) => {
     const sent = await one("SELECT id FROM connections WHERE sender_id = $1 AND receiver_id = $2 AND status = 'pending'", [req.userId, person.id]);
     person.requestId = sent ? sent.id : null;
   }
-  // "2 mutual connections" on the card: people connected both to me and to them
   for (const person of people) {
     const row = await one(
       `SELECT count(*)::int AS n FROM users x
@@ -101,7 +89,6 @@ users.get('/suggestions', async (req, res) => {
 });
 
 users.put('/me', async (req, res) => {
-  // a picture is a link, or one picked on the computer (data:image/..., about 2 MB at most): see schemas.js
   const form = validate(profileSchema, req.body);
 
   await q(
@@ -112,16 +99,12 @@ users.put('/me', async (req, res) => {
   res.json(await profileView(req.userId, req.userId));
 });
 
-// "Open to work": the onboarding's "What kind of jobs are you interested in?" and the profile's "Open to" button.
-// { titles: [], locations: [], remote: false } turns it off
 users.put('/me/job-preferences', async (req, res) => {
   const form = validate(jobPreferencesSchema, req.body);
   await q('UPDATE users SET open_to_titles = $2, open_to_locations = $3, open_to_remote = $4 WHERE id = $1',
     [req.userId, form.titles, form.locations, form.remote]);
   res.json(await profileView(req.userId, req.userId));
 });
-
-// ---------- experience ----------
 
 users.post('/me/experience', async (req, res) => {
   const e = validate(experienceSchema, req.body);
@@ -132,7 +115,6 @@ users.post('/me/experience', async (req, res) => {
 
 users.put('/me/experience/:expId', async (req, res) => {
   const e = validate(experienceSchema, req.body);
-  // "AND user_id = me": nobody can change someone else's experience by guessing an id
   const changed = await one(
     `UPDATE experience SET title = $3, company = $4, from_month = $5, to_month = $6, description = $7
      WHERE id = $1 AND user_id = $2 RETURNING id`,
@@ -147,8 +129,6 @@ users.delete('/me/experience/:expId', async (req, res) => {
   res.json(await profileView(req.userId, req.userId));
 });
 
-// ---------- education ----------
-
 users.post('/me/education', async (req, res) => {
   const item = validate(educationSchema, req.body);
 
@@ -161,8 +141,6 @@ users.delete('/me/education/:eduId', async (req, res) => {
   await q('DELETE FROM education WHERE id = $1 AND user_id = $2', [idFrom(req.params.eduId), req.userId]);
   res.json(await profileView(req.userId, req.userId));
 });
-
-// ---------- skills: a text[] column, compared without case ----------
 
 users.post('/me/skills', async (req, res) => {
   const { skill } = validate(skillSchema, req.body);
@@ -180,9 +158,6 @@ users.delete('/me/skills', async (req, res) => {
   res.json(await profileView(req.userId, req.userId));
 });
 
-// ---------- languages: "English · Professional working" ----------
-
-// the levels are LANGUAGE_LEVELS in schemas.js
 users.post('/me/languages', async (req, res) => {
   const form = validate(languageSchema, req.body);
 
@@ -196,8 +171,6 @@ users.delete('/me/languages/:langId', async (req, res) => {
   await q('DELETE FROM languages WHERE id = $1 AND user_id = $2', [idFrom(req.params.langId), req.userId]);
   res.json(await profileView(req.userId, req.userId));
 });
-
-// ---------- anyone's profile (last, so it doesn't catch the paths above) ----------
 
 users.get('/:id', async (req, res) => {
   const id = idFrom(req.params.id);

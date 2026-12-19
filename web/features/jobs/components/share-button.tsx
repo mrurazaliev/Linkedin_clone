@@ -4,7 +4,6 @@ import { useState } from "react";
 import { CheckIcon, ShareIcon } from "@/shared/ui/icons";
 import { useT } from "@/shared/lib/i18n-client";
 
-// "Share" on the job page: copies the job page's link to send it to someone
 export function ShareButton({ jobId }: { jobId: number }) {
   const t = useT();
   const [copied, setCopied] = useState(false);

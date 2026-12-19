@@ -54,8 +54,6 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
   );
 }
 
-// someone else's profile: the buttons depend on the connection between us
-// LinkedIn: "Message" + "More" when connected, otherwise Connect / Accept / Pending + "More"
 async function ConnectionActions({ profile }: { profile: Profile }) {
   const t = await getT();
   const { connection } = profile;
@@ -67,7 +65,6 @@ async function ConnectionActions({ profile }: { profile: Profile }) {
       </>
     );
   }
-  // a request I sent and they haven't answered yet: the button starts on "Pending" (click to withdraw)
   const myRequest = connection?.status === "pending" && !connection.incoming ? connection.id : null;
   let main = <ConnectButton userId={profile.id} requestId={myRequest} />;
   if (connection?.status === "pending" && connection.incoming) main = <RequestButtons connectionId={connection.id} />;

@@ -4,7 +4,6 @@ import { useState } from "react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/shared/ui/dropdown-menu";
 import { CheckIcon, CopyIcon, DotsIcon } from "@/shared/ui/icons";
 
-// "…" next to the company: copy the job's link to send it to someone
 export function JobMenu({ jobId }: { jobId: number }) {
   const [copied, setCopied] = useState(false);
 

@@ -1,4 +1,3 @@
-// shadcn/ui component (new-york-v4), copied from github.com/shadcn-ui/ui; only the imports, icons and sizes are ours
 "use client"
 
 import * as React from "react"

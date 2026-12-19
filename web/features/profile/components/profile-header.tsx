@@ -17,19 +17,15 @@ import { countText } from "@/shared/lib/i18n";
 type Props = {
   profile: Profile;
   isMe: boolean;
-  // Connect / Pending / Message for someone else's profile, made by the page
   actions?: React.ReactNode;
 };
 
-// top card: cover, round photo over it, name, headline, location, connections, buttons
 export async function ProfileHeader({ profile, isMe, actions }: Props) {
   const count = countText(await getLang(), profile.connectionsCount, "connection", "connections");
 
   return (
     <Card className="overflow-hidden">
-      {/* my own cover and photo open "change picture" on click, like LinkedIn */}
       {isMe ? <PictureEditor profile={profile} kind="cover" /> : <Cover url={profile.coverUrl} seed={profile.id} className="h-24 sm:h-50" />}
-      {/* flow-root: the photo's negative margin pulls only the photo up, not this whole block */}
       <div className="relative flow-root px-4 pb-5 sm:px-6">
         {isMe
           ? <PictureEditor profile={profile} kind="avatar" className="-mt-14 size-28 sm:-mt-28 sm:size-38" />
@@ -59,7 +55,6 @@ export async function ProfileHeader({ profile, isMe, actions }: Props) {
   );
 }
 
-// my own profile, like LinkedIn: "Open to" (the jobs I want), "Add profile section" that jumps to a section, "More"
 async function OwnActions({ openTo }: { openTo: JobPreferences }) {
   const t = await getT();
   return (

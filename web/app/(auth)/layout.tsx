@@ -2,8 +2,6 @@ import Link from "next/link";
 import { Logo } from "@/shared/ui/logo";
 import { APP_NAME } from "@/shared/lib/brand";
 
-// sign in, join and the first-time setup, like LinkedIn: white page, logo on top, one narrow column.
-// The big welcome with the picture lives on the landing page (/)
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen bg-white">

@@ -9,8 +9,6 @@ import { useT } from "@/shared/lib/i18n-client";
 
 type Props = { search: JobSearch; companies: string[] };
 
-// LinkedIn's row of round filter pills over the results. Each choice is a link to the same search with that filter
-// changed, so the page (a Server Component) filters again; a green pill = that filter is on
 export function JobFilters({ search, companies }: Props) {
   const t = useT();
   const companyOptions = Object.fromEntries(companies.map((name) => [name, name]));
@@ -44,7 +42,6 @@ function pillClass(on: boolean) {
 
 type PillProps = { label: string; name: keyof JobSearch; options: Record<string, string>; search: JobSearch };
 
-// one pill with a menu: "Any" turns the filter off, the rest turn it on
 function Pill({ label, name, options, search }: PillProps) {
   const current = search[name];
   return (
