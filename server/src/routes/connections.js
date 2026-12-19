@@ -61,7 +61,18 @@ connections.get('/requests', async (req, res) => {
   res.json(cards);
 });
 
-// send a request to :userId
+// requests I sent that wait for an answer ("Invitations → Sent", "Invites sent"), newest first
+connections.get('/sent', async (req, res) => {
+  const rows = await q(
+    "SELECT * FROM connections WHERE status = 'pending' AND sender_id = $1 ORDER BY created_at DESC",
+    [req.userId],
+  );
+  const cards = [];
+  for (const row of rows) cards.push(await toCard(row, req.userId));
+  res.json(cards);
+});
+
+// send a request to :userId. It stays "pending" until they press Accept: a connection needs both sides
 connections.post('/:userId', async (req, res) => {
   const otherId = Number(req.params.userId);
   if (otherId === req.userId) throw new HttpError(400, 'You can’t connect with yourself');

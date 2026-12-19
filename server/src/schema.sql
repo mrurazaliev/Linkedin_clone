@@ -134,3 +134,29 @@ CREATE TABLE IF NOT EXISTS refresh_tokens (
   revoked_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT now()
 );
+
+-- ---------- added on 19 Dec (second LinkedIn pass). ALTER ... IF NOT EXISTS so older databases get them on start ----------
+
+-- who sees a post ("Post to Anyone ▾"), who may comment ("Comment settings"), and the post it reposts
+ALTER TABLE posts ADD COLUMN IF NOT EXISTS visibility text NOT NULL DEFAULT 'anyone';         -- 'anyone' | 'connections'
+ALTER TABLE posts ADD COLUMN IF NOT EXISTS comments_setting text NOT NULL DEFAULT 'anyone';   -- 'anyone' | 'connections' | 'off'
+ALTER TABLE posts ADD COLUMN IF NOT EXISTS repost_of integer REFERENCES posts ON DELETE CASCADE;
+
+-- a reply points to the comment it answers (one level, like LinkedIn)
+ALTER TABLE comments ADD COLUMN IF NOT EXISTS parent_id integer REFERENCES comments ON DELETE CASCADE;
+
+-- likes on comments: one per (comment, user)
+CREATE TABLE IF NOT EXISTS comment_likes (
+  comment_id integer NOT NULL REFERENCES comments ON DELETE CASCADE,
+  user_id    integer NOT NULL REFERENCES users ON DELETE CASCADE,
+  PRIMARY KEY (comment_id, user_id)
+);
+
+-- "Follow": one way, no approval (a connection needs both sides, a follow doesn't)
+CREATE TABLE IF NOT EXISTS follows (
+  follower_id integer NOT NULL REFERENCES users ON DELETE CASCADE,
+  followee_id integer NOT NULL REFERENCES users ON DELETE CASCADE,
+  created_at  timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (follower_id, followee_id),
+  CHECK (follower_id <> followee_id)
+);
