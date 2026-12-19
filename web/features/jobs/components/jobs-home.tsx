@@ -4,9 +4,11 @@ import { ProfileMini } from "@/features/profile";
 import { Card } from "@/shared/ui/card";
 import { BookmarkIcon, BriefcaseArt, ListIcon } from "@/shared/ui/icons";
 import { SiteFooter } from "@/shared/layout/site-footer";
-import { CompanyLogo, placeText, postedAgo } from "./job-card";
+import { CompanyLogo, placeText } from "./job-card";
 import { RecentSearches } from "./recent-searches";
 import { getT } from "@/shared/lib/i18n-server";
+import { ArrowRightIcon } from "@/shared/ui/icons";
+import { TimeAgo } from "@/shared/ui/time-ago";
 
 type Props = { me: Profile; jobs: Job[] };
 
@@ -42,7 +44,7 @@ export async function JobsHome({ me, jobs }: Props) {
 
         <Card>
           <h2 className="px-6 pt-5 text-xl font-semibold">{t("Top job picks for you")}</h2>
-          <p className="px-6 text-muted-foreground">Based on the newest jobs on the site</p>
+          <p className="px-6 text-muted-foreground">{t("Based on the newest jobs on the site")}</p>
           <ul className="mt-2 divide-y">
             {jobs.slice(0, 4).map((job) => (
               <li key={job.id}>
@@ -51,15 +53,15 @@ export async function JobsHome({ me, jobs }: Props) {
                   <span className="min-w-0">
                     <span className="block text-base font-semibold text-primary hover:underline">{job.title}</span>
                     <span className="block">{job.company}</span>
-                    <span className="block text-muted-foreground">{placeText(job)}</span>
-                    <span className="block text-xs text-muted-foreground">{postedAgo(job.createdAt)}</span>
+                    <span className="block text-muted-foreground">{placeText(job, t)}</span>
+                    <span className="block text-xs text-muted-foreground"><TimeAgo iso={job.createdAt} long /></span>
                   </span>
                 </Link>
               </li>
             ))}
           </ul>
           <Link href="/jobs?all=1" className="block border-t py-3 text-center font-semibold text-muted-foreground hover:bg-black/5">
-            Show all →
+            <span className="inline-flex items-center gap-1">{t("Show all")} <ArrowRightIcon className="size-4" /></span>
           </Link>
         </Card>
       </div>

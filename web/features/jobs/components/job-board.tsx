@@ -8,7 +8,8 @@ import { JobFilters } from "./job-filters";
 import { JobList } from "./job-list";
 import { JobSearchForm } from "./job-search-form";
 import { RememberSearch } from "./recent-searches";
-import { getT } from "@/shared/lib/i18n-server";
+import { getLang, getT } from "@/shared/lib/i18n-server";
+import { countText } from "@/shared/lib/i18n";
 import { ChevronLeftIcon } from "@/shared/ui/icons";
 
 type Props = {
@@ -24,7 +25,7 @@ type Props = {
 export async function JobBoard({ jobs, selected, view, search, companies }: Props) {
   const t = await getT();
   const hrefs = Object.fromEntries(jobs.map((job) => [job.id, searchHref(search, {}, `/jobs/${job.id}`)]));
-  const title = search.tracker ? "Job tracker: saved and applied" : search.q || search.where ? `“${[search.q, search.where].filter(Boolean).join(", ")}”` : "All jobs";
+  const title = search.tracker ? t("Job tracker: saved and applied") : search.q || search.where ? `“${[search.q, search.where].filter(Boolean).join(", ")}”` : t("All jobs");
 
   return (
     <div className="space-y-3">
@@ -33,7 +34,7 @@ export async function JobBoard({ jobs, selected, view, search, companies }: Prop
         <JobSearchForm q={search.q} where={search.where} className="mb-3" />
         <JobFilters search={search} companies={companies} />
         <p className="mt-3 text-muted-foreground">
-          <span className="font-semibold text-foreground">{title}</span> · {jobs.length} result{jobs.length === 1 ? "" : "s"}
+          <span className="font-semibold text-foreground">{title}</span> · {countText(await getLang(), jobs.length, "result", "results")}
         </p>
       </div>
 

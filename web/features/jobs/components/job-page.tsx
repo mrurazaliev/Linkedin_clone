@@ -6,10 +6,11 @@ import { fullName } from "@/shared/lib/format";
 import { getLang, getT } from "@/shared/lib/i18n-server";
 import { EMPLOYMENT_LABELS, JOB_TYPE_LABELS, LEVEL_LABELS, hasSearch, searchHref, type JobSearch } from "../filters";
 import { ApplyButton } from "./apply-form";
-import { CompanyLogo, postedAgo } from "./job-card";
+import { CompanyLogo } from "./job-card";
 import { SaveButton } from "./save-button";
 import { ShareButton } from "./share-button";
 import { countText } from "@/shared/lib/i18n";
+import { TimeAgo } from "@/shared/ui/time-ago";
 
 type Props = {
   job: Job;
@@ -43,7 +44,7 @@ export async function JobPage({ job, me, application, search }: Props) {
           <div>
             <p className="font-semibold">{job.company}</p>
             <p className="text-muted-foreground">
-              {job.location} · {postedAgo(job.createdAt)}
+              {job.location} · <TimeAgo iso={job.createdAt} long />
               {job.applicantsCount > 0 && (
                 <> · <span className="font-semibold text-success">{countText(await getLang(), job.applicantsCount, "person clicked apply", "people clicked apply")}</span></>
               )}

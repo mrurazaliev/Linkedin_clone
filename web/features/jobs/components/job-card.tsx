@@ -1,5 +1,4 @@
 import type { Job } from "@/shared/api/types";
-import { timeAgo } from "@/shared/lib/format";
 import { cn } from "@/shared/lib/utils";
 import { JOB_TYPE_LABELS } from "../filters";
 import { OrgLogo } from "@/shared/ui/org-logo";
@@ -11,13 +10,9 @@ export function CompanyLogo({ company, className }: { company: string; className
   );
 }
 
-// "2d ago", or "Just posted" for a few minutes old job
-export function postedAgo(createdAt: string) {
-  const ago = timeAgo(createdAt);
-  return ago === "now" ? "Just posted" : `${ago} ago`;
-}
-
 // "Dushanbe (On-site)"; "Remote (Remote)" would say the same thing twice
-export function placeText(job: Job) {
-  return job.location === JOB_TYPE_LABELS[job.type] ? job.location : `${job.location} (${JOB_TYPE_LABELS[job.type]})`;
+// t: the page's translator, so "(On-site)" reads "(В офисе)" in Russian
+export function placeText(job: Job, t: (text: string) => string = (text) => text) {
+  const type = JOB_TYPE_LABELS[job.type];
+  return job.location === type ? t(job.location) : `${job.location} (${t(type)})`;
 }

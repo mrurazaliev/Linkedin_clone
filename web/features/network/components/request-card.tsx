@@ -1,10 +1,11 @@
 import Link from "next/link";
 import type { Connection } from "@/shared/api/types";
-import { fullName, timeAgo } from "@/shared/lib/format";
+import { fullName } from "@/shared/lib/format";
 import { Avatar } from "@/shared/ui/avatar";
 import { Button } from "@/shared/ui/button";
 import { acceptRequest, declineRequest } from "../actions";
 import { getT } from "@/shared/lib/i18n-server";
+import { TimeAgo } from "@/shared/ui/time-ago";
 
 // Ignore / Accept for a request sent to me. Plain forms: the server action runs without any client code
 export async function RequestButtons({ connectionId }: { connectionId: number }) {
@@ -23,7 +24,6 @@ export async function RequestButtons({ connectionId }: { connectionId: number })
 
 // one incoming invitation: who, their headline, when, and the two buttons
 export function RequestCard({ request }: { request: Connection }) {
-  const sent = timeAgo(request.createdAt);
 
   return (
     <li className="flex flex-wrap items-center gap-3 py-3">
@@ -32,7 +32,7 @@ export function RequestCard({ request }: { request: Connection }) {
         <span className="min-w-0">
           <span className="block font-semibold hover:underline">{fullName(request.user)}</span>
           <span className="block truncate text-muted-foreground">{request.user.headline}</span>
-          <span className="block text-xs text-muted-foreground">{sent === "now" ? "just now" : `${sent} ago`}</span>
+          <TimeAgo iso={request.createdAt} long className="block text-xs text-muted-foreground" />
         </span>
       </Link>
       <RequestButtons connectionId={request.id} />

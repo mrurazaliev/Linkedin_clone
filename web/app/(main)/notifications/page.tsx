@@ -10,6 +10,7 @@ import { Card } from "@/shared/ui/card";
 import { ChevronRightIcon } from "@/shared/ui/icons";
 import { APP_NAME } from "@/shared/lib/brand";
 import { getT } from "@/shared/lib/i18n-server";
+import { ArrowRightIcon } from "@/shared/ui/icons";
 
 // LinkedIn's filter pills. We have no job alerts or @mentions yet, so those two are always empty
 const FILTERS = [
@@ -40,9 +41,10 @@ export default async function NotificationsPage({ searchParams }: { searchParams
     <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[225px_minmax(0,555px)_300px] lg:justify-center">
       <aside className="hidden space-y-2 lg:sticky lg:top-[68px] lg:block">
         <ProfileMini me={profile} />
-        <Card className="flex items-center justify-between px-4 py-4 text-base font-semibold">
+        {/* a real link: the notification settings live on the Settings page */}
+        <Link href="/settings" className="flex items-center justify-between rounded-lg bg-card px-4 py-4 text-base font-semibold ring-1 ring-border hover:bg-black/5">
           {t("Manage notifications")} <ChevronRightIcon className="size-5" />
-        </Card>
+        </Link>
       </aside>
 
       <main className="space-y-2">
@@ -56,7 +58,7 @@ export default async function NotificationsPage({ searchParams }: { searchParams
                 filter === key && "bg-[#01754f] text-white ring-[#01754f] hover:bg-[#004d33]",
               )}
             >
-              {label}
+              {t(label)}
             </Link>
           ))}
           {unread > 0 && <span className="ml-auto"><MarkAllRead /></span>}
@@ -65,7 +67,7 @@ export default async function NotificationsPage({ searchParams }: { searchParams
         <Card className="overflow-hidden">
           {shown.length === 0 ? (
             <p className="p-6 text-center text-muted-foreground">
-              {filter === "all" ? "No notifications yet. Reactions, comments and invitations show up here." : "Nothing new here yet."}
+              {t(filter === "all" ? "No notifications yet. Reactions, comments and invitations show up here." : "Nothing new here yet.")}
             </p>
           ) : (
             <ul className="divide-y">
@@ -78,8 +80,8 @@ export default async function NotificationsPage({ searchParams }: { searchParams
       <aside className="hidden lg:sticky lg:top-[68px] lg:block">
         <Link href="/jobs" className="block overflow-hidden rounded-lg bg-primary p-5 text-white hover:bg-primary-hover">
           <p className="text-sm font-semibold">{APP_NAME}</p>
-          <p className="mt-3 text-[28px] leading-tight font-semibold">See who&apos;s <span className="text-[#f8c77e]">hiring</span> on {APP_NAME}</p>
-          <p className="mt-3 text-sm">Open Jobs →</p>
+          <p className="mt-3 text-[28px] leading-tight font-semibold">{t("See who’s hiring on Linkup")}</p>
+          <p className="mt-3 flex items-center gap-1 text-sm">{t("Open Jobs")} <ArrowRightIcon className="size-4" /></p>
         </Link>
         <SiteFooter />
       </aside>
