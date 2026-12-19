@@ -35,7 +35,9 @@ export function RepostMenu({ post, me, className }: { post: Post; me: UserCard; 
   return (
     <>
       <DropdownMenu>
-        <DropdownMenuTrigger aria-label={t("Repost")} className={className} disabled={pending}>
+        {/* a "Connections only" post can't be reposted: the button stays, greyed out, and says why */}
+        <DropdownMenuTrigger aria-label={t("Repost")} className={className} disabled={pending || !post.canRepost}
+          title={post.canRepost ? undefined : t("Only public posts can be reposted")}>
           <RepostIcon className="size-5" />
           {post.repostsCount > 0 && <span>{post.repostsCount}</span>}
         </DropdownMenuTrigger>

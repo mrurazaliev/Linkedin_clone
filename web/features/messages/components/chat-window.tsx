@@ -29,7 +29,7 @@ function sameDay(a: string, b: string) {
 }
 
 // The open chat. The first messages come from the page (server); then every 4 s we ask the server
-// for the whole list again and replace ours with it, so nothing is ever shown twice.
+// only for messages newer than the last one we show, and add the ones we don't have yet.
 export function ChatWindow({ user, me, initial }: { user: UserCard; me: UserCard; initial: Chat }) {
   const t = useT();
   const [messages, setMessages] = useState<Message[]>(initial.messages);
@@ -50,6 +50,10 @@ export function ChatWindow({ user, me, initial }: { user: UserCard; me: UserCard
   const atBottom = useRef(true); // was the user at the bottom before the list changed?
   const busy = useRef(false); // a poll is still waiting for the server: skip the next tick
   const version = useRef(0); // goes up after each send; a poll that started before it is out of date
+  const lastId = useRef(0); // the newest message id we show: the poll asks only for newer ones
+  useEffect(() => {
+    lastId.current = messages.length ? Math.max(...messages.map((m) => m.id)) : 0;
+  }, [messages]);
 
   // ---------- polling ----------
   useEffect(() => {
@@ -59,10 +63,14 @@ export function ChatWindow({ user, me, initial }: { user: UserCard; me: UserCard
       busy.current = true;
       const startedAt = version.current;
       try {
-        const chat = await loadMessages(user.id);
+        const chat = await loadMessages(user.id, lastId.current);
         // a message was sent while we waited: this answer may not have it, so wait for the next one
         if (startedAt === version.current) {
-          setMessages(chat.messages);
+          // add only the ones we don't have (my own sent message may be there already)
+          setMessages((list) => {
+            const fresh = chat.messages.filter((m) => !list.some((old) => old.id === m.id));
+            return fresh.length ? [...list, ...fresh] : list;
+          });
           setCanSend(chat.canSend);
         }
       } catch {

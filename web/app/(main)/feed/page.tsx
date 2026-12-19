@@ -1,17 +1,17 @@
 import { requireUser } from "@/features/auth";
-import { CreatePost, PeopleAside, PostCard } from "@/features/posts";
+import { CreatePost, FeedList, PeopleAside } from "@/features/posts";
 import { ProfileMini } from "@/features/profile";
 import { api } from "@/shared/api/server";
-import type { Post, Profile, UserCard } from "@/shared/api/types";
-import { Card } from "@/shared/ui/card";
+import type { FeedPage as Feed, Profile, UserCard } from "@/shared/api/types";
 import { SiteFooter } from "@/shared/layout/site-footer";
 
 // LinkedIn home: mini profile · posts · people you may know. Three columns on lg:, one on phones
 export default async function FeedPage() {
   const me = await requireUser();
   // three requests at once instead of one after another
-  const [posts, profile, people] = await Promise.all([
-    api<Post[]>("/api/posts"),
+  // only the first 10 posts: FeedList loads the next ones while you scroll
+  const [feed, profile, people] = await Promise.all([
+    api<Feed>("/api/posts"),
     api<Profile>(`/api/users/${me.id}`),
     api<UserCard[]>("/api/users/suggestions"),
   ]);
@@ -24,10 +24,7 @@ export default async function FeedPage() {
 
       <main className="mx-auto w-full max-w-[555px] space-y-2">
         <CreatePost me={me} />
-        {posts.length === 0 && (
-          <Card className="p-6 text-center text-muted-foreground">No posts yet. Write the first one.</Card>
-        )}
-        {posts.map((post) => <PostCard key={post.id} post={post} me={me} />)}
+        <FeedList first={feed.posts} hasMore={feed.hasMore} me={me} />
       </main>
 
       <aside className="hidden lg:sticky lg:top-[68px] lg:block">
