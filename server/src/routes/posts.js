@@ -73,10 +73,11 @@ async function postView(row, meId) {
   };
 }
 
-// "Comment settings": anyone, only the author's connections, or nobody. The author always can
+// "Comment settings": anyone, only the author's connections, or nobody
 async function canComment(row, meId) {
-  if (row.author_id === meId) return true;
+  // "Off" closes comments for everyone, the author too (like LinkedIn)
   if (row.comments_setting === 'off') return false;
+  if (row.author_id === meId) return true;
   if (row.comments_setting === 'connections') return areConnected(meId, row.author_id);
   return true;
 }

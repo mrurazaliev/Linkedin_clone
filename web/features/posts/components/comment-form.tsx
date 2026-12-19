@@ -44,6 +44,8 @@ export function CommentForm({ postId, me, parentId, start = "", onSent }: Props)
             maxLength={1250}
             rows={1}
             autoFocus={Boolean(parentId)}
+            // a reply starts with the person's name: put the cursor after it, not before
+            onFocus={(event) => event.target.setSelectionRange(text.length, text.length)}
             className="block max-h-40 min-h-10 w-full resize-none bg-transparent px-4 py-2.5 outline-none [field-sizing:content] placeholder:text-muted-foreground"
           />
         </div>
