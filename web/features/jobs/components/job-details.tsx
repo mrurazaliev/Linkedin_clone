@@ -7,7 +7,8 @@ import { EMPLOYMENT_LABELS, JOB_TYPE_LABELS, LEVEL_LABELS } from "../filters";
 import { CompanyLogo, postedAgo } from "./job-card";
 import { JobMenu } from "./job-menu";
 import { SaveButton } from "./save-button";
-import { getT } from "@/shared/lib/i18n-server";
+import { getLang, getT } from "@/shared/lib/i18n-server";
+import { countText } from "@/shared/lib/i18n";
 
 // the right side of /jobs (or the whole page on a phone), like LinkedIn: company with "…", title,
 // "Dushanbe · 4d ago · 16 people clicked apply", the pills, Apply and Save, then the description.
@@ -25,7 +26,7 @@ export async function JobDetails({ job, pageHref }: { job: Job; pageHref: string
       <p className="mt-1 text-muted-foreground">
         {job.location} · {postedAgo(job.createdAt)}
         {job.applicantsCount > 0 && (
-          <> · <span className="font-semibold text-success">{job.applicantsCount} {job.applicantsCount === 1 ? "person" : "people"} clicked apply</span></>
+          <> · <span className="font-semibold text-success">{countText(await getLang(), job.applicantsCount, "person clicked apply", "people clicked apply")}</span></>
         )}
       </p>
       <div className="mt-3 flex flex-wrap gap-2">

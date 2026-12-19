@@ -10,6 +10,11 @@ export function LangProvider({ lang, children }: { lang: Lang; children: React.R
   return <LangContext.Provider value={lang}>{children}</LangContext.Provider>;
 }
 
+// the language itself, for words with numbers (countText)
+export function useLang() {
+  return useContext(LangContext);
+}
+
 export function useT() {
   const lang = useContext(LangContext);
   return (text: string) => translate(lang, text);

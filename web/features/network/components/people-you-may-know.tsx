@@ -9,6 +9,8 @@ import { CloseIcon } from "@/shared/ui/icons";
 import { TooltipButton } from "@/shared/ui/tooltip-button";
 import { ConnectButton } from "./connect-button";
 import { Cover } from "@/shared/ui/cover";
+import { countText, type Lang } from "@/shared/lib/i18n";
+import { useLang } from "@/shared/lib/i18n-client";
 
 type Props = {
   people: Suggestion[]; // from GET /api/users/suggestions
@@ -16,13 +18,14 @@ type Props = {
   layout?: "grid" | "list";
 };
 
-function mutualText(count = 0) {
+function mutualText(lang: Lang, count = 0) {
   if (!count) return null;
-  return `${count} mutual connection${count === 1 ? "" : "s"}`;
+  return countText(lang, count, "mutual connection", "mutual connections");
 }
 
 // people with no connection with me yet, each with a Connect button. × hides a card until the page loads again
 export function PeopleYouMayKnow({ people, layout = "grid" }: Props) {
+  const lang = useLang();
   const [hidden, setHidden] = useState<number[]>([]);
   const shown = people.filter((person) => !hidden.includes(person.id));
   if (!shown.length) return <p className="text-muted-foreground">No new people to suggest right now.</p>;
@@ -57,7 +60,7 @@ export function PeopleYouMayKnow({ people, layout = "grid" }: Props) {
             <Avatar user={person} className="size-[104px] border-2 border-white text-2xl" />
             <span className="mt-3 text-base font-semibold hover:underline">{fullName(person)}</span>
             <span className="line-clamp-2 text-muted-foreground">{person.headline}</span>
-            {mutualText(person.mutualCount) && <span className="mt-2 text-xs text-muted-foreground">{mutualText(person.mutualCount)}</span>}
+            {mutualText(lang, person.mutualCount) && <span className="mt-2 text-xs text-muted-foreground">{mutualText(lang, person.mutualCount)}</span>}
           </Link>
           <ConnectButton userId={person.id} requestId={person.requestId} className="p-3" />
         </li>

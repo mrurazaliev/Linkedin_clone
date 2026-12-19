@@ -3,12 +3,13 @@ import type { Job, JobApplication, Profile } from "@/shared/api/types";
 import { Card } from "@/shared/ui/card";
 import { CheckIcon, ChevronLeftIcon, DocumentIcon } from "@/shared/ui/icons";
 import { fullName } from "@/shared/lib/format";
-import { getT } from "@/shared/lib/i18n-server";
+import { getLang, getT } from "@/shared/lib/i18n-server";
 import { EMPLOYMENT_LABELS, JOB_TYPE_LABELS, LEVEL_LABELS, hasSearch, searchHref, type JobSearch } from "../filters";
 import { ApplyButton } from "./apply-form";
 import { CompanyLogo, postedAgo } from "./job-card";
 import { SaveButton } from "./save-button";
 import { ShareButton } from "./share-button";
+import { countText } from "@/shared/lib/i18n";
 
 type Props = {
   job: Job;
@@ -44,7 +45,7 @@ export async function JobPage({ job, me, application, search }: Props) {
             <p className="text-muted-foreground">
               {job.location} · {postedAgo(job.createdAt)}
               {job.applicantsCount > 0 && (
-                <> · <span className="font-semibold text-success">{job.applicantsCount} {job.applicantsCount === 1 ? "person" : "people"} clicked apply</span></>
+                <> · <span className="font-semibold text-success">{countText(await getLang(), job.applicantsCount, "person clicked apply", "people clicked apply")}</span></>
               )}
             </p>
           </div>

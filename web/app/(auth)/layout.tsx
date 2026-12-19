@@ -15,7 +15,7 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
           <Logo /> <span className="hidden sm:inline">{APP_NAME}</span>
         </Link>
       </header>
-      <div className="mx-auto grid w-full max-w-[1128px] flex-1 grid-cols-[minmax(0,1fr)] items-center gap-8 px-4 pt-4 pb-16 lg:grid-cols-[400px_1fr] lg:gap-16">
+      <div className="mx-auto grid w-full max-w-[1128px] flex-1 grid-cols-[minmax(0,1fr)] items-start gap-8 px-4 pt-4 lg:items-center pb-16 lg:grid-cols-[400px_1fr] lg:gap-16">
         <main className="mx-auto w-full max-w-[400px]">{children}</main>
         <aside className="hidden lg:block">
           <p className="mb-6 max-w-[520px] text-[40px] leading-[1.15] font-light text-[#8f5849]">

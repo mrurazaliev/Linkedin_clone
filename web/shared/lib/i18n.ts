@@ -74,10 +74,35 @@ const RU: Record<string, string> = {
   "Password changed": "Пароль изменён", Back: "Назад",
   // sign in
   "Sign in": "Вход", "Join now": "Присоединиться", Email: "Эл. почта", Password: "Пароль",
-  "Welcome to your professional community": "Добро пожаловать в ваше профессиональное сообщество", "First name": "Имя", "Last name": "Фамилия", "Password (6+ characters)": "Пароль (не менее 6 символов)", Headline: "Заголовок профиля", "Frontend developer at …": "Frontend-разработчик в …", "Please wait…": "Подождите…", "Agree & Join": "Принять и присоединиться", "Make the most of your professional life": "Получите максимум от своей профессиональной жизни", "Already on Linkup?": "Уже есть аккаунт в Linkup?", "Stay updated on your professional world": "Будьте в курсе событий в своей профессии", "New here?": "Впервые здесь?", "This person doesn’t exist": "Такого пользователя нет", "Select a conversation": "Выберите переписку", "Pick a chat on the left, or start one with a connection.": "Откройте чат слева или начните новый с одним из контактов.", "Message a connection": "Написать контакту",
+  "Welcome to your professional community": "Добро пожаловать в ваше профессиональное сообщество", "First name": "Имя", "Last name": "Фамилия", "Password (6+ characters)": "Пароль (не менее 6 символов)", Headline: "Заголовок профиля", "Frontend developer at …": "Frontend-разработчик в …", "Please wait…": "Подождите…", "Agree & Join": "Принять и присоединиться", "Make the most of your professional life": "Получите максимум от своей профессиональной жизни", "Already on Linkup?": "Уже есть аккаунт в Linkup?", "Stay updated on your professional world": "Будьте в курсе событий в своей профессии", "New here?": "Впервые здесь?", Present: "Настоящее время", "Back to jobs": "Назад к вакансиям", "Change profile photo": "Изменить фото профиля", "Change background photo": "Изменить фоновое фото", "Profile photo": "Фото профиля", "Background photo": "Фоновое фото", "Upload photo": "Загрузить фото", Delete: "Удалить", "Saving…": "Сохранение…", "Choose a job on the left to see it here.": "Выберите вакансию слева, чтобы увидеть её здесь.", Article: "Статья", "1st": "1-й", "2nd": "2-й", "This person doesn’t exist": "Такого пользователя нет", "Select a conversation": "Выберите переписку", "Pick a chat on the left, or start one with a connection.": "Откройте чат слева или начните новый с одним из контактов.", "Message a connection": "Написать контакту",
   "Loading…": "Загрузка…", "Sending…": "Отправка…", "Close": "Закрыть", "You": "Вы", "More options": "Ещё", "No messages yet.": "Сообщений пока нет.", "New message": "Новое сообщение", "Manage conversations": "Управление переписками", "Type a name or multiple names": "Введите одно или несколько имён", "Suggested": "Рекомендуемые", "No connections found": "Контакты не найдены", "connections": "контакты", "connection": "контакт",
   "1 day": "1 день", "1 week": "1 неделя", "2 weeks": "2 недели", "3 days": "3 дня", "Add a document": "Добавить документ", "Add an emoji": "Добавить эмодзи", "Add option": "Добавить вариант", "Address or venue*": "Адрес или место*", "Associate": "Специалист", "Attach a file": "Прикрепить файл", "Choose a PDF file": "Выберите PDF-файл", "Choose file": "Выбрать файл", "Company*": "Компания*", "Contract": "Контракт", "Create a poll": "Создать опрос", "Create an event": "Создать мероприятие", "Date and time*": "Дата и время*", "Document title*": "Название документа*", "Done": "Готово", "Download": "Скачать", "E.g., How do you commute to work?": "Например: как вы добираетесь до работы?", "E.g., Public transport": "Например: общественный транспорт", "Edit": "Изменить", "Entry level": "Начальный уровень", "Event": "Мероприятие", "Event name*": "Название мероприятия*", "Full-time": "Полный день", "Hiring": "Мы нанимаем", "Hybrid": "Гибрид", "Internship": "Стажировка", "Job title*": "Должность*", "Job type": "Тип занятости", "Location*": "Местоположение*", "Mid-Senior level": "Средний и высокий уровень", "On-site": "В офисе", "Online event": "Онлайн-мероприятие", "Open": "Открыть", "Option": "Вариант", "PDF, up to 2 MB": "PDF, до 2 МБ", "Part-time": "Неполный день", "Poll duration": "Длительность опроса", "Poll ended": "Опрос завершён", "Remote": "Удалённо", "Remove file": "Убрать файл", "Sent a photo": "Отправлено фото", "Share a document": "Поделиться документом", "Share that you're hiring": "Сообщить о найме", "View job": "Смотреть вакансию", "You can see how people vote.": "Вы видите, как голосуют люди.", "Your question*": "Ваш вопрос*", "vote": "голос", "votes": "голосов"
 };
+
+// Counted words. Russian has three forms: 1 контакт, 2 контакта, 5 контактов. Keyed by the English plural
+const RU_COUNT: Record<string, [string, string, string]> = {
+  connections: ["контакт", "контакта", "контактов"],
+  "mutual connections": ["общий контакт", "общих контакта", "общих контактов"],
+  "people clicked apply": ["человек откликнулся", "человека откликнулись", "человек откликнулись"],
+  yrs: ["г.", "г.", "л."],
+  mos: ["мес.", "мес.", "мес."],
+};
+
+// which of the three Russian forms: 1, 21 -> 0; 2–4, 22–24 -> 1; the rest (5–20, 11–14) -> 2
+function ruForm(n: number) {
+  const last = n % 10;
+  const lastTwo = n % 100;
+  if (last === 1 && lastTwo !== 11) return 0;
+  if (last >= 2 && last <= 4 && (lastTwo < 12 || lastTwo > 14)) return 1;
+  return 2;
+}
+
+// "4 connections" / "4 контакта". one and many are the English words
+export function countText(lang: Lang, n: number, one: string, many: string) {
+  const forms = RU_COUNT[many];
+  if (lang === "ru" && forms) return `${n} ${forms[ruForm(n)]}`;
+  return `${n} ${n === 1 ? one : many}`;
+}
 
 export function translate(lang: Lang, text: string) {
   return lang === "ru" ? RU[text] ?? text : text;

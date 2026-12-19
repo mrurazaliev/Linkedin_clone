@@ -32,7 +32,7 @@ export function CreatePost({ me }: { me: Me }) {
       <div className="mt-1 flex">
         <button type="button" onClick={() => setOpen("media")} className={tool}><VideoIcon className="size-6 text-[#5f9b41]" /> {t("Video")}</button>
         <button type="button" onClick={() => setOpen("media")} className={tool}><ImageIcon className="size-6 text-[#378fe9]" /> {t("Photo")}</button>
-        <button type="button" onClick={() => setOpen("post")} className={tool}><ArticleIcon className="size-6 text-[#e06847]" /><span className="sm:hidden">Article</span><span className="hidden sm:inline">{t("Write article")}</span></button>
+        <button type="button" onClick={() => setOpen("post")} className={tool}><ArticleIcon className="size-6 text-[#e06847]" /><span className="sm:hidden">{t("Article")}</span><span className="hidden sm:inline">{t("Write article")}</span></button>
       </div>
       {open && <Composer me={me} save={createPost} startWith={open} onClose={() => setOpen(null)} />}
     </Card>

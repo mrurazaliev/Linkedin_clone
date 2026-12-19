@@ -9,6 +9,7 @@ import { PostExtras } from "./post-extras";
 import { PostFooter } from "./post-footer";
 import { PostMenu } from "./edit-post-modal";
 import { FollowButton } from "@/features/network/components/follow-button";
+import { Degree } from "./degree";
 
 // one post in the feed: author • 1st, headline, "2h • globe", text, picture, then the reactions row.
 // A repost without words shows "X reposted this" on top and the original as the post; with words, the original sits inside
@@ -34,7 +35,7 @@ export function PostCard({ post, me }: { post: Post; me: UserCard }) {
         <div className="min-w-0 flex-1 leading-tight">
           <p className="truncate">
             <Link href={`/profile/${shown.author.id}`} className="font-semibold hover:text-primary hover:underline">{fullName(shown.author)}</Link>
-            {!plainRepost && <span className="text-muted-foreground"> • {post.degree === "you" ? "You" : post.degree}</span>}
+            {!plainRepost && <Degree degree={post.degree} />}
           </p>
           <p className="truncate text-xs text-muted-foreground">{shown.author.headline}</p>
           <p className="flex items-center gap-1 text-xs text-muted-foreground">
