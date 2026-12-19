@@ -1,12 +1,11 @@
 import Link from "next/link";
 import type { Job, JobApplication, Profile } from "@/shared/api/types";
 import { Card } from "@/shared/ui/card";
-import { buttonVariants } from "@/shared/ui/button";
 import { CheckIcon, ChevronLeftIcon, DocumentIcon } from "@/shared/ui/icons";
 import { fullName } from "@/shared/lib/format";
 import { getT } from "@/shared/lib/i18n-server";
 import { EMPLOYMENT_LABELS, JOB_TYPE_LABELS, LEVEL_LABELS, hasSearch, searchHref, type JobSearch } from "../filters";
-import { ApplyForm } from "./apply-form";
+import { ApplyButton } from "./apply-form";
 import { CompanyLogo, postedAgo } from "./job-card";
 import { SaveButton } from "./save-button";
 import { ShareButton } from "./share-button";
@@ -19,7 +18,8 @@ type Props = {
 };
 
 // a job's own page, like a company's careers site: "‹ Back to results" and Share, the big title,
-// the description with a card of facts next to it, and the apply form at the bottom (or what I sent)
+// the description with a card of facts next to it. "Apply for this job" opens the apply modal; after that,
+// "Your application" under the description shows what I sent
 export async function JobPage({ job, me, application, search }: Props) {
   const t = await getT();
   const backHref = hasSearch(search) ? searchHref(search) : "/jobs?all=1";
@@ -56,12 +56,8 @@ export async function JobPage({ job, me, application, search }: Props) {
               <span key={label} className="rounded-full bg-black/5 px-4 py-1.5 font-semibold">{t(label)}</span>
             ))}
           </div>
-          <div className="flex gap-2">
-            {application ? (
-              <a href="#apply" className={buttonVariants({ size: "md", variant: "outline" })}>{t("Applied")} <CheckIcon className="size-4" /></a>
-            ) : (
-              <a href="#apply" className={buttonVariants({ size: "md" })}>{t("Apply for this job")}</a>
-            )}
+          <div className="flex flex-wrap gap-2">
+            <ApplyButton jobId={job.id} jobTitle={job.title} name={fullName(me)} email={me.email} applied={Boolean(application)} />
             <SaveButton key={job.id} jobId={job.id} saved={job.saved} />
           </div>
         </div>
@@ -91,16 +87,12 @@ export async function JobPage({ job, me, application, search }: Props) {
         </Card>
       </div>
 
-      <section id="apply" className="scroll-mt-20 rounded-2xl bg-black/[0.04] px-4 py-8 sm:px-8 sm:py-12">
-        <div className="mx-auto max-w-xl">
-          <h2 className="text-center text-2xl font-semibold sm:text-3xl">{t(application ? "Your application" : "Apply for this job")}</h2>
-          {application ? (
-            <Sent application={application} />
-          ) : (
-            <ApplyForm jobId={job.id} name={fullName(me)} email={me.email} />
-          )}
-        </div>
-      </section>
+      {application && (
+        <Card className="p-4 sm:p-8">
+          <h2 className="text-2xl font-semibold">{t("Your application")}</h2>
+          <Sent application={application} />
+        </Card>
+      )}
     </div>
   );
 }
@@ -119,7 +111,7 @@ async function Sent({ application }: { application: JobApplication }) {
   const t = await getT();
   const sentOn = new Date(application.createdAt).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
   return (
-    <div className="mt-6 space-y-4 rounded-xl bg-card p-6 ring-1 ring-border">
+    <div className="mt-4 space-y-4">
       <p className="flex items-center gap-2 font-semibold text-success">
         <CheckIcon className="size-5" /> {t("Application sent")} · {sentOn}
       </p>
@@ -131,7 +123,7 @@ async function Sent({ application }: { application: JobApplication }) {
           <span className="flex items-center gap-1.5"><DocumentIcon className="size-5 shrink-0 text-muted-foreground" /> <span className="truncate">{application.resumeName}</span></span>
         } />
         <div className="sm:col-span-2">
-          <dt className="text-sm text-muted-foreground">{t("Cover letter")}</dt>
+          <dt className="text-sm text-muted-foreground">{t("Why should we hire you?")}</dt>
           <dd className="mt-1 whitespace-pre-line">{application.coverLetter}</dd>
         </div>
       </dl>
