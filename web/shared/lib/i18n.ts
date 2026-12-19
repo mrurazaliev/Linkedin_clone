@@ -53,6 +53,8 @@ const RU: Record<string, string> = {
   "Enter your full name": "Введите ФИО", "Tell us about yourself": "Расскажите о себе",
   "Drag a file here or upload it": "Перетащите или загрузите файл", "pdf, doc or docx, up to 2 MB": "Файлы pdf, doc, docx размером не более 2 МБ",
   "Choose a pdf, doc or docx file": "Выберите файл pdf, doc или docx", "Send application": "Отправить отклик",
+  "First and last name": "Имя Фамилия", "Phone number": "Номер телефона", "Upload your CV": "Загрузите CV", Upload: "Загрузить",
+  "CV / Portfolio": "CV / Портфолио", "Why should we hire you?": "Почему мы должны взять именно Вас?",
   // messaging
   "Search messages": "Поиск сообщений", Focused: "Отсортированные", Other: "Другие", Unread: "Непрочитанные",
   Starred: "Помеченные", "Write a message…": "Напишите сообщение…", "Choose a conversation to start messaging.": "Выберите беседу, чтобы начать переписку.",

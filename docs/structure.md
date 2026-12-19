@@ -57,7 +57,7 @@ linkedin_clone/
    │     ├─ network/page.tsx        [D1] (21-network) + loading.tsx   ?tab=connections|invitations|following|groups|events|pages|newsletters, &view=sent|followers
    │     ├─ search/page.tsx         [D1] (22-search)   ?type=people|posts|jobs
    │     ├─ settings/page.tsx       [both] Language (EN / RU) · ?section=security: email, change password, sign out everywhere
-   │     └─ jobs/page.tsx  jobs/[id]/page.tsx  jobs/[id]/apply/page.tsx (the job's own page + apply form)  loading.tsx  [D1] (23-jobs)
+   │     └─ jobs/page.tsx  jobs/[id]/page.tsx  jobs/[id]/apply/page.tsx (the job's own page, Apply opens the modal)  loading.tsx  [D1] (23-jobs)
    ├─ features/
    │  ├─ auth/           [both] components/auth-form · actions.ts (login, register, logout) · session.ts (getUser, requireUser) · index.ts
    │  ├─ posts/          [D2]   components/post-card, post-image, post-footer, create-post, composer (post window), composer-tools (event, job, poll, document screens), post-extras (their cards, poll voting), media-editor (picture from the computer), occasion-picker, reactions (6 SVG reaction icons + picker), like-button (hover card), audience-pickers (Post to / Comment settings), repost-menu, send-dialog (send to connections), edit-post-modal (••• menu: edit, delete), comment-list (likes, replies, sort), comment-form, people-aside · actions.ts · index.ts
@@ -66,7 +66,7 @@ linkedin_clone/
    │  ├─ profile/        [D1]   components/profile-header, contact-info, profile-more-menu, edit-profile-modal, experience-section, education-section, skills-section, languages-section, profile-mini, delete-button · actions.ts · index.ts
    │  ├─ network/        [D1]   components/request-card, sent-card (Withdraw), connection-card, people-you-may-know, connect-button (Connect / Pending / withdraw), follow-button, network-overview, network-views (the /network?tab= views) · actions.ts · index.ts
    │  ├─ search/         [D1]   components/search-box, user-card · index.ts
-   │  ├─ jobs/           [D1]   components/jobs-home, job-board (filters + list + open job), job-filters, job-list (×, alerts), job-card (helpers), job-details, job-menu, save-button, recent-searches, job-search-form (the search bar on the results page), job-page + apply-form (contacts and resume file) + share-button · filters.ts (search in the URL) · actions.ts · index.ts
+   │  ├─ jobs/           [D1]   components/jobs-home, job-board (filters + list + open job), job-filters, job-list (×, alerts), job-card (helpers), job-details, job-menu, save-button, recent-searches, job-search-form (the search bar on the results page), job-page + apply-form (Apply modal: contacts and CV file) + share-button · filters.ts (search in the URL) · actions.ts · index.ts
    │  └─ settings/       [both] components/language-form, password-form · actions.ts (setLanguage, changePassword, signOutEverywhere) · index.ts
    └─ shared/
       ├─ api/            [both] server.ts (fetch with the access cookie, ApiError, apiOrNull), tokens.ts (cookie names, tokenCookies), types.ts
