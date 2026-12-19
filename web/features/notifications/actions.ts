@@ -14,3 +14,9 @@ export async function unreadCount() {
   const data = await api<{ unread: number }>("/api/notifications/unread");
   return data.unread;
 }
+
+// "Delete notification" in a row's "…" menu
+export async function deleteNotification(id: number) {
+  await api(`/api/notifications/${id}`, { method: "DELETE" });
+  revalidatePath("/notifications");
+}

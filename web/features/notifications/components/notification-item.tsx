@@ -3,9 +3,10 @@ import type { Notification } from "@/shared/api/types";
 import { fullName, timeAgo } from "@/shared/lib/format";
 import { cn } from "@/shared/lib/utils";
 import { Avatar } from "@/shared/ui/avatar";
+import { NotificationMenu } from "./notification-menu";
 
 const TEXT = {
-  like: "liked your post",
+  like: "reacted to your post",
   comment: "commented on your post",
   request: "wants to connect with you",
   accepted: "accepted your invitation to connect",
@@ -18,20 +19,38 @@ function linkFor(item: Notification) {
   return "/feed";
 }
 
-// one row: photo, "Aziz Karimov liked your post", time. New ones have a light blue background
+// one row like LinkedIn's: blue dot and light blue background while new, photo,
+// "Aziz Karimov commented on your post: “Started a…”", "3 reactions • 2 comments", time and "…" on the right
 export function NotificationItem({ item }: { item: Notification }) {
   return (
-    <li>
-      <Link href={linkFor(item)} className={cn("flex items-start gap-3 px-4 py-3 hover:bg-black/5", !item.read && "bg-primary-soft hover:bg-[#dcebfb]")}>
-        {!item.read && <span className="mt-5 size-2 shrink-0 rounded-full bg-primary" aria-label="New" />}
-        <Avatar user={item.from} />
-        <p className="min-w-0 flex-1 pt-1">
+    <li className={cn("relative flex items-start gap-3 py-3 pr-3 pl-6 hover:bg-black/5", !item.read && "bg-primary-soft hover:bg-[#dcebfb]")}>
+      {!item.read && <span className="absolute top-8 left-2 size-2 rounded-full bg-primary" aria-label="New" />}
+      <Link href={`/profile/${item.from.id}`} className="shrink-0"><Avatar user={item.from} className="size-14" /></Link>
+
+      <div className="min-w-0 flex-1 pt-1">
+        <Link href={linkFor(item)} className="block hover:underline">
           <span className="font-semibold">{fullName(item.from)}</span> {TEXT[item.type]}
-        </p>
-        <time dateTime={item.createdAt} title={new Date(item.createdAt).toLocaleString("en-GB")} className="shrink-0 pt-1 text-xs text-muted-foreground">
+          {item.post?.text && <>: “{item.post.text}{item.post.text.length >= 120 && "…"}”</>}
+        </Link>
+        {item.post && (item.post.likesCount > 0 || item.post.commentsCount > 0) && (
+          <p className="mt-1 text-muted-foreground">
+            {item.post.likesCount} {item.post.likesCount === 1 ? "reaction" : "reactions"} • {item.post.commentsCount}{" "}
+            {item.post.commentsCount === 1 ? "comment" : "comments"}
+          </p>
+        )}
+        {item.type === "request" && (
+          <Link href="/network" className="mt-2 inline-flex h-8 items-center rounded-full px-4 font-semibold text-primary ring-1 ring-primary ring-inset hover:bg-primary-soft hover:ring-2">
+            View invitation
+          </Link>
+        )}
+      </div>
+
+      <div className="flex shrink-0 flex-col items-end gap-1">
+        <time dateTime={item.createdAt} title={new Date(item.createdAt).toLocaleString("en-GB")} className="pt-1 text-xs text-muted-foreground">
           {timeAgo(item.createdAt)}
         </time>
-      </Link>
+        <NotificationMenu id={item.id} />
+      </div>
     </li>
   );
 }
