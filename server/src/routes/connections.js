@@ -18,7 +18,9 @@ async function toCard(row, meId, db) {
 }
 
 async function findConnection(id, db) {
-  const row = await one('SELECT * FROM connections WHERE id = $1', [Number(id)], db);
+  const connectionId = Number(id);
+  const row = Number.isInteger(connectionId) && connectionId > 0 && connectionId < 2 ** 31
+    ? await one('SELECT * FROM connections WHERE id = $1', [connectionId], db) : null;
   if (!row) throw new HttpError(404, 'Connection not found');
   return row;
 }
