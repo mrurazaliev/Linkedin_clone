@@ -3,6 +3,7 @@ import { CreatePost, PeopleAside, PostCard, ProfileMini } from "@/features/posts
 import { api } from "@/shared/api/server";
 import type { Post, Profile, UserCard } from "@/shared/api/types";
 import { Card } from "@/shared/ui/card";
+import { SiteFooter } from "@/shared/layout/site-footer";
 
 // LinkedIn home: mini profile · posts · people you may know. Three columns on lg:, one on phones
 export default async function FeedPage() {
@@ -30,6 +31,7 @@ export default async function FeedPage() {
 
       <aside className="hidden lg:sticky lg:top-[68px] lg:block">
         <PeopleAside people={people} />
+        <SiteFooter />
       </aside>
     </div>
   );

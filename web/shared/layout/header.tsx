@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Me } from "@/shared/api/types";
 import { Logo } from "@/shared/ui/logo";
-import { SearchIcon } from "@/shared/ui/icons";
+import { CaretDownIcon, GridIcon, SearchIcon } from "@/shared/ui/icons";
 import { NavLinks } from "./nav-links";
 import { MeMenu } from "./me-menu";
 
@@ -22,10 +22,25 @@ export function Header({ user, search, badge }: Props) {
           <div className="min-w-0 flex-1 md:max-w-[280px]">{search ?? <SearchPlaceholder />}</div>
           <NavLinks badge={badge} className="ml-auto hidden h-[52px] md:flex" />
           <div className="ml-auto md:ml-0"><MeMenu user={user} /></div>
+          <BusinessLinks />
         </div>
       </header>
       <NavLinks badge={badge} className="fixed inset-x-0 bottom-0 z-30 h-14 border-t bg-card md:hidden" />
     </>
+  );
+}
+
+// "For Business ▾" and "Try Premium" on the right of LinkedIn's header (wide screens only).
+// We have no business or premium pages, so they are only shown
+function BusinessLinks() {
+  return (
+    <div className="hidden h-[52px] items-center xl:flex">
+      <span className="flex w-24 flex-col items-center justify-center border-l text-xs text-muted-foreground">
+        <GridIcon className="size-6" />
+        <span className="flex items-center">For Business <CaretDownIcon className="size-3" /></span>
+      </span>
+      <span className="w-24 text-center text-xs leading-tight text-[#915907] underline">Try Premium for free</span>
+    </div>
   );
 }
 
