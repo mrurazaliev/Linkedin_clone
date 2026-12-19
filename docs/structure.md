@@ -66,7 +66,7 @@ linkedin_clone/
    │  ├─ profile/        [D1]   components/profile-header, contact-info, profile-more-menu, edit-profile-modal, experience-section, education-section, skills-section, languages-section, profile-mini, delete-button · actions.ts · index.ts
    │  ├─ network/        [D1]   components/request-card, sent-card (Withdraw), connection-card, people-you-may-know, connect-button (Connect / Pending / withdraw), follow-button, network-overview, network-views (the /network?tab= views) · actions.ts · index.ts
    │  ├─ search/         [D1]   components/search-box, user-card · index.ts
-   │  ├─ jobs/           [D1]   components/jobs-home, job-board (filters + list + open job), job-filters, job-list (×, alerts), job-card (helpers), job-details, job-menu, save-button, recent-searches, job-search-form (Search → results page), job-page + apply-form (contacts and resume file) + share-button · filters.ts (search in the URL) · actions.ts · index.ts
+   │  ├─ jobs/           [D1]   components/jobs-home, job-board (filters + list + open job), job-filters, job-list (×, alerts), job-card (helpers), job-details, job-menu, save-button, recent-searches, job-search-form (the search bar on the results page), job-page + apply-form (contacts and resume file) + share-button · filters.ts (search in the URL) · actions.ts · index.ts
    │  └─ settings/       [both] components/language-form, password-form · actions.ts (setLanguage, changePassword, signOutEverywhere) · index.ts
    └─ shared/
       ├─ api/            [both] server.ts (fetch with the access cookie, ApiError, apiOrNull), tokens.ts (cookie names, tokenCookies), types.ts
