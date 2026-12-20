@@ -27,7 +27,7 @@ type Experience = { id: number; title: string; company: string; from: string; to
 type Education = { id: number; school: string; field: string; from: number; to: number };
 ```
 
-`db.js` exports `USER_CARD`, the SQL column list of a `UserCard` (+ `email` only for `/auth/me`).
+`auth.js` exports `publicUser(user)` → `UserCard` (+ `email` only for `/auth/me`).
 
 ### connections table
 
@@ -42,7 +42,7 @@ type Education = { id: number; school: string; field: string; from: number; to: 
 
 ### createNotification()
 
-`server/src/services/notifications.service.js`:
+`server/src/notify.js`:
 
 ```js
 await createNotification({ userId, type, fromUserId, postId }, db)

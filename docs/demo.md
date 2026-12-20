@@ -10,7 +10,7 @@ Each developer shows their own modules in the browser, then opens their code and
    - **Window A** (normal): log in as `ibrohim@test.com`
    - **Window B** (private / incognito): log in as `fotima@test.com`
    - Password for both: `password123`
-4. Open the editor with these files in tabs, in this order: `server/src/services/posts.service.js`, `server/src/services/notifications.service.js`, `server/src/services/conversations.service.js`, `web/features/messages/components/chat-window.tsx`, `server/src/services/users.service.js`, `server/src/services/connections.service.js`, `server/src/services/jobs.service.js`.
+4. Open the editor with these files in tabs, in this order: `server/src/routes/posts.js`, `server/src/notify.js`, `server/src/routes/conversations.js`, `web/features/messages/components/chat-window.tsx`, `server/src/routes/users.js`, `server/src/routes/connections.js`, `server/src/routes/jobs.js`.
 5. Zoom the browser to 110–125 % so the screen is readable on the projector.
 
 ## 0:00–0:45 · Intro (Ibrohim)
@@ -32,9 +32,9 @@ Each developer shows their own modules in the browser, then opens their code and
 
 **Explain the code (1 min)**
 
-- `server/src/services/posts.service.js`, `react()` (line 256): "One endpoint for all reactions. The same reaction again removes it, a different one replaces it, a new one is added and `createNotification` tells the author, all inside one transaction."
-- `server/src/services/notifications.service.js`, `createNotification()`: "One function for all notifications: like, comment, connection request, accept. It skips notifying yourself."
-- `server/src/services/conversations.service.js`, `send()` (line 62): "`areConnected` is checked first, so you can only message your connections. Otherwise 403."
+- `server/src/routes/posts.js`, `posts.post('/:id/like')` (line 291): "One endpoint for all reactions. The same reaction again removes it, a different one replaces it, a new one is added and `createNotification` tells the author, all inside one transaction."
+- `server/src/notify.js`: "One function for all notifications: like, comment, connection request, accept. It skips notifying yourself."
+- `server/src/routes/conversations.js`, `post('/:userId/messages')` (line 66): "`areConnected` is checked first, so you can only message your connections. Otherwise 403."
 - `web/features/messages/components/chat-window.tsx`: "`setInterval` with `POLL_MS = 4000` (line 18) calls a server action that fetches new messages. The interval is cleared when you leave the chat."
 
 ## 3:15–5:45 · Fotima: Profile, Network, Search, Jobs
@@ -48,9 +48,9 @@ Each developer shows their own modules in the browser, then opens their code and
 
 **Explain the code (1 min)**
 
-- `server/src/services/users.service.js`, `search()` (line 39): "`ILIKE` on full name and headline with `?q=`, so the search is not case sensitive. `updateProfile()` (line 78) only changes the logged-in user, the id comes from the token."
-- `server/src/services/connections.service.js`, `accept()` (line 73): "Only the receiver can accept. The status becomes `accepted` and the sender gets a notification."
-- `server/src/controllers/jobs.controller.js`, `apply()`, then `server/src/services/jobs.service.js`, `apply()` (line 48): "Zod checks the form first in the controller, including the resume type and size. If you already applied, the API returns 400 'You already applied', so a second apply is blocked on the server, not just by the button."
+- `server/src/routes/users.js`, `users.get('/search')` (line 51): "`ILIKE` on full name and headline with `?q=`, so the search is not case sensitive. `users.put('/me')` (line 91) only changes the logged-in user, the id comes from the token."
+- `server/src/routes/connections.js`, `put('/:id/accept')` (line 85): "Only the receiver can accept. The status becomes `accepted` and the sender gets a notification."
+- `server/src/routes/jobs.js`, `post('/:id/apply')` (line 52): "Zod checks the form first, including the resume type and size. If you already applied, the API returns 400 'You already applied', so a second apply is blocked on the server, not just by the button."
 
 ## 5:45–6:30 · Wrap-up (both)
 
@@ -63,7 +63,7 @@ Each developer shows their own modules in the browser, then opens their code and
 
 | Question | Short answer |
 |---|---|
-| How is the password stored? | A bcrypt hash in the `users` table. The API never returns it: queries select only the card columns (`USER_CARD` in `db.js`), never `password_hash`. |
+| How is the password stored? | A bcrypt hash in the `users` table. The API never returns it: every response goes through `publicUser()`. |
 | How does login stay alive? | Access token for 15 minutes, refresh token for 7 days. `web/proxy.ts` gets a new pair before a page when the access token is gone. The refresh token is stored as a sha256 hash and replaced on every refresh. |
 | Why no WebSocket for chat? | The ТЗ asks for polling every 3–5 seconds. We poll every 4 seconds through a server action. |
 | Why PostgreSQL and not JSON files? | The JSON version was the first demo. A real database keeps the data safe when two requests write at once, and `transaction()` keeps a like and its notification together. The JSON data lives on as the seed. |

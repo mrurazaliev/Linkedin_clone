@@ -1,9 +1,30 @@
 import { Router } from 'express';
-import { requireAuth } from '../middleware/require-auth.js';
-import * as followsController from '../controllers/follows.controller.js';
+import { one, q } from '../db.js';
+import { requireAuth, USER_CARD } from '../auth.js';
+import { HttpError } from '../http.js';
 
 export const follows = Router();
 follows.use(requireAuth);
 
-follows.get('/', followsController.list);
-follows.post('/:userId', followsController.toggle);
+follows.get('/', async (req, res) => {
+  const following = await q(
+    `SELECT ${USER_CARD} FROM users JOIN follows f ON f.followee_id = users.id WHERE f.follower_id = $1 ORDER BY f.created_at DESC`,
+    [req.userId],
+  );
+  const followers = await q(
+    `SELECT ${USER_CARD} FROM users JOIN follows f ON f.follower_id = users.id WHERE f.followee_id = $1 ORDER BY f.created_at DESC`,
+    [req.userId],
+  );
+  res.json({ following, followers });
+});
+
+follows.post('/:userId', async (req, res) => {
+  const otherId = Number(req.params.userId);
+  if (otherId === req.userId) throw new HttpError(400, 'You can’t follow yourself');
+  const other = Number.isInteger(otherId) ? await one('SELECT id FROM users WHERE id = $1', [otherId]) : null;
+  if (!other) throw new HttpError(404, 'User not found');
+
+  const removed = await q('DELETE FROM follows WHERE follower_id = $1 AND followee_id = $2 RETURNING followee_id', [req.userId, otherId]);
+  if (!removed.length) await q('INSERT INTO follows (follower_id, followee_id) VALUES ($1, $2)', [req.userId, otherId]);
+  res.json({ following: !removed.length });
+});

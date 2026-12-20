@@ -5,7 +5,7 @@ How code in this repo looks. Taken from our earlier project [cinema-tickets](htt
 ## Everywhere
 
 - 2 spaces, semicolons, lines up to about 130 characters.
-- Names say what the thing is in plain English: `requireAuth`, `canMessage`, `unreadCount`. No `data2`, `handleStuff`, `utils2`.
+- Names say what the thing is in plain English: `publicUser`, `requireAuth`, `canMessage`, `unreadCount`. No `data2`, `handleStuff`, `utils2`.
 - Comments are short, lower case, and say **why**, in plain words:
   ```js
   // exact paths first, so "GET /users/search" wins over "GET /users/:id"
@@ -17,38 +17,30 @@ How code in this repo looks. Taken from our earlier project [cinema-tickets](htt
 ## server/ (Express, plain JavaScript)
 
 - ES modules (`"type": "module"`), `import ... from './db.js'` with the `.js` ending. Single quotes.
-- Three layers per module (posts, users, jobs...), one file each:
-  - `routes/<module>.js` exports one `express.Router()` and only maps paths to controllers: `posts.post('/:id/like', postsController.react)`. `index.js` mounts it: `app.use('/api/posts', posts)`.
-  - `controllers/<module>.controller.js` reads the request (`req.params`, `req.query`, `req.body` checked with Zod), calls the service and answers with `res.json(...)`. No SQL here.
-  - `services/<module>.service.js` does the work: SQL, rules, notifications. Takes plain values (`meId`, `id`, `form`), returns data or throws `HttpError`. Knows nothing about `req` / `res`.
-- `middleware/`: `require-auth.js` (`requireAuth` puts `req.userId` from the token) and `error-handler.js` (`notFound`, `errorHandler`).
-- Controllers are `async (req, res) => { ... }`. Express 5 passes thrown errors to the error handler, so no `try/catch`.
+- Flat `src/`: `index.js` wires Express, everything else is a small module of plain exported functions. One file per module in `src/routes/`.
+- A route file exports one `express.Router()`; `index.js` mounts it: `app.use('/api/posts', posts)`.
+- Handlers are `async (req, res) => { ... }` and answer with `res.json(...)`. Express 5 passes thrown errors to the error handler, so no `try/catch` in handlers.
 - Bad input or a missing row: `throw new HttpError(400, 'Text is required')`. Messages are short English sentences the page can show as they are.
 - Data access only through `db.js`: `q(sql, params)` → rows, `one(sql, params)` → first row or null, `transaction(async (db) => ...)` when two writes must happen together. Always `$1, $2` parameters, never values glued into SQL. Columns are snake_case; select them with camelCase names (`author_id AS "authorId"`).
-- Check input at the top of the controller with a **Zod** schema from `schemas.js` (`.trim()` on strings, messages written for the user). A failed parse becomes `HttpError(400, 'Check the form', { field: message })`.
-- A user that leaves the API is selected with `USER_CARD` (from `db.js`), so `password_hash` never goes out.
-- Column lists shared by several queries go in a constant at the top of the service file (like `MOVIE` in cinema-tickets), e.g. `POST` with `author`, `likesCount`, `likedByMe`, `commentsCount`.
+- Check input at the top of the handler with a **Zod** schema from `schemas.js` (`.trim()` on strings, messages written for the user). A failed parse becomes `HttpError(400, 'Check the form', { field: message })`.
+- Every user that leaves the API goes through `publicUser(user)`.
+- Column lists shared by several queries go in a constant at the top of the route file (like `MOVIE` in cinema-tickets), e.g. `POST` with `author`, `likesCount`, `likedByMe`, `commentsCount`.
 
 Example of the expected shape (the style, not the final code):
 
 ```js
-// routes/posts.js
+import { Router } from 'express';
+import { one, q } from '../db.js';
+import { requireAuth } from '../auth.js';
+import { HttpError } from '../http.js';
+
 export const posts = Router();
 posts.use(requireAuth);
-posts.get('/', postsController.feed);
 
-// controllers/posts.controller.js
-export async function feed(req, res) {
-  const offset = Math.max(0, Number.parseInt(req.query.offset, 10) || 0);
-  res.json(await postsService.feed(req.userId, offset, PAGE_SIZE));
-}
-
-// services/posts.service.js
 // newest first, with the author and counts the card needs
-export async function feed(meId, offset, limit) {
-  const rows = await q('SELECT * FROM posts ... LIMIT $2 OFFSET $3', [meId, limit + 1, offset]);
+posts.get('/', async (req, res) => {
   ...
-}
+});
 ```
 
 ## web/ (Next.js, TypeScript)

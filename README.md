@@ -82,15 +82,11 @@ server/src/
   index.js          Express app, mounts the routes
   db.js             PostgreSQL pool and helpers (q, one, transaction), creates tables on start
   schema.sql        all tables
-  auth.js           passwords (bcrypt) and JWT tokens
-  http.js           HttpError and validate() (Zod)
-  schemas.js        Zod schemas of every form
+  auth.js           JWT, requireAuth
+  http.js           HttpError and the error handler
+  notify.js         createNotification()
   seed.js, seed-data.js
-  middleware/       require-auth.js (checks the token), error-handler.js (404 and errors → JSON)
-  routes/           one file per module, only "path → controller": auth, users, connections, follows, posts,
-                    conversations, notifications, jobs
-  controllers/      read the request (params, query, Zod-checked body), call a service, send the answer
-  services/         the work itself: SQL through db.js, rules, notifications (createNotification is in notifications.service.js)
+  routes/           one file per module: auth, users, connections, follows, posts, conversations, notifications, jobs
 web/
   app/(auth)/       login, register, onboarding
   app/(main)/       feed, profile/[id], network, search, jobs, jobs/[id], jobs/[id]/apply, messages, notifications, settings

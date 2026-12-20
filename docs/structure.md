@@ -18,17 +18,13 @@ linkedin_clone/
 │     ├─ index.js                   [both] express app, cors, express.json, mounts /api/*, 404 + error handler (00-setup)
 │     ├─ db.js                      [both] pg pool, q(), one(), transaction(), areConnected(); creates tables + seed on start (not with NODE_ENV=production)
 │     ├─ schema.sql                 [both] every table (CREATE TABLE IF NOT EXISTS)
-│     ├─ http.js                    [both] HttpError(status, message), validate(schema, body) → 400 with errors   (00-setup)
+│     ├─ http.js                    [both] HttpError(status, message), validate(schema, body) → 400 with errors, errorHandler → { message }   (00-setup)
 │     ├─ schemas.js                 [both] Zod schemas of every form (register, login, post, comment, message, profile, apply...)
-│     ├─ auth.js                    [both] hash/check password, access + refresh JWT, hashToken, verifyToken (01-auth, 04)
+│     ├─ auth.js                    [both] hash/check password, access + refresh JWT, hashToken, requireAuth, publicUser (01-auth, 04)
+│     ├─ notify.js                  [both] createNotification({ userId, type, fromUserId, postId })  (00-setup)
 │     ├─ seed-data.js               [both] 6 users, 12 posts, comments, connections, 8+ jobs, messages (00-setup)
 │     ├─ seed.js                    [both] npm run seed: drops the tables, creates and fills them again
-│     ├─ middleware/
-│     │  ├─ require-auth.js         [both] requireAuth: access token → req.userId, else 401
-│     │  └─ error-handler.js        [both] notFound (404) and errorHandler → { message, errors }
-│     ├─ controllers/               one <module>.controller.js per route file: reads req, calls the service, sends res
-│     ├─ services/                  one <module>.service.js per route file: SQL and rules; notifications.service.js has createNotification()
-│     └─ routes/                    only "path → controller"
+│     └─ routes/
 │        ├─ auth.js                 [both] /api/auth/register · login · me                          (01-auth)
 │        ├─ posts.js                [D2]   /api/posts · :id · :id/like · :id/repost · :id/comments · comments/:id/like (10-feed)
 │        ├─ conversations.js        [D2]   /api/conversations · :userId/messages                    (11-messaging)
@@ -87,7 +83,7 @@ Only through data and two small slots. Details in [api.md → Shared contracts](
 | Meeting point | Written by | Used by |
 |---|---|---|
 | `connections` table (status `accepted`), read with `areConnected()` | D1 (21-network) | D2: who you may message (11-messaging) |
-| `createNotification()` in `services/notifications.service.js` | both (00-setup) | D1 on request / accept, D2 on like / comment |
+| `createNotification()` in `notify.js` | both (00-setup) | D1 on request / accept, D2 on like / comment |
 | Header search slot | D1 `features/search/search-box` | `shared/layout/header.tsx` |
 | Header badge slot | D2 `features/notifications/unread-badge` | `shared/layout/header.tsx` |
 | "Message" button on a profile | D1 (20-profile) | links to D2's `/messages?with=<id>` |
