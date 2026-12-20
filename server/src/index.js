@@ -1,7 +1,7 @@
 import express from 'express';
 import cors from 'cors';
 import { setupDb } from './db.js';
-import { errorHandler } from './http.js';
+import { errorHandler, notFound } from './middleware/error-handler.js';
 import { checkJwtConfig } from './auth.js';
 import { auth } from './routes/auth.js';
 import { users } from './routes/users.js';
@@ -29,7 +29,7 @@ app.use('/api/notifications', notifications);
 app.use('/api/conversations', conversations);
 app.use('/api/follows', follows);
 
-app.use((req, res) => res.status(404).json({ message: 'Not found' }));
+app.use(notFound);
 app.use(errorHandler);
 
 try {
