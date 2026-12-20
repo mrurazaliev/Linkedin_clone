@@ -6,6 +6,8 @@ export const pool = new pg.Pool({
   connectionString: process.env.DATABASE_URL ?? 'postgres://postgres:postgres@localhost:5432/linkedin',
 });
 
+export const USER_CARD = `id, first_name AS "firstName", last_name AS "lastName", headline, avatar_url AS "avatarUrl"`;
+
 export async function q(sql, params = [], db = pool) {
   return (await db.query(sql, params)).rows;
 }

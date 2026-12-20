@@ -1,7 +1,6 @@
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { createHash, randomUUID } from 'node:crypto';
-import { HttpError } from './http.js';
 
 const env = {
   JWT_SECRET: process.env.JWT_SECRET ?? '',
@@ -45,23 +44,10 @@ export function hashToken(token) {
   return createHash('sha256').update(token).digest('hex');
 }
 
-export function requireAuth(req, res, next) {
-  const header = req.headers.authorization ?? '';
-  const token = header.startsWith('Bearer ') ? header.slice(7) : '';
-  if (!token) throw new HttpError(401, 'Log in first');
-  let payload;
+export function verifyToken(token) {
   try {
-    payload = jwt.verify(token, env.JWT_SECRET);
+    return jwt.verify(token, env.JWT_SECRET);
   } catch {
-    throw new HttpError(401, 'Session expired, log in again');
+    return null;
   }
-  if (payload.type === 'refresh') throw new HttpError(401, 'Use the access token here');
-  req.userId = Number(payload.sub);
-  next();
-}
-
-export const USER_CARD = `id, first_name AS "firstName", last_name AS "lastName", headline, avatar_url AS "avatarUrl"`;
-
-export function publicUser(user) {
-  return { id: user.id, firstName: user.firstName, lastName: user.lastName, headline: user.headline, avatarUrl: user.avatarUrl };
 }
