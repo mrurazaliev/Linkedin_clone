@@ -64,7 +64,7 @@
 - [x] Страница Register: имя, фамилия, email, password, headline
 - [x] Страница Login: email + password
 - [x] Validation: email в правильном формате, password от 6 символов, понятные ошибки под полями
-- [ ] Validation через **Zod**: одна схема на форму, проверка и на web (до отправки), и на server (до записи в базу) — см. «4.3 Validation»
+- [x] Validation через **Zod**: одна схема на форму, проверка и на web (до отправки), и на server (до записи в базу) — см. «4.3 Validation»
 - [x] После login token сохраняется (localStorage или cookie), пользователь попадает на /feed (всегда на /feed, даже если до входа открывали другую страницу)
 - [x] Protected routes: без token перенаправление на /login
 - [x] Logout: удаление token, переход на /login
@@ -125,10 +125,10 @@
 - [x] Отметить все как прочитанные
 
 ### 3.9 UI / Общее
-- [ ] Layout как у LinkedIn: header (лого, поиск, Home, My Network, Jobs, Messaging, Notifications, Me); размеры, цвета и шрифты по [docs/design.md](design.md)
+- [x] Layout как у LinkedIn: header (лого, поиск, Home, My Network, Jobs, Messaging, Notifications, Me); размеры, цвета и шрифты по [docs/design.md](design.md)
 - [x] На /feed: left sidebar с мини-профилем, right sidebar (например, «People you may know»)
-- [ ] Loading и error состояния на каждой странице
-- [ ] Responsive: корректно на mobile (от 375px)
+- [x] Loading и error состояния на каждой странице
+- [x] Responsive: корректно на mobile (от 375px)
 - Бонус: dark mode, skeleton loaders, toast-уведомления
 
 ### 3.10 Решения по неясным местам (18 дек.)
@@ -256,7 +256,7 @@
 ### Что сдать
 - [ ] Ссылка на GitHub-репозиторий
 - [x] README: описание, как запустить frontend и backend, тестовые аккаунты, кто что сделал
-- [x] Postman-коллекция или список endpoints в README
+- [x] Postman-коллекция или список endpoints в README (коллекция: `docs/linkup.postman_collection.json`)
 - [ ] Демо 5–7 минут: каждый участник показывает и объясняет свои модули и свой код
 
 ### Критерии оценки (100 баллов + бонус)

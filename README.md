@@ -19,7 +19,7 @@ Live: _(link after deploy)_
 | Feed | Create a post with text and a picture (also polls, events, documents and job posts), like / unlike, comments (with likes), edit and delete your own post, repost, newest first, popular posts; mini profile on the left, "People you may know" on the right |
 | Network | Incoming requests (accept / decline), sent requests, people you may know, my connections (remove), follow |
 | Search | Search box in the header, people by name and headline, results page that links to profiles |
-| Jobs | Job list with filters, job page with description and requirements, save a job, an apply page with a cover letter and CV link (only once) |
+| Jobs | Job list with filters, job page with description and requirements, save a job, an apply page with name, phone, e-mail, a cover letter and a resume upload (pdf, doc or docx, up to 2 MB), only once per job |
 | Messaging | Conversation list and chat, only with your connections, own messages on the right, updates every 4 seconds without reload, a messaging box in the page corner |
 | Notifications | Created on like, comment, connection request and accept; unread ones highlighted; unread badge in the header; mark all as read |
 | UI | LinkedIn look (our own "Lu" logo), loading and error states, works from 375 px wide, English / Russian switch |
@@ -100,6 +100,8 @@ The browser never calls the API itself: pages are Server Components and forms ar
 ## API endpoints
 
 All paths start with `/api`. Everything except register, login and refresh needs `Authorization: Bearer <accessToken>`. Errors are `{ message }` with 400, 401, 403 or 404. Request and response bodies: [docs/api.md](docs/api.md).
+
+**Postman:** import [docs/linkup.postman_collection.json](docs/linkup.postman_collection.json). It has every endpoint below, grouped by module. Run **Auth → Login** first: it saves the tokens for the other requests. `baseUrl` is `http://localhost:4000`; for the deployed API change it to the Render address, and `password` to the `SEED_PASSWORD`.
 
 | Method | Path | What it does |
 |---|---|---|
